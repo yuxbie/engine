@@ -8,6 +8,7 @@ mod config;
 mod dialogs;
 mod dock;
 mod panels;
+mod scene_texture;
 mod script_editor;
 mod session;
 mod session_flags;

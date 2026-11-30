@@ -44,6 +44,7 @@ pub fn prepare(app: &mut StudioApp, args: &Args) {
         for _ in 0..steps {
             app.session.tick(1.0 / 60.0);
         }
+        app.frozen = true;
     }
     for name in &args.expand {
         if let Some(id) = find_by_name(app, name) {
