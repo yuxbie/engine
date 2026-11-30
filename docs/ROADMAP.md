@@ -13,7 +13,7 @@ Legend: ✅ done and tested · 🟡 partial · ⬜ planned. Measured with `sn pa
 | M5 | Client/Server VMs, RemoteEvent/RemoteFunction, replication filtering; then UDP networking for dedicated servers | ⬜ | |
 | M6 | GUI: ScreenGui/Frame/TextLabel/ImageLabel/Buttons, UILayouts, Billboard/SurfaceGui | ⬜ | |
 | M7 | TweenService, audio (Sound/SoundService), local DataStores, HttpService, ParticleEmitter, Terrain, Lighting effects | ⬜ | |
-| M8 | Editor parity: Move/Scale/Rotate gizmos (Move 🟡), egui_dock layout, Toolbox (local library), terrain editor, plugin API, luau-lsp | 🟡 | Explorer, Properties, Output, script editor, Move tool exist |
+| M8 | Editor parity: Move/Scale/Rotate gizmos (🟡 implemented and unit-tested, see UI-PARITY), egui_dock layout, Toolbox (local library), terrain editor, plugin API, luau-lsp | 🟡 | Explorer, Properties, Output, script editor, Move tool exist |
 | M9 | Distribution: `.snpak` assets, Windows/Linux/macOS targets, Steamworks feature + `SteamService`, icons/metadata | 🟡 | single-file exe packing works |
 | M10 | Fidelity tooling: screenshot diffs vs references, `MECHANICS.md`-style tables, benchmarks | ⬜ | |
 
@@ -22,4 +22,4 @@ Legend: ✅ done and tested · 🟡 partial · ⬜ planned. Measured with `sn pa
 * No physics: unanchored parts do not fall. No Character/Humanoid. No GUI objects.
 * `require` cannot yield at module top level. Server/client are one VM.
 * Instance-reference properties (`Ref`) are not saved yet.
-* Scale/Rotate tools, docking, undo of Play-mode edits are not implemented.
+* Floating/saved docking and undo of Play-mode edits are not implemented. Milestones M1 (wgpu) onwards have not been started in this session.

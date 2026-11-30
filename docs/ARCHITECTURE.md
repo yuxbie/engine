@@ -65,6 +65,8 @@ config/    typed loaders for data/**            ui/        palette, fonts, Table
 chrome/    menu bar, top row, ribbon            dock/      egui_dock layout built from layout.toml
 panels/    Explorer, Properties, Output         actions/   action state, shortcuts, handlers
 snapshot/  egui -> CPU rasterizer -> PNG        cli.rs     sn-studio flags
+gizmo/     Move/Scale/Rotate maths + paint      ui/widgets shared controls (cell, checkbox, drop-down …)
+viewport/  camera input, outline, transform tool
 ```
 Menus and the ribbon are drawn from `menus.toml` / `ribbon.toml`; an item is greyed (`disabled = true`) until its
 handler exists, and a test fails if an enabled item has no handler. `sn-studio --screenshot` renders the real UI

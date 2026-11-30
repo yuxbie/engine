@@ -1,5 +1,5 @@
 use super::ribbon_button::{ribbon_button, ButtonSpec};
-use super::snap_widget::snap_widget;
+use super::snap_widget::{snap_widget, RibbonControls};
 use super::StateFn;
 use crate::config;
 use crate::ui::rgb;
@@ -15,7 +15,12 @@ fn divider(ui: &mut Ui) {
 }
 
 /// The buttons of ribbon tab `tab`; returns the clicked action.
-pub fn ribbon(ui: &mut Ui, tab: usize, state: StateFn) -> Option<String> {
+pub fn ribbon(
+    ui: &mut Ui,
+    tab: usize,
+    state: StateFn,
+    controls: &mut RibbonControls,
+) -> Option<String> {
     let mut clicked = None;
     let Some(tab) = config::ribbon().tab.get(tab) else {
         return None;
@@ -25,7 +30,7 @@ pub fn ribbon(ui: &mut Ui, tab: usize, state: StateFn) -> Option<String> {
         for item in &tab.item {
             match item.kind.as_deref() {
                 Some("divider") => divider(ui),
-                Some("snap") => snap_widget(ui),
+                Some("snap") => snap_widget(ui, controls),
                 _ => {
                     let (Some(icon), Some(label), Some(action)) =
                         (&item.icon, &item.label, &item.action)

@@ -51,6 +51,9 @@ impl StudioApp {
             "help.about" => self.dialog = Some(Dialog::about()),
             "tool.select" => s.tool = Tool::Select,
             "tool.move" => s.tool = Tool::Move,
+            "tool.scale" => s.tool = Tool::Scale,
+            "tool.rotate" => s.tool = Tool::Rotate,
+            "tool.transform" => s.tool = Tool::Transform,
             "window.reset_layout" => self.dock = dock::default_state(),
             other => {
                 if let Some(class) = other.strip_prefix("insert.") {

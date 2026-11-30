@@ -1,0 +1,20 @@
+# Shortcuts that have no menu entry. Menu shortcuts live in menus.toml.
+[[shortcut]]
+keys = "Ctrl+1"
+action = "tool.select"
+
+[[shortcut]]
+keys = "Ctrl+2"
+action = "tool.move"
+
+[[shortcut]]
+keys = "Ctrl+3"
+action = "tool.scale"
+
+[[shortcut]]
+keys = "Ctrl+4"
+action = "tool.rotate"
+
+[[shortcut]]
+keys = "Ctrl+5"
+action = "tool.transform"

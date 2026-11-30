@@ -2,6 +2,7 @@
 //! Play mode. Panels read and mutate this; they never touch files or the runtime directly.
 
 use crate::config;
+use crate::gizmo::{Pivot, Snap};
 use sn_dom::{DataModel, History};
 use sn_luau::{LuauRuntime, OutputLog, RunMode};
 use sn_types::glam::Vec3;
@@ -11,11 +12,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Instant;
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Tool {
-    Select,
-    Move,
-}
+pub use crate::gizmo::Tool;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tab {
@@ -41,7 +38,8 @@ pub struct EditorSession {
     pub open_scripts: Vec<InstanceId>,
     /// Where new parts appear; the viewport keeps this in front of the camera.
     pub insert_point: Vec3,
-    pub snap: f32,
+    pub snap: Snap,
+    pub pivot: Pivot,
     pub focus_request: bool,
     last_edit: Option<(String, Instant)>,
 }
@@ -71,7 +69,8 @@ impl EditorSession {
             tab: Tab::Viewport,
             open_scripts: Vec::new(),
             insert_point: Vec3::new(0.0, 4.0, 0.0),
-            snap: 1.0,
+            snap: Snap::default(),
+            pivot: Pivot::parse(&config::gizmo().defaults.pivot),
             focus_request: false,
             last_edit: None,
         }
@@ -260,7 +259,7 @@ impl EditorSession {
             return;
         };
         let point = self.insert_point;
-        let snap = self.snap;
+        let snap = self.snap.move_step;
         let selected = self.primary();
         let result = self.edit(
             &format!("Insert {class}"),
@@ -297,24 +296,6 @@ impl EditorSession {
             Ok(id) => self.selection = vec![id],
             Err(e) => self.error(e),
         }
-    }
-
-    pub fn translate_selection(&mut self, delta: Vec3) {
-        let ids = self.selection.clone();
-        self.edit("Move", Some("move".into()), |dm| {
-            for id in ids {
-                if !dm.is_a(id, "BasePart") {
-                    continue;
-                }
-                if let Some(Variant::Vector3(p)) = dm.property(id, "Position") {
-                    let _ = dm.set_property(
-                        id,
-                        "Position",
-                        Variant::Vector3(p + Vector3::from_glam(delta)),
-                    );
-                }
-            }
-        });
     }
 
     // ---- scripts -----------------------------------------------------------------------

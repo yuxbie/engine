@@ -11,6 +11,8 @@ pub struct Args {
     pub tab: Option<String>,
     pub expand: Vec<String>,
     pub select: Option<String>,
+    pub tool: Option<String>,
+    pub pivot: Option<String>,
     pub play_seconds: f32,
     pub click: Option<(f32, f32)>,
 }
@@ -25,6 +27,8 @@ impl Default for Args {
             tab: None,
             expand: Vec::new(),
             select: None,
+            tool: None,
+            pivot: None,
             play_seconds: 0.0,
             click: None,
         }
@@ -52,6 +56,8 @@ pub fn parse(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
             "--tab" => out.tab = Some(value("--tab")?),
             "--expand" => out.expand = value("--expand")?.split(',').map(str::to_owned).collect(),
             "--select" => out.select = Some(value("--select")?),
+            "--tool" => out.tool = Some(value("--tool")?),
+            "--pivot" => out.pivot = Some(value("--pivot")?),
             "--play" => {
                 out.play_seconds = value("--play")?.parse().map_err(|_| "invalid --play")?
             }

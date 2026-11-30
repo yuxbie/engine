@@ -9,6 +9,7 @@ mod top_row;
 
 pub use menu_bar::menu_bar;
 pub use ribbon::ribbon;
+pub use snap_widget::RibbonControls;
 pub use top_row::top_row;
 
 use crate::actions::ActionState;
