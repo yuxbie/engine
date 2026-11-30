@@ -39,7 +39,10 @@ cargo run -p sn-cli -- parity Instance             # per-class API coverage
 | Update to a newer Roblox API          | `scripts/update-api-dump.sh`                                                     |
 
 ## Conventions
-* Comments explain *why*, never *what*. Public items get a one-line doc if non-obvious.
+* No needless comments. When one is needed it is short, professional English and explains *why*.
+  Public items get a one-line doc if non-obvious.
 * Errors shown to scripts mimic Roblox's wording (users search for those strings).
-* One responsibility per file: one service, class, panel or datatype each. There is no line limit, but split a file as soon as it starts doing several unrelated jobs. No `utils` / `helpers` dumping grounds.
+* **One responsibility per file.** There is no line limit, but a file that starts doing several
+  independent jobs is split: one file per service, class and panel. No `utils`/`helpers` dumping grounds.
+* Layout, colours, icons and menus are data (`data/**`); Rust only interprets them.
 * Single-threaded Luau (`Rc<RefCell>`), like Roblox's script thread. Don't add `Arc<Mutex>` there.

@@ -10,7 +10,7 @@ name = "sn_player"
 path = "src/lib.rs"
 
 [[bin]]
-name = "sentez-engine-player"
+name = "sn-player"
 path = "src/main.rs"
 
 [dependencies]
