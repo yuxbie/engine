@@ -22,19 +22,14 @@ jobs:
       - name: Linux deps
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libxkbcommon-x11-dev libx11-xcb-dev libgl1-mesa-dev
-      - run: cargo build --release -p sn-studio -p sn-player -p sn-cli
+      - run: cargo build --release -p sn-studio
       - name: Package
         shell: bash
-        run: |
-          d=sentez-engine-${{ matrix.target }}
-          mkdir "$d"
-          for b in sn-studio sn-player sn; do cp "target/release/$b${{ matrix.ext }}" "$d/"; done
-          cp -r data examples README.md "$d/"
-          if [ "$RUNNER_OS" = Windows ]; then 7z a "$d.zip" "$d" >/dev/null; else zip -qr "$d.zip" "$d"; fi
+        run: cp "target/release/sn-studio${{ matrix.ext }}" "sentez-engine-${{ matrix.target }}${{ matrix.ext }}"
       - uses: actions/upload-artifact@v4
         with:
           name: sentez-engine-${{ matrix.target }}
-          path: sentez-engine-${{ matrix.target }}.zip
+          path: sentez-engine-${{ matrix.target }}${{ matrix.ext }}
 
   publish:
     needs: build
@@ -49,4 +44,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag=build-${{ github.run_number }}
-          gh release create "$tag" dist/*.zip --repo "$GITHUB_REPOSITORY" --title "Sentez Engine $tag" --notes "Automated build of ${GITHUB_SHA::7}"
+          gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --title "Sentez Engine $tag" --notes "Automated build of ${GITHUB_SHA::7}"
