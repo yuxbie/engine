@@ -1,0 +1,138 @@
+# Script editor type knowledge that the API dump does not carry: globals, library members, and how a few
+# methods map a string argument to a class. Class members, enums and services always come from the API dump.
+class_from_string_arg = ["GetService", "FindFirstChildOfClass", "FindFirstChildWhichIsA", "FindFirstAncestorOfClass", "FindFirstAncestorWhichIsA"]
+same_type_methods = ["Clone"]
+indent_openers = ["then", "do", "else", "repeat", "{", "(", "["]
+
+[[global]]
+name = "game"
+ty = "DataModel"
+[[global]]
+name = "workspace"
+ty = "Workspace"
+[[global]]
+name = "script"
+ty = "Script"
+[[global]]
+name = "plugin"
+ty = "Plugin"
+[[global]]
+name = "shared"
+ty = ""
+[[global]]
+name = "_G"
+ty = ""
+[[global]]
+name = "_VERSION"
+ty = ""
+
+# Which string argument completes with which set (services | classes | creatable).
+[[string_arg]]
+method = "GetService"
+set = "services"
+[[string_arg]]
+method = "new"
+receiver = "Instance"
+set = "creatable"
+[[string_arg]]
+method = "FindFirstChildOfClass"
+set = "classes"
+[[string_arg]]
+method = "FindFirstChildWhichIsA"
+set = "classes"
+[[string_arg]]
+method = "IsA"
+set = "classes"
+
+[[function]]
+name = "print"
+sig = "print(...: any)"
+[[function]]
+name = "warn"
+sig = "warn(...: any)"
+[[function]]
+name = "error"
+sig = "error(message: any, level: number?)"
+[[function]]
+name = "assert"
+sig = "assert(value: any, message: string?)"
+[[function]]
+name = "pcall"
+sig = "pcall(f: function, ...: any): (boolean, ...any)"
+[[function]]
+name = "xpcall"
+sig = "xpcall(f: function, handler: function, ...: any): (boolean, ...any)"
+[[function]]
+name = "require"
+sig = "require(module: ModuleScript | string): any"
+[[function]]
+name = "typeof"
+sig = "typeof(value: any): string"
+[[function]]
+name = "type"
+sig = "type(value: any): string"
+[[function]]
+name = "tostring"
+sig = "tostring(value: any): string"
+[[function]]
+name = "tonumber"
+sig = "tonumber(value: any, base: number?): number?"
+[[function]]
+name = "pairs"
+sig = "pairs(t: table): (function, table, nil)"
+[[function]]
+name = "ipairs"
+sig = "ipairs(t: table): (function, table, number)"
+[[function]]
+name = "next"
+sig = "next(t: table, key: any?): (any, any)"
+[[function]]
+name = "select"
+sig = "select(index: number | string, ...: any): ...any"
+[[function]]
+name = "setmetatable"
+sig = "setmetatable(t: table, mt: table?): table"
+[[function]]
+name = "getmetatable"
+sig = "getmetatable(t: any): table?"
+[[function]]
+name = "rawget"
+sig = "rawget(t: table, key: any): any"
+[[function]]
+name = "rawset"
+sig = "rawset(t: table, key: any, value: any): table"
+[[function]]
+name = "unpack"
+sig = "unpack(t: table, i: number?, j: number?): ...any"
+[[function]]
+name = "tick"
+sig = "tick(): number"
+[[function]]
+name = "time"
+sig = "time(): number"
+[[function]]
+name = "wait"
+sig = "wait(seconds: number?): number"
+[[function]]
+name = "spawn"
+sig = "spawn(f: function, ...: any)"
+[[function]]
+name = "delay"
+sig = "delay(seconds: number, f: function, ...: any)"
+
+[lib]
+math = ["abs(n: number): number", "acos(n: number): number", "asin(n: number): number", "atan(n: number): number", "atan2(y: number, x: number): number", "ceil(n: number): number", "clamp(n: number, min: number, max: number): number", "cos(n: number): number", "deg(n: number): number", "exp(n: number): number", "floor(n: number): number", "fmod(x: number, y: number): number", "huge: number", "log(n: number, base: number?): number", "max(...: number): number", "min(...: number): number", "noise(x: number, y: number?, z: number?): number", "pi: number", "pow(x: number, y: number): number", "rad(n: number): number", "random(m: number?, n: number?): number", "randomseed(seed: number)", "round(n: number): number", "sign(n: number): number", "sin(n: number): number", "sqrt(n: number): number", "tan(n: number): number"]
+string = ["byte(s: string, i: number?, j: number?): ...number", "char(...: number): string", "find(s: string, pattern: string, init: number?, plain: boolean?): (number?, number?)", "format(format: string, ...: any): string", "gmatch(s: string, pattern: string): function", "gsub(s: string, pattern: string, repl: any, n: number?): (string, number)", "len(s: string): number", "lower(s: string): string", "match(s: string, pattern: string, init: number?): ...string", "rep(s: string, n: number): string", "reverse(s: string): string", "split(s: string, separator: string?): {string}", "sub(s: string, i: number, j: number?): string", "upper(s: string): string"]
+table = ["clear(t: table)", "clone(t: table): table", "concat(t: {string}, sep: string?, i: number?, j: number?): string", "find(t: table, value: any, init: number?): number?", "freeze(t: table): table", "insert(t: table, pos_or_value: any, value: any?)", "isfrozen(t: table): boolean", "move(a1: table, f: number, e: number, t: number, a2: table?): table", "pack(...: any): table", "remove(t: table, pos: number?): any", "sort(t: table, comp: function?)", "unpack(t: table, i: number?, j: number?): ...any"]
+task = ["cancel(thread: thread)", "defer(f: function | thread, ...: any): thread", "delay(seconds: number, f: function | thread, ...: any): thread", "spawn(f: function | thread, ...: any): thread", "wait(seconds: number?): number"]
+os = ["clock(): number", "date(format: string?, time: number?): string | table", "difftime(t2: number, t1: number): number", "time(t: table?): number"]
+coroutine = ["close(co: thread): (boolean, any)", "create(f: function): thread", "isyieldable(): boolean", "resume(co: thread, ...: any): (boolean, ...any)", "running(): thread", "status(co: thread): string", "wrap(f: function): function", "yield(...: any): ...any"]
+utf8 = ["char(...: number): string", "charpattern: string", "codepoint(s: string, i: number?, j: number?): ...number", "codes(s: string): function", "len(s: string, i: number?, j: number?): number?", "offset(s: string, n: number, i: number?): number?"]
+bit32 = ["band(...: number): number", "bnot(n: number): number", "bor(...: number): number", "bxor(...: number): number", "lshift(n: number, disp: number): number", "rshift(n: number, disp: number): number"]
+Instance = ["new(className: string, parent: Instance?): Instance"]
+Vector3 = ["new(x: number?, y: number?, z: number?): Vector3", "zero: Vector3", "one: Vector3", "xAxis: Vector3", "yAxis: Vector3", "zAxis: Vector3"]
+Vector2 = ["new(x: number?, y: number?): Vector2", "zero: Vector2", "one: Vector2"]
+CFrame = ["new(x: number?, y: number?, z: number?): CFrame", "Angles(rx: number, ry: number, rz: number): CFrame", "lookAt(at: Vector3, lookAt: Vector3, up: Vector3?): CFrame", "fromEulerAnglesXYZ(rx: number, ry: number, rz: number): CFrame", "identity: CFrame"]
+Color3 = ["new(r: number?, g: number?, b: number?): Color3", "fromRGB(r: number, g: number, b: number): Color3", "fromHSV(h: number, s: number, v: number): Color3", "fromHex(hex: string): Color3"]
+UDim2 = ["new(xScale: number, xOffset: number, yScale: number, yOffset: number): UDim2", "fromScale(xScale: number, yScale: number): UDim2", "fromOffset(xOffset: number, yOffset: number): UDim2"]
+UDim = ["new(scale: number, offset: number): UDim"]

@@ -12,6 +12,7 @@ mod panels;
 mod parenting;
 mod scene_texture;
 mod script_editor;
+mod script_links;
 mod session;
 mod session_flags;
 mod snapshot;

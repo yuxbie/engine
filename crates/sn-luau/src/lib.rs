@@ -22,7 +22,9 @@ mod runtime;
 mod scheduler;
 mod shared;
 mod signals;
+mod syntax;
 
 pub use api::coverage::{coverage_report, CoverageReport};
 pub use log::{LogKind, LogLine, OutputLog};
 pub use runtime::{LuauRuntime, RunMode};
+pub use syntax::{check_syntax, SyntaxIssue};

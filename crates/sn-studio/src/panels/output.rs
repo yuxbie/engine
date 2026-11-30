@@ -64,6 +64,7 @@ impl Output {
             .filter(|l| shown(self.kind, l.kind))
             .filter(|l| needle.is_empty() || l.text.to_lowercase().contains(&needle))
             .collect();
+        let mut open_request: Option<(String, usize)> = None;
         let row_h = ui.fonts(|f| f.row_height(&font)) + 1.0;
         ui.spacing_mut().item_spacing.y = 0.0;
         egui::ScrollArea::vertical()
@@ -71,10 +72,24 @@ impl Output {
             .auto_shrink([false, false])
             .show_rows(ui, row_h, lines.len(), |ui, range| {
                 for line in &lines[range] {
-                    let (rect, _) = ui.allocate_exact_size(
+                    let link = crate::script_links::parse_location(&line.text);
+                    let (rect, resp) = ui.allocate_exact_size(
                         egui::vec2(ui.available_width(), row_h),
-                        Sense::hover(),
+                        if link.is_some() {
+                            Sense::click()
+                        } else {
+                            Sense::hover()
+                        },
                     );
+                    if let Some((path, n)) = &link {
+                        if resp.hovered() {
+                            ui.painter().rect_filled(rect, 0.0, rgb(c.hover_bg));
+                            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                        }
+                        if resp.clicked() {
+                            open_request = Some((path.clone(), *n));
+                        }
+                    }
                     let color = match line.kind {
                         LogKind::Print => c.text,
                         LogKind::Info => c.output_link,
@@ -104,5 +119,8 @@ impl Output {
                     );
                 }
             });
+        if let Some((path, line)) = open_request {
+            s.open_script_at(&path, line);
+        }
     }
 }
