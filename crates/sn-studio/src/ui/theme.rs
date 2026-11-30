@@ -91,5 +91,11 @@ pub fn dock_style(style: &egui::Style) -> egui_dock::Style {
     s.separator.color_hovered = rgb(c.accent);
     s.separator.color_dragged = rgb(c.select);
     s.main_surface_border_stroke = Stroke::NONE;
+    s.overlay.selection_color = rgb(c.accent).gamma_multiply(0.45);
+    s.overlay.button_color = rgb(c.panel_alt);
+    s.overlay.button_border_stroke = Stroke::new(1.0_f32, rgb(c.accent));
+    s.overlay.max_button_size = 44.0;
+    s.overlay.surface_fade_opacity = 0.6;
+    s.overlay.overlay_type = egui_dock::OverlayType::Widgets;
     s
 }

@@ -19,5 +19,19 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 | Viewport content | partial | CPU depth renderer with shadows and sky (M1 reference backend); wgpu/PBR still open |
 | Gizmos | partial | Move / Scale / Rotate / Transform tools with both-ended handles, axis colours, hover colour, ring rotate, pivot dot, white guide + distance readout while moving, Local / World / Selection pivot, move / rotate / scale snap (`gizmo.toml`, `gizmo/`); unit-tested math. **Not verified against the original side by side** (no GPU/window in the sandbox; only headless PNGs). Missing: soft snap to neighbouring parts, free part drag, collision-aware drag, Studio's exact handle meshes |
 | Widgets | partial | shared `ui/widgets`: cell (click-to-edit + scrub), checkbox, drop-down, swatch picker, section header, column splitter, icon button. Explorer, Output, menus and dock tabs still use their own drawing code |
-| Docking | not done | still `egui_dock` defaults: tabs can be dragged and split, close buttons work; no floating windows, no saved layout, no View-menu re-open check, no custom drop overlays |
+| Docking | done (see checklist) | egui_dock tabs/splits/floating windows, custom drop overlays, per-user saved layout (`dock/`) |
 | Not built | open | Command Bar, Insert Object popup, Customize Shortcuts, undockable/floating panels, Studio Settings |
+
+## Phase 1 checklist: Docking
+
+| Item | Status |
+|---|---|
+| Drag a panel by its title to move it | done (egui_dock tab drag) |
+| Merge panels as tabs | done (drop on the centre of another panel) |
+| Dock to an edge / centre, with drop-target overlays on hover | done (`OverlayType::Widgets`, colours from `studio_dark.toml`) |
+| Convert a panel to a floating window | done: drag a tab out of the dock, or tab context menu "Float" (unit-tested: `floating_a_panel_moves_it_to_a_window...`) |
+| Float window back into the dock | done: "Dock" in the tab context menu (unit-tested) |
+| Resize panels and floating windows | done (separators, window edges) |
+| Close panel + reopen from the Window menu | done (unit-tested, including closing a floating panel) |
+| Save / restore the layout, persistent | done: auto-saved on change to `<config dir>/sentez-engine/layout.json` (`SN_STUDIO_CONFIG_DIR` overrides), Window > Save Layout / Restore Saved Layout / Reset Layout; corrupt or viewport-less files are rejected (unit-tested) |
+| Real-window drag feel, overlay hit-testing | done in code, **not verified in a real window** (headless sandbox) |

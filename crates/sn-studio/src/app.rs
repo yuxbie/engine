@@ -2,7 +2,7 @@ use crate::actions::handle_shortcuts;
 use crate::chrome;
 use crate::config;
 use crate::dialogs::Dialog;
-use crate::dock::{self, DockTab, Viewer};
+use crate::dock::{self, DockCommand, DockTab, LayoutSaver, Viewer};
 use crate::panels::Panels;
 use crate::session::EditorSession;
 use crate::ui::{dock_style, rgb};
@@ -17,6 +17,8 @@ pub struct StudioApp {
     pub(crate) panels: Panels,
     viewport: Viewport,
     pub(crate) dock: DockState<DockTab>,
+    pub(crate) layout_saver: LayoutSaver,
+    persist_layout: bool,
     pub(crate) ui_state: UiState,
     pub(crate) dialog: Option<Dialog>,
     pub(crate) quit: bool,
@@ -36,11 +38,23 @@ impl StudioApp {
             panels: Panels::default(),
             viewport: Viewport::default(),
             dock: dock::default_state(),
+            layout_saver: LayoutSaver::default(),
+            persist_layout: false,
             ui_state: UiState::default(),
             dialog: None,
             quit: false,
             frozen: false,
         }
+    }
+
+    /// Restores the saved layout and keeps writing changes back; used by the real window only.
+    pub fn with_persistent_layout(mut self) -> Self {
+        if let Some(state) = dock::persist::load() {
+            self.dock = state;
+        }
+        self.layout_saver.remember(&self.dock);
+        self.persist_layout = true;
+        self
     }
 
     /// One editor frame: chrome, docked panels, dialogs, then the actions they requested.
@@ -55,6 +69,7 @@ impl StudioApp {
         }
         dock::sync_scripts(&mut self.dock, &self.session.open_scripts);
         let mut triggered: Vec<String> = Vec::new();
+        let mut dock_commands: Vec<DockCommand> = Vec::new();
         let actions = self.action_context();
         triggered.extend(handle_shortcuts(ctx, &actions));
         let state = |id: &str| actions.state(id);
@@ -103,12 +118,23 @@ impl StudioApp {
                     session: &mut self.session,
                     panels: &mut self.panels,
                     viewport: &mut self.viewport,
+                    commands: &mut dock_commands,
                 };
                 DockArea::new(&mut self.dock)
                     .style(style)
                     .show_close_buttons(true)
+                    .show_window_close_buttons(true)
+                    .show_window_collapse_buttons(false)
+                    .window_bounds(ui.ctx().screen_rect())
                     .show_inside(ui, &mut viewer);
             });
+        let screen = ctx.screen_rect();
+        for command in dock_commands {
+            dock::apply_command(&mut self.dock, command, screen);
+        }
+        if self.persist_layout {
+            self.layout_saver.tick(ctx, &self.dock);
+        }
 
         self.dialogs(ctx);
         for id in triggered {
