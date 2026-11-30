@@ -1,0 +1,57 @@
+# Explorer badges. First match walking up the class hierarchy wins.
+[[icon]]
+class = "Workspace"
+badge = "W"
+color = [90, 160, 255]
+[[icon]]
+class = "Model"
+badge = "M"
+color = [150, 150, 230]
+[[icon]]
+class = "Folder"
+badge = "F"
+color = [225, 190, 90]
+[[icon]]
+class = "LocalScript"
+badge = "L"
+color = [90, 210, 130]
+[[icon]]
+class = "ModuleScript"
+badge = "Mo"
+color = [90, 190, 210]
+[[icon]]
+class = "LuaSourceContainer"
+badge = "S"
+color = [90, 210, 130]
+[[icon]]
+class = "BasePart"
+badge = "P"
+color = [210, 210, 210]
+[[icon]]
+class = "Light"
+badge = "*"
+color = [255, 220, 110]
+[[icon]]
+class = "GuiObject"
+badge = "UI"
+color = [255, 140, 90]
+[[icon]]
+class = "LayerCollector"
+badge = "UI"
+color = [255, 140, 90]
+[[icon]]
+class = "Sound"
+badge = "♪"
+color = [200, 130, 255]
+[[icon]]
+class = "ValueBase"
+badge = "V"
+color = [150, 200, 150]
+[[icon]]
+class = "ServiceProvider"
+badge = "G"
+color = [200, 200, 200]
+[[icon]]
+class = "Instance"
+badge = "·"
+color = [170, 170, 170]

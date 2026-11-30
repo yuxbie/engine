@@ -1,0 +1,39 @@
+# Services present in every new place, in Explorer order. Matches an empty Studio baseplate.
+# `children` are classes auto-created inside the service (as Studio does for StarterPlayer).
+
+[[service]]
+class = "Workspace"
+
+[[service]]
+class = "Players"
+
+[[service]]
+class = "Lighting"
+
+[[service]]
+class = "ReplicatedFirst"
+
+[[service]]
+class = "ReplicatedStorage"
+
+[[service]]
+class = "ServerScriptService"
+
+[[service]]
+class = "ServerStorage"
+
+[[service]]
+class = "StarterGui"
+
+[[service]]
+class = "StarterPack"
+
+[[service]]
+class = "StarterPlayer"
+children = ["StarterPlayerScripts", "StarterCharacterScripts"]
+
+[[service]]
+class = "Teams"
+
+[[service]]
+class = "SoundService"
