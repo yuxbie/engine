@@ -5,4 +5,4 @@ cd "$(dirname "$0")/.."
 cargo fmt --all -- --check || echo "(run cargo fmt to fix formatting)"
 cargo check --workspace --all-targets
 cargo test --workspace
-cargo run -q -p bf-cli -- parity | head -1
+cargo run -q -p sn-cli -- parity | sed -n 1p

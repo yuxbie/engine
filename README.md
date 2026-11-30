@@ -1,14 +1,14 @@
-# BrickForge
+# Sentez Engine
 
 An open game engine and editor with **Roblox Studio's workflow and Roblox's Luau API**, written in
 Rust + egui, with **no dependency on Roblox** (no servers, no accounts, no CDN, no client).
 Games export as a single standalone executable you can ship on Steam, itch.io or anywhere else.
 
 ```sh
-cargo run --release -p bf-studio            # the editor
-cargo run -p bf-cli -- run examples/hello-world/game.bfplace 3   # run a game headless
-cargo run -p bf-cli -- parity               # how much of the Roblox API exists
-cargo build --release -p bf-player          # the executable that ships with your game
+cargo run --release -p sn-studio            # the editor
+cargo run -p sn-cli -- run examples/hello-world/game.snplace 3   # run a game headless
+cargo run -p sn-cli -- parity               # how much of the Roblox API exists
+cargo build --release -p sn-player          # the executable that ships with your game
 ```
 
 Start with **[docs/PLAN.md](docs/PLAN.md)** (plan + analysis of the reference projects),

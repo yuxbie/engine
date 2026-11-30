@@ -1,0 +1,22 @@
+[package]
+name = "sn-player"
+description = "Standalone player: the executable that ships with your game (no Roblox, no servers)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "sn_player"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sentez-engine-player"
+path = "src/main.rs"
+
+[dependencies]
+sn-runtime.workspace = true
+sn-render = { workspace = true, features = ["egui"] }
+sn-types.workspace = true
+sn-luau.workspace = true
+eframe.workspace = true
+egui.workspace = true

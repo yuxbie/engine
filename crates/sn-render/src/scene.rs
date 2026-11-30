@@ -1,0 +1,96 @@
+use sn_dom::DataModel;
+use sn_types::glam::Vec3;
+use sn_types::{CFrame, Color3, InstanceId, Vector3};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Shape {
+    Block,
+    Ball,
+    Cylinder,
+    Wedge,
+}
+
+#[derive(Clone, Debug)]
+pub struct DrawPart {
+    pub id: InstanceId,
+    pub cframe: CFrame,
+    pub size: Vector3,
+    pub color: Color3,
+    pub transparency: f32,
+    pub shape: Shape,
+}
+
+#[derive(Clone, Debug)]
+pub struct Scene {
+    pub parts: Vec<DrawPart>,
+    /// Direction light travels (from the sun toward the world).
+    pub light_dir: Vec3,
+    /// 0 at night, 1 at midday.
+    pub daylight: f32,
+}
+
+fn shape_of(dm: &DataModel, id: InstanceId) -> Shape {
+    if dm.is_a(id, "WedgePart") {
+        return Shape::Wedge;
+    }
+    // Resolved by enum item *name* so it follows the API dump, not hard-coded numbers.
+    let name = dm
+        .property(id, "Shape")
+        .and_then(|v| v.as_enum_value())
+        .and_then(|v| {
+            dm.db()
+                .enum_info("PartType")
+                .and_then(|e| e.by_value(v))
+                .map(|i| i.name.clone())
+        });
+    match name.as_deref() {
+        Some("Ball") => Shape::Ball,
+        Some("Cylinder") => Shape::Cylinder,
+        _ => Shape::Block,
+    }
+}
+
+pub fn extract(dm: &DataModel) -> Scene {
+    let mut parts = Vec::new();
+    if let Some(ws) = dm.find_service("Workspace") {
+        for id in dm.descendants(ws) {
+            if !dm.is_a(id, "BasePart") || dm.is_a(id, "Terrain") {
+                continue;
+            }
+            let transparency = dm
+                .property(id, "Transparency")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0) as f32;
+            if transparency >= 1.0 {
+                continue;
+            }
+            let (Some(cf), Some(size), Some(color)) = (
+                dm.property(id, "CFrame").and_then(|v| v.as_cframe()),
+                dm.property(id, "Size").and_then(|v| v.as_vector3()),
+                dm.property(id, "Color").and_then(|v| v.as_color3()),
+            ) else {
+                continue;
+            };
+            parts.push(DrawPart {
+                id,
+                cframe: cf,
+                size,
+                color,
+                transparency,
+                shape: shape_of(dm, id),
+            });
+        }
+    }
+    let clock = dm
+        .find_service("Lighting")
+        .and_then(|l| dm.property(l, "ClockTime"))
+        .and_then(|v| v.as_f64())
+        .unwrap_or(14.0) as f32;
+    let angle = (clock - 6.0) / 12.0 * std::f32::consts::PI; // sunrise 6h, noon 12h, sunset 18h
+    let to_sun = Vec3::new(angle.cos() * 0.8, angle.sin(), 0.35).normalize();
+    Scene {
+        parts,
+        light_dir: -to_sun,
+        daylight: angle.sin().clamp(0.0, 1.0),
+    }
+}

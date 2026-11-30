@@ -123,123 +123,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
-name = "bf-cli"
-version = "0.1.0"
-dependencies = [
- "bf-dom",
- "bf-luau",
- "bf-project",
- "bf-reflection",
- "bf-runtime",
-]
-
-[[package]]
-name = "bf-dom"
-version = "0.1.0"
-dependencies = [
- "bf-reflection",
- "bf-types",
- "serde",
- "thiserror 1.0.69",
- "toml",
-]
-
-[[package]]
-name = "bf-luau"
-version = "0.1.0"
-dependencies = [
- "bf-dom",
- "bf-reflection",
- "bf-types",
- "mlua",
- "serde",
- "thiserror 1.0.69",
- "toml",
-]
-
-[[package]]
-name = "bf-player"
-version = "0.1.0"
-dependencies = [
- "bf-luau",
- "bf-render",
- "bf-runtime",
- "bf-types",
- "eframe",
- "egui",
-]
-
-[[package]]
-name = "bf-project"
-version = "0.1.0"
-dependencies = [
- "bf-dom",
- "bf-reflection",
- "bf-types",
- "serde",
- "serde_json",
- "thiserror 1.0.69",
- "toml",
-]
-
-[[package]]
-name = "bf-reflection"
-version = "0.1.0"
-dependencies = [
- "bf-types",
- "serde",
- "serde_json",
- "thiserror 1.0.69",
-]
-
-[[package]]
-name = "bf-render"
-version = "0.1.0"
-dependencies = [
- "bf-dom",
- "bf-reflection",
- "bf-types",
- "egui",
- "serde",
- "toml",
-]
-
-[[package]]
-name = "bf-runtime"
-version = "0.1.0"
-dependencies = [
- "bf-dom",
- "bf-luau",
- "bf-project",
- "bf-reflection",
-]
-
-[[package]]
-name = "bf-studio"
-version = "0.1.0"
-dependencies = [
- "bf-dom",
- "bf-luau",
- "bf-player",
- "bf-project",
- "bf-reflection",
- "bf-render",
- "bf-types",
- "eframe",
- "egui",
- "serde",
- "toml",
-]
-
-[[package]]
-name = "bf-types"
-version = "0.1.0"
-dependencies = [
- "glam",
- "serde",
-]
-
-[[package]]
 name = "bit-set"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2366,6 +2249,123 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dd538fb6910ac1099850255cf94a94df6551fbdd602454387d0adb2d1ca6dead"
 dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "sn-cli"
+version = "0.1.0"
+dependencies = [
+ "sn-dom",
+ "sn-luau",
+ "sn-project",
+ "sn-reflection",
+ "sn-runtime",
+]
+
+[[package]]
+name = "sn-dom"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "sn-reflection",
+ "sn-types",
+ "thiserror 1.0.69",
+ "toml",
+]
+
+[[package]]
+name = "sn-luau"
+version = "0.1.0"
+dependencies = [
+ "mlua",
+ "serde",
+ "sn-dom",
+ "sn-reflection",
+ "sn-types",
+ "thiserror 1.0.69",
+ "toml",
+]
+
+[[package]]
+name = "sn-player"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "sn-luau",
+ "sn-render",
+ "sn-runtime",
+ "sn-types",
+]
+
+[[package]]
+name = "sn-project"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sn-dom",
+ "sn-reflection",
+ "sn-types",
+ "thiserror 1.0.69",
+ "toml",
+]
+
+[[package]]
+name = "sn-reflection"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sn-types",
+ "thiserror 1.0.69",
+]
+
+[[package]]
+name = "sn-render"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "serde",
+ "sn-dom",
+ "sn-reflection",
+ "sn-types",
+ "toml",
+]
+
+[[package]]
+name = "sn-runtime"
+version = "0.1.0"
+dependencies = [
+ "sn-dom",
+ "sn-luau",
+ "sn-project",
+ "sn-reflection",
+]
+
+[[package]]
+name = "sn-studio"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "serde",
+ "sn-dom",
+ "sn-luau",
+ "sn-player",
+ "sn-project",
+ "sn-reflection",
+ "sn-render",
+ "sn-types",
+ "toml",
+]
+
+[[package]]
+name = "sn-types"
+version = "0.1.0"
+dependencies = [
+ "glam",
  "serde",
 ]
 
