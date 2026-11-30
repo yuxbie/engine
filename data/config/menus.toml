@@ -117,25 +117,21 @@ separator = true
 label = "Cut"
 shortcut = "Ctrl+X"
 action = "edit.cut"
-disabled = true
 
 [[menu.item]]
 label = "Copy"
 shortcut = "Ctrl+C"
 action = "edit.copy"
-disabled = true
 
 [[menu.item]]
 label = "Paste"
 shortcut = "Ctrl+V"
 action = "edit.paste"
-disabled = true
 
 [[menu.item]]
 label = "Paste Into"
 shortcut = "Ctrl+Shift+V"
 action = "edit.paste_into"
-disabled = true
 
 [[menu.item]]
 label = "Duplicate"
@@ -157,19 +153,16 @@ label = "Group"
 label = "Group as Model"
 shortcut = "Ctrl+G"
 action = "edit.group"
-disabled = true
 
 [[menu.item.sub]]
 label = "Group as Folder"
 shortcut = "Ctrl+Alt+G"
 action = "edit.group_folder"
-disabled = true
 
 [[menu.item]]
 label = "Ungroup"
 shortcut = "Ctrl+U"
 action = "edit.ungroup"
-disabled = true
 
 [[menu.item]]
 label = "Lock"

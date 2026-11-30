@@ -1,3 +1,8 @@
+# Insert Object popup: everything creatable in the API dump is listed; these keys and tables only group and restrict it.
+category_order = ["Parts", "Containers", "Scripts", "Constraints", "Attachments", "Lighting", "GUI", "Effects", "Events", "Values", "Sounds", "Other"]
+fallback_category = "Other"
+exclude_tags = ["NotCreatable", "Deprecated", "Service", "NotBrowsable", "Hidden"]
+
 # Insert Object menu. `parent` is the service a new object lands in when nothing suitable is selected.
 [[insertable]]
 class = "Part"
@@ -53,3 +58,102 @@ parent = "ReplicatedStorage"
 class = "NumberValue"
 category = "Values"
 parent = "ReplicatedStorage"
+
+
+[[category_rule]]
+class_is_a = "BasePart"
+category = "Parts"
+[[category_rule]]
+class_is_a = "LuaSourceContainer"
+category = "Scripts"
+[[category_rule]]
+class_is_a = "Constraint"
+category = "Constraints"
+[[category_rule]]
+class_is_a = "Attachment"
+category = "Attachments"
+[[category_rule]]
+class_is_a = "Light"
+category = "Lighting"
+[[category_rule]]
+class_is_a = "Model"
+category = "Containers"
+[[category_rule]]
+class_is_a = "Folder"
+category = "Containers"
+[[category_rule]]
+class_is_a = "GuiBase"
+category = "GUI"
+[[category_rule]]
+class_is_a = "UIComponent"
+category = "GUI"
+[[category_rule]]
+class_is_a = "PostEffect"
+category = "Effects"
+[[category_rule]]
+class_is_a = "ParticleEmitter"
+category = "Effects"
+[[category_rule]]
+class_is_a = "Sound"
+category = "Sounds"
+[[category_rule]]
+class_is_a = "ValueBase"
+category = "Values"
+[[category_rule]]
+class_is_a = "BindableEvent"
+category = "Events"
+[[category_rule]]
+class_is_a = "BindableFunction"
+category = "Events"
+[[category_rule]]
+class_is_a = "RemoteEvent"
+category = "Events"
+[[category_rule]]
+class_is_a = "RemoteFunction"
+category = "Events"
+
+# A class in `class_is_a` can only be placed under a parent that is one of `parent_is_a`.
+[[restrict]]
+class_is_a = "LayerCollector"
+parent_is_a = ["StarterGui", "PlayerGui", "Folder", "ReplicatedStorage", "ServerStorage"]
+[[restrict]]
+class_is_a = "GuiObject"
+parent_is_a = ["LayerCollector", "GuiObject", "Folder", "BillboardGui", "ReplicatedStorage", "ServerStorage", "StarterGui"]
+[[restrict]]
+class_is_a = "UIComponent"
+parent_is_a = ["GuiObject", "LayerCollector", "Folder", "ReplicatedStorage", "ServerStorage"]
+[[restrict]]
+class_is_a = "PostEffect"
+parent_is_a = ["Lighting", "Camera", "Folder", "ReplicatedStorage", "ServerStorage"]
+[[restrict]]
+class_is_a = "Sky"
+parent_is_a = ["Lighting", "Folder", "ReplicatedStorage", "ServerStorage"]
+[[restrict]]
+class_is_a = "Atmosphere"
+parent_is_a = ["Lighting", "Folder", "ReplicatedStorage", "ServerStorage"]
+[[restrict]]
+class_is_a = "Attachment"
+parent_is_a = ["BasePart", "Attachment", "Camera", "Folder", "Model", "ReplicatedStorage", "ServerStorage"]
+[[restrict]]
+class_is_a = "Constraint"
+parent_is_a = ["BasePart", "Attachment", "Folder", "Model", "Workspace", "ReplicatedStorage", "ServerStorage"]
+[[restrict]]
+class_is_a = "BasePart"
+parent_is_a = ["Workspace", "Model", "Folder", "Camera", "WorldRoot", "ReplicatedStorage", "ServerStorage", "ReplicatedFirst", "StarterPack", "Tool", "Accessory", "BasePart"]
+[[restrict]]
+class_is_a = "BaseScript"
+parent_is_a = ["Instance"]
+
+# A parent in `parent_is_a` takes only the listed families.
+[[only]]
+parent_is_a = "Lighting"
+class_is_a = ["Sky", "Atmosphere", "PostEffect", "Clouds", "Folder", "ValueBase", "LuaSourceContainer", "Light"]
+[[only]]
+parent_is_a = "Players"
+class_is_a = ["Folder"]
+[[only]]
+parent_is_a = "SoundService"
+class_is_a = ["Sound", "SoundGroup", "SoundEffect", "Folder", "ValueBase", "LuaSourceContainer"]
+[[only]]
+parent_is_a = "StarterGui"
+class_is_a = ["LayerCollector", "Folder", "ValueBase", "LuaSourceContainer", "Model"]

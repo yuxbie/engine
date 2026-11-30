@@ -35,3 +35,20 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 | Close panel + reopen from the Window menu | done (unit-tested, including closing a floating panel) |
 | Save / restore the layout, persistent | done: auto-saved on change to `<config dir>/sentez-engine/layout.json` (`SN_STUDIO_CONFIG_DIR` overrides), Window > Save Layout / Restore Saved Layout / Reset Layout; corrupt or viewport-less files are rejected (unit-tested) |
 | Real-window drag feel, overlay hit-testing | done in code, **not verified in a real window** (headless sandbox) |
+
+## Phase 2 checklist: Explorer (`panels/explorer/`)
+
+| Item | Status |
+|---|---|
+| Hover "+" (Insert Object) on every row, right of the name | done (headless screenshot of the plain panel checked; hover state not captured) |
+| Class popup with search box, live filtering, categories, class icons | done (`insert_popup.rs`, filter unit-tested) |
+| Only classes that may go under that parent; list from api-dump + `insertables.toml` rules, no class names in Rust | done (`parenting.rs`, rules in `data/config/insertables.toml`, unit-tested) |
+| Drag-and-drop reparenting (into / next to a row), auto-expand on hover, auto-scroll, cycle/service/rule checks | done in code, drop validity unit-tested; **pointer feel not verified in a real window** |
+| Multi-select: Ctrl toggle, Shift range, Ctrl+Shift extend | done (unit-tested) |
+| Rename: F2 and double-click (double-click opens scripts) | done (session rename unit-tested; text editing UI not driven headlessly) |
+| Context menu: Cut / Copy / Paste Into / Duplicate / Delete / Group / Group as Folder / Ungroup / Insert Object / Rename / Save as... | done; Edit-menu Cut/Copy/Paste/Paste Into/Group/Ungroup are now enabled with their shortcuts |
+| Save as... writes a `.snmodel` file of the selection (`sn_project::place::selection_to_json`) | done (round-trip unit-tested) |
+| Search box with clear button, ancestors of matches kept | done (unit-tested) |
+| Row icons, open/close arrows, selection and hover colours, name-sorted siblings, services in Studio order | done (data in `explorer.toml` / theme) |
+| Keyboard: Up/Down/Left/Right/Home/End, Shift extend, F2 | done (navigation unit-tested) |
+| Undo/redo for insert, paste, cut, group, ungroup, reparent, rename | done (unit-tested through `EditorSession::undo`) |

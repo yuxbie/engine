@@ -136,6 +136,9 @@ impl StudioApp {
             self.layout_saver.tick(ctx, &self.dock);
         }
 
+        if std::mem::take(&mut self.session.request_save_model) {
+            self.dialog = Some(Dialog::save_model());
+        }
         self.dialogs(ctx);
         for id in triggered {
             self.run_action(&id);

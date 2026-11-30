@@ -6,7 +6,7 @@ use crate::gizmo::{Pivot, Snap};
 use sn_dom::{DataModel, History};
 use sn_luau::{LuauRuntime, OutputLog, RunMode};
 use sn_types::glam::Vec3;
-use sn_types::{InstanceId, Variant, Vector3};
+use sn_types::{InstanceId, Variant};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -41,6 +41,9 @@ pub struct EditorSession {
     pub snap: Snap,
     pub pivot: Pivot,
     pub focus_request: bool,
+    /// Detached clones made by Copy / Cut, with the parent each came from.
+    pub clipboard: Vec<(InstanceId, Option<InstanceId>)>,
+    pub request_save_model: bool,
     last_edit: Option<(String, Instant)>,
 }
 
@@ -72,6 +75,8 @@ impl EditorSession {
             snap: Snap::default(),
             pivot: Pivot::parse(&config::gizmo().defaults.pivot),
             focus_request: false,
+            clipboard: Vec::new(),
+            request_save_model: false,
             last_edit: None,
         }
     }
@@ -248,56 +253,6 @@ impl EditorSession {
         }
     }
 
-    /// Inserts one of `data/config/insertables.toml`'s classes.
-    pub fn insert(&mut self, class: &str) {
-        let Some(entry) = config::insertables()
-            .iter()
-            .find(|i| i.class == class)
-            .cloned()
-        else {
-            self.error(format!("{class} is not in the insert list"));
-            return;
-        };
-        let point = self.insert_point;
-        let snap = self.snap.move_step;
-        let selected = self.primary();
-        let result = self.edit(
-            &format!("Insert {class}"),
-            None,
-            |dm| -> Result<_, String> {
-                let db = dm.db().clone();
-                let id = dm.create(&entry.class).map_err(|e| e.to_string())?;
-                for (k, raw) in &entry.props {
-                    let v = sn_project::textprops::parse(&db, &entry.class, k, raw)?;
-                    dm.set_property(id, k, v).map_err(|e| e.to_string())?;
-                }
-                if dm.is_a(id, "BasePart") {
-                    let p = Vector3::new(
-                        (point.x / snap).round() * snap,
-                        (point.y / snap).round() * snap,
-                        (point.z / snap).round() * snap,
-                    );
-                    dm.set_property(id, "Position", Variant::Vector3(p))
-                        .map_err(|e| e.to_string())?;
-                }
-                // Inserted into the selection when it is a plain container, else the default service.
-                let container =
-                    selected.filter(|s| matches!(dm.class(*s), Some("Model" | "Folder")));
-                let parent = match container {
-                    Some(c) => c,
-                    None => find_container(dm, &entry.parent)
-                        .ok_or_else(|| format!("no {} in this place", entry.parent))?,
-                };
-                dm.set_parent(id, Some(parent)).map_err(|e| e.to_string())?;
-                Ok(id)
-            },
-        );
-        match result {
-            Ok(id) => self.selection = vec![id],
-            Err(e) => self.error(e),
-        }
-    }
-
     // ---- scripts -----------------------------------------------------------------------
 
     pub fn open_script(&mut self, id: InstanceId) {
@@ -349,7 +304,7 @@ impl EditorSession {
     }
 }
 
-fn find_container(dm: &mut DataModel, name: &str) -> Option<InstanceId> {
+pub(crate) fn find_container(dm: &mut DataModel, name: &str) -> Option<InstanceId> {
     if let Ok(id) = dm.get_service(name) {
         return Some(id);
     }
