@@ -1,0 +1,25 @@
+//! Rendering, split so the GPU backend can replace the reference one without touching callers.
+//!
+//! * `scene`   — DataModel → `Scene` (what to draw). Backend-agnostic.
+//! * `camera`  — Studio-style fly camera, projection, picking rays.
+//! * `mesh`    — unit meshes for Block / Ball / Cylinder / Wedge.
+//! * `raster`  — reference backend: `Scene` + `Camera` → depth-sorted screen polygons that any
+//!               2D painter (egui today) can draw. The wgpu backend (roadmap M1) consumes the
+//!               same `Scene` and `Camera`.
+//! * `pick`    — ray / oriented-box tests for selection.
+//! * `egui_paint` — (feature `egui`) draws a rasterized scene with an egui `Painter`.
+//! * `style`   — viewport look loaded from `data/theme/viewport.toml`.
+
+pub mod camera;
+#[cfg(feature = "egui")]
+pub mod egui_paint;
+pub mod mesh;
+pub mod pick;
+pub mod raster;
+pub mod scene;
+pub mod style;
+
+pub use camera::Camera;
+pub use raster::{rasterize, ScreenPoly};
+pub use scene::{extract, DrawPart, Scene, Shape};
+pub use style::{style, Style};

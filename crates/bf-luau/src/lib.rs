@@ -1,0 +1,28 @@
+//! Luau scripting layer.
+//!
+//! Layout (add new engine API in the matching place, never in `runtime.rs`):
+//!
+//! * `api/`        — engine members implemented in Rust, one file per service/class, each
+//!                   exposing `register(&mut Registry)`. Reflection decides what *exists*;
+//!                   the registry decides what is *implemented*.
+//! * `luau/`       — engine members implemented in Luau (`prelude.luau`: task library,
+//!                   WaitForChild, TweenService...). Preferred for anything that yields.
+//! * `datatypes/`  — Vector3, CFrame, Color3, UDim2, Enum... as Luau userdata.
+//! * `instance.rs` — the `Instance` userdata: reflection-driven `__index` / `__newindex`.
+//! * `signals.rs`  — `RBXScriptSignal` / `RBXScriptConnection` and the event hub.
+//! * `scheduler.rs`— the `task` scheduler (wait / spawn / delay / defer).
+
+mod api;
+mod convert;
+mod datatypes;
+mod globals;
+mod instance;
+mod log;
+mod runtime;
+mod scheduler;
+mod shared;
+mod signals;
+
+pub use api::coverage::{coverage_report, CoverageReport};
+pub use log::{LogKind, LogLine, OutputLog};
+pub use runtime::{LuauRuntime, RunMode};

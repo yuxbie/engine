@@ -1,0 +1,11 @@
+# Where scripts run when a place is played. Matched against the *class* of any ancestor.
+# Real client/server separation is on the roadmap (docs/ROADMAP.md, milestone M5); until then
+# a single-process game runs both kinds in one VM.
+
+[server]
+script_class = "Script"
+containers = ["Workspace", "ServerScriptService"]
+
+[client]
+script_class = "LocalScript"
+containers = ["StarterPlayerScripts", "StarterCharacterScripts", "StarterGui", "StarterPack", "ReplicatedFirst"]

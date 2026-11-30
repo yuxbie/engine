@@ -1,0 +1,55 @@
+# Insert Object menu. `parent` is the service a new object lands in when nothing suitable is selected.
+[[insertable]]
+class = "Part"
+category = "Parts"
+parent = "Workspace"
+[[insertable]]
+class = "WedgePart"
+category = "Parts"
+parent = "Workspace"
+[[insertable]]
+class = "SpawnLocation"
+category = "Parts"
+parent = "Workspace"
+[[insertable]]
+class = "Model"
+category = "Containers"
+parent = "Workspace"
+[[insertable]]
+class = "Folder"
+category = "Containers"
+parent = "Workspace"
+[[insertable]]
+class = "Script"
+category = "Scripts"
+parent = "ServerScriptService"
+[insertable.props]
+Source = "print(\"Hello world!\")"
+[[insertable]]
+class = "LocalScript"
+category = "Scripts"
+parent = "StarterPlayerScripts"
+[insertable.props]
+Source = "print(\"Hello world!\")"
+[[insertable]]
+class = "ModuleScript"
+category = "Scripts"
+parent = "ReplicatedStorage"
+[insertable.props]
+Source = "local module = {}\n\nreturn module\n"
+[[insertable]]
+class = "ScreenGui"
+category = "GUI"
+parent = "StarterGui"
+[[insertable]]
+class = "BindableEvent"
+category = "Events"
+parent = "ReplicatedStorage"
+[[insertable]]
+class = "StringValue"
+category = "Values"
+parent = "ReplicatedStorage"
+[[insertable]]
+class = "NumberValue"
+category = "Values"
+parent = "ReplicatedStorage"

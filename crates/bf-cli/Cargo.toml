@@ -1,0 +1,17 @@
+[package]
+name = "bf-cli"
+description = "`bf`: command line for humans, CI and AI agents (parity report, headless run, build)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "bf"
+path = "src/main.rs"
+
+[dependencies]
+bf-reflection.workspace = true
+bf-dom.workspace = true
+bf-luau.workspace = true
+bf-project.workspace = true
+bf-runtime.workspace = true

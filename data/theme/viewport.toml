@@ -1,0 +1,28 @@
+# 3D viewport look. Values are 0-255 sRGB. Mirrors Studio's default sky and lighting.
+
+[sky]
+top = [100, 150, 215]
+bottom = [185, 215, 240]
+
+[lighting]
+ambient = 0.52
+diffuse = 0.62
+night_ambient = 0.18
+
+[selection]
+outline = [13, 153, 255]   # Studio's selection blue
+outline_width = 2.0
+
+[camera]
+fov_degrees = 70.0
+near = 0.1
+far = 4000.0
+move_speed = 32.0          # studs per second, Shift multiplies
+fast_multiplier = 3.0
+look_sensitivity = 0.0035
+scroll_zoom = 0.02
+
+[mesh]
+cylinder_segments = 24
+sphere_rings = 10
+sphere_segments = 18
