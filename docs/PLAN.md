@@ -1,4 +1,4 @@
-# BrickForge — Detaylı Plan
+# Sentez Engine — Detaylı Plan
 
 Hedef: Roblox Studio'nun iş akışına, API'sine (Luau) ve görünüşüne **1:1 yaklaşan**, ama **Roblox'a hiçbir
 bağımlılığı olmayan** (sunucu yok, hesap yok, CDN yok, Roblox istemcisi yok) bir oyun motoru + editör.
@@ -13,16 +13,16 @@ Rust + egui + wgpu + gerçek Luau VM (mlua).
 | **chteau/rbx-native** | Çok küçük, tek sorumluluklu crate'ler (`rbx_dom`, `rbx_reflection`, `rbx_binary`, `rbx_xml`, `rbx_mesh`, `rbx_lua`…); **API dump'tan üretilen reflection** (günlük CI); `GUIDELINES.md` + `SPECS.md` + `scripts/check.sh` kapısı; `ROADMAP.md` (yapıldı / taklit / kapsam dışı); `rbxlua` gibi headless CLI'lar (CI ve yapay zekâ için ideal); tema sistemi (TOML). | Play'in gerçek Roblox istemcisini (Sober/Vinegar) başlatması, Open Cloud istemcisi, Roblox'a özgü ağ simülatörü. GPUI yerine egui istendiği için arayüz katmanı alınmadı. |
 
 **Çıkarılan mimari kararlar**
-1. **Reflection-first**: sınıf/özellik/enum/varsayılan değerler koda gömülmez; `data/api/*.json` → `bf-reflection`.
+1. **Reflection-first**: sınıf/özellik/enum/varsayılan değerler koda gömülmez; `data/api/*.json` → `sn-reflection`.
    Roblox güncellenince tek dosya değişir (`scripts/update-api-dump.sh`). *(rbx-native'den.)*
 2. **Gerçek Luau VM** (mlua + Luau) — davranış uyumu için tek gerçekçi yol. *(rustudio'dan.)*
-3. **DOM saf veri**: `bf-dom` Luau/render/egui bilmez; değişiklikler `DomEvent` kuyruğuyla yayılır.
-4. **Uygulanmamış API sessizce yutulmaz**; açık hata verir + `bf parity` ile ölçülür. *(ENGINE-GAPS fikri.)*
+3. **DOM saf veri**: `sn-dom` Luau/render/egui bilmez; değişiklikler `DomEvent` kuyruğuyla yayılır.
+4. **Uygulanmamış API sessizce yutulmaz**; açık hata verir + `sn parity` ile ölçülür. *(ENGINE-GAPS fikri.)*
 5. **Tek dev dosya yok**: sınıf/servis başına dosya, panel başına dosya, menüler veri dosyasında.
-6. **Her şey headless çalıştırılabilir** (`bf run`) → CI, otomatik test, yapay zekâ ajanları.
+6. **Her şey headless çalıştırılabilir** (`sn run`) → CI, otomatik test, yapay zekâ ajanları.
 
 ## 2. Mimari (özet — ayrıntı: ARCHITECTURE.md)
-`bf-types → bf-reflection → bf-dom → (bf-luau, bf-render) → bf-runtime → (bf-studio, bf-player, bf-cli)`.
+`sn-types → sn-reflection → sn-dom → (sn-luau, sn-render) → sn-runtime → (sn-studio, sn-player, sn-cli)`.
 Katmanlar tek yönlü; alt crate üst crate'i import edemez.
 
 ## 3. "Roblox bağımlılığı yok" kuralları
@@ -34,9 +34,9 @@ Katmanlar tek yönlü; alt crate üst crate'i import edemez.
   soyutlaması** ile karşılanır: yerel dosya/SQLite, Steam bulutu, vb.
 
 ## 4. 1:1 uyum stratejisi
-* **API**: dump'taki her fonksiyon için `bf parity` yüzdesi; hedef %100 (kullanılan/anlamlı olanlar önce).
+* **API**: dump'taki her fonksiyon için `sn parity` yüzdesi; hedef %100 (kullanılan/anlamlı olanlar önce).
   Hata mesajları Roblox'un kelimeleriyle birebir (kullanıcılar bu metinleri arar).
-* **Davranış**: Roblox dokümantasyonundan test odaklı: her API için bir Luau testi (`crates/bf-luau/tests`).
+* **Davranış**: Roblox dokümantasyonundan test odaklı: her API için bir Luau testi (`crates/sn-luau/tests`).
 * **Görünüş/Render**: Roblox'un kendi shader/asset'leri kopyalanmaz; ölçüm tabanlı eşleme (ekran görüntüsü
   farkı, `MECHANICS.md` benzeri "sayı nereden geldi" tablosu). Editör düzeni Studio ile aynı sırada.
 * **Fizik**: rapier3d + Roblox çözücüsüne yakınlaştıran ayarlar (M3).
@@ -64,12 +64,12 @@ M8 editör eşitliği (gizmo, dock, terrain editörü, plugin API, LSP) · M9 da
 `cargo test --workspace` geçer: reflection (942 sınıf, 652 enum, varsayılanlar), DOM (hiyerarşi, tip denetimi,
 undo/redo, clone, Position↔CFrame), Luau (datatype'lar, Instance API, `task`, sinyaller, BindableEvent,
 ModuleScript/`require`, `WaitForChild`, hata günlükleri), proje (kaydet/yükle gidiş-dönüş, şablonlar, exe paketleme),
-editör oturumu (insert/undo/Play-Stop). `bf run examples/hello-world/game.bfplace` gerçek Luau ile çalışır.
+editör oturumu (insert/undo/Play-Stop). `sn run examples/hello-world/game.snplace` gerçek Luau ile çalışır.
 **Dürüst durum**: Roblox API uyumu şimdilik ≈%1 (37/3186 fonksiyon) — çekirdek altyapı hazır, genişletme M1+.
 Render şimdilik yazılım rasterizer (egui) — GPU yok. Fizik, karakter, GUI, ağ henüz yok.
 
 ## 9. Dağıtım ve Steam
-`brickforge-player` kendi sonuna eklenmiş yerleşik oyunu okur: `[exe][payload][len][BFPACK01]`. Windows/Linux/macOS
-için hedef bazlı derleme (`cargo build --release -p bf-player --target …`). Steam için `steam` cargo feature'ı ile
-`steamworks-rs` opsiyonel bağlanır; Luau'ya BrickForge'a özgü `SteamService` (başarım, bulut, rich presence) açılır —
-Roblox API'sinin dışında, isteğe bağlı bir eklenti olarak. Varlıklar M9'da sıkıştırılmış `.bfpak` içine alınır.
+`sn-player` kendi sonuna eklenmiş yerleşik oyunu okur: `[exe][payload][len][SNPACK01]`. Windows/Linux/macOS
+için hedef bazlı derleme (`cargo build --release -p sn-player --target …`). Steam için `steam` cargo feature'ı ile
+`steamworks-rs` opsiyonel bağlanır; Luau'ya Sentez Engine'a özgü `SteamService` (başarım, bulut, rich presence) açılır —
+Roblox API'sinin dışında, isteğe bağlı bir eklenti olarak. Varlıklar M9'da sıkıştırılmış `.snpak` içine alınır.

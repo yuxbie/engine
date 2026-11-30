@@ -1,5 +1,5 @@
 # Menus and toolbar. Labels / order / shortcuts live here; behaviour is `StudioApp::run_action`.
-# Action ids: see crates/bf-studio/src/actions.rs.
+# Action ids: see crates/sn-studio/src/actions.rs.
 
 [[menu]]
 name = "File"
@@ -44,7 +44,7 @@ items = [
 [[menu]]
 name = "Help"
 items = [
-  { id = "help.about", label = "About BrickForge" },
+  { id = "help.about", label = "About Sentez Engine" },
 ]
 
 [[toolbar]]
