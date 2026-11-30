@@ -1,0 +1,3 @@
+# Statically link the MSVC runtime so the Windows exe needs no vcruntime/UCRT redistributable.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
