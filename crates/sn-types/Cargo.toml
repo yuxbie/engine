@@ -1,0 +1,10 @@
+[package]
+name = "sn-types"
+description = "Roblox-compatible value types (Vector3, CFrame, Color3, UDim2, ...) and the dynamic Variant."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+glam.workspace = true

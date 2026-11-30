@@ -1,0 +1,17 @@
+[package]
+name = "sn-cli"
+description = "`sn`: command line for humans, CI and AI agents (parity report, headless run, build)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "sn"
+path = "src/main.rs"
+
+[dependencies]
+sn-reflection.workspace = true
+sn-dom.workspace = true
+sn-luau.workspace = true
+sn-project.workspace = true
+sn-runtime.workspace = true

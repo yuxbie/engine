@@ -19,13 +19,13 @@ eframe = { version = "0.29", default-features = false, features = ["default_font
 egui = "0.29"
 
 # Internal crates
-bf-types = { path = "crates/bf-types" }
-bf-reflection = { path = "crates/bf-reflection" }
-bf-dom = { path = "crates/bf-dom" }
-bf-luau = { path = "crates/bf-luau" }
-bf-project = { path = "crates/bf-project" }
-bf-render = { path = "crates/bf-render" }
-bf-runtime = { path = "crates/bf-runtime" }
+sn-types = { path = "crates/sn-types" }
+sn-reflection = { path = "crates/sn-reflection" }
+sn-dom = { path = "crates/sn-dom" }
+sn-luau = { path = "crates/sn-luau" }
+sn-project = { path = "crates/sn-project" }
+sn-render = { path = "crates/sn-render" }
+sn-runtime = { path = "crates/sn-runtime" }
 
 [profile.dev]
 opt-level = 1
