@@ -20,6 +20,7 @@ mod layout;
 mod menus;
 mod properties;
 mod ribbon;
+mod script_types;
 mod shortcuts;
 mod syntax;
 mod theme;
@@ -33,8 +34,9 @@ pub use layout::{layout, PanelSpec};
 pub use menus::{menus, MenuItem};
 pub use properties::properties_layout;
 pub use ribbon::ribbon;
+pub use script_types::script_types;
 pub use shortcuts::extra_shortcuts;
-pub use syntax::syntax;
+pub use syntax::{syntax, SyntaxColors};
 pub use theme::theme;
 
 #[cfg(test)]

@@ -52,3 +52,31 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 | Row icons, open/close arrows, selection and hover colours, name-sorted siblings, services in Studio order | done (data in `explorer.toml` / theme) |
 | Keyboard: Up/Down/Left/Right/Home/End, Shift extend, F2 | done (navigation unit-tested) |
 | Undo/redo for insert, paste, cut, group, ungroup, reparent, rename | done (unit-tested through `EditorSession::undo`) |
+
+## Phase 3 checklist: Script editor (`script_editor/`)
+
+| Item | Status |
+|---|---|
+| Luau syntax highlighting from `data/theme/luau_syntax.toml` (keywords, builtins, strings, numbers, comments, call names, members) | done (lexer unit-tested) |
+| Line numbers, current-line highlight | done |
+| Multiple tabs | done: each open script is a dock tab; Explorer double-click opens it; Output error lines open it |
+| Find / replace (Ctrl+F / Ctrl+H, case toggle, next / previous, replace, replace all, match highlights) | done (search logic unit-tested; bar UI drawn in the headless smoke test only) |
+| Code folding (gutter arrows, Ctrl+Shift+[ / ]) for blocks, tables, long comments | done (fold ranges unit-tested) |
+| Bracket matching, auto-close and over-type for `()[]{}` and quotes | done (buffer unit-tested; highlight painted, not inspected visually) |
+| Auto-indent after `then/do/else/repeat/function(...)/{`, Enter between pairs, Tab / Shift+Tab, smart backspace | done (unit-tested) |
+| Toggle comment (Ctrl+/) | done (unit-tested) |
+| Multiple cursors / selections (Alt+click, Ctrl+D next occurrence, edits apply to all) | done (unit-tested); Alt+Up/Down moves a line |
+| Scrollbar markers (errors, warnings, find matches, cursors) | done in code, not visually verified |
+| Autocomplete from the API dump: classes' properties / methods / events, enums and enum items, services in `GetService("...")`, creatable classes in `Instance.new("...")`, locals and local functions in scope, keywords, globals, libraries | done (unit-tested per context) |
+| Signature help (API methods, local functions, library functions, active parameter) | done (unit-tested) |
+| Hover documentation / type info (members, locals, globals, classes) | done (unit-tested). The API dump carries types and parameters but no prose docs, so hover shows signatures and types only |
+| Own lightweight analyser (scopes, locals, receiver type inference through `local x = ...` chains) | done; it is not a full Luau type checker |
+| Diagnostics: Luau parse errors (real Luau front end, `sn_luau::check_syntax`) as red squiggles + gutter dot; Luau-style warnings "Unknown global 'x'" and "Variable 'x' is never used; prefix with '_' to silence" | done (unit-tested) |
+| Clickable Output error lines (`Path.Script:12: ...`) open the script at that line | done (parser + open unit-tested; the click itself not driven) |
+| Edits reach the instance immediately and are undoable (Ctrl+Z / Ctrl+Y inside the editor use the session history) | done (unit-tested: typing -> Source -> undo; typing runs within 600 ms merge into one undo step) |
+| Real-window typing feel, IME, mouse selection feel | done in code, **not verified in a real window** |
+
+## Phase 4 and Phase 5: NOT done in this session
+
+* **Phase 4 (UI leftovers):** not started. Menu bar / ribbon / tabs / status bar / context menus / Output still use their own drawing code (only the Explorer popup and script find bar use `ui/widgets`); Properties still lacks the Instance reference picker, slider rows and per-row reset; gizmo soft snap, free drag and collision check are not implemented; no side-by-side screenshot sweep against the reference was made.
+* **Phase 5 (wgpu renderer):** not started. The viewport is still the CPU renderer. No wgpu dependency was added, no PBR texture set, MSAA, transparency or sky/atmosphere on GPU.

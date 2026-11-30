@@ -40,6 +40,9 @@ scripts/shots.sh                                   # headless editor screenshots
 | Add a property editor type            | `sn-studio/src/panels/properties/editors.rs` (+ `components.rs` for compound values) |
 | Change Properties order / categories  | `data/config/properties.toml`                                                    |
 | Change gizmo look, sizes, snap defaults | `data/config/gizmo.toml`; logic in `sn-studio/src/gizmo/`                       |
+| Change which classes the Insert Object popup offers where | `data/config/insertables.toml` (`restrict` / `only` / `category_rule`); logic in `sn-studio/src/parenting.rs` |
+| Change Explorer order / drag timings | `data/config/explorer.toml` |
+| Script editor completion data the API dump lacks (libraries, globals, signatures) | `data/config/script_types.toml`; editor colours in `data/theme/luau_syntax.toml` |
 | Add a shared control                  | `sn-studio/src/ui/widgets/` (never hand-draw controls in a panel)                |
 | Add a shortcut without a menu entry   | `data/config/shortcuts.toml`                                                     |
 | Add a new-place template              | `data/templates/x.toml` + list it in `sn-project/src/templates.rs`               |

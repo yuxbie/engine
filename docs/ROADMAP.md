@@ -22,4 +22,4 @@ Legend: ✅ done and tested · 🟡 partial · ⬜ planned. Measured with `sn pa
 * No physics: unanchored parts do not fall. No Character/Humanoid. No GUI objects.
 * `require` cannot yield at module top level. Server/client are one VM.
 * Instance-reference properties (`Ref`) are not saved yet.
-* Floating/saved docking and undo of Play-mode edits are not implemented. Milestones M1 (wgpu) onwards have not been started in this session.
+* Undo of Play-mode edits is not implemented. Docking is persistent with floating windows (UI-PARITY phase 1); the Explorer and script editor were rebuilt (phases 2 and 3). UI phase 4 and the wgpu renderer (phase 5) are still open. Milestones M1 (wgpu) onwards have not been started in this session.

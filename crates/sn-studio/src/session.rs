@@ -44,6 +44,8 @@ pub struct EditorSession {
     /// Detached clones made by Copy / Cut, with the parent each came from.
     pub clipboard: Vec<(InstanceId, Option<InstanceId>)>,
     pub request_save_model: bool,
+    /// Set by a clickable Output line; the script editor consumes it.
+    pub goto_line: Option<(InstanceId, usize)>,
     last_edit: Option<(String, Instant)>,
 }
 
@@ -77,6 +79,7 @@ impl EditorSession {
             focus_request: false,
             clipboard: Vec::new(),
             request_save_model: false,
+            goto_line: None,
             last_edit: None,
         }
     }

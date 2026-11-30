@@ -8,6 +8,15 @@ pub struct SyntaxColors {
     pub number: [u8; 3],
     pub comment: [u8; 3],
     pub default: [u8; 3],
+    pub error: [u8; 3],
+    pub warning: [u8; 3],
+    pub function: [u8; 3],
+    pub property: [u8; 3],
+    pub match_bracket: [u8; 3],
+    pub current_line: [u8; 3],
+    pub selection: [u8; 3],
+    pub gutter: [u8; 3],
+    pub gutter_active: [u8; 3],
 }
 
 #[derive(Deserialize)]

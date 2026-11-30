@@ -3,6 +3,16 @@ keywords = ["and","break","continue","do","else","elseif","end","export","false"
 builtins = ["game","workspace","script","task","print","warn","error","pcall","xpcall","require","typeof","type","tostring","tonumber","pairs","ipairs","next","select","setmetatable","getmetatable","assert","Instance","Vector3","Vector2","CFrame","Color3","UDim","UDim2","Enum","math","string","table","os","coroutine","bit32","utf8"]
 
 [colors]
+error = [244, 71, 71]
+warning = [220, 190, 80]
+function = [220, 220, 170]
+property = [156, 220, 254]
+match_bracket = [70, 90, 130]
+current_line = [34, 36, 42]
+selection = [38, 79, 120]
+gutter = [96, 99, 106]
+gutter_active = [200, 200, 200]
+
 keyword = [197, 134, 220]
 builtin = [86, 182, 255]
 string = [230, 180, 120]
