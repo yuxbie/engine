@@ -13,4 +13,4 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libxkbcommon-x11-dev libx11-xcb-dev libgl1-mesa-dev
       - run: cargo test --workspace
-      - run: cargo run -p bf-cli -- run examples/hello-world/game.bfplace 1
+      - run: cargo run -p sn-cli -- run examples/hello-world/game.snplace 1

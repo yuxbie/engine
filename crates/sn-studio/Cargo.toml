@@ -1,0 +1,23 @@
+[package]
+name = "sn-studio"
+description = "Sentez Engine Studio: the egui editor."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "sentez-engine-studio"
+path = "src/main.rs"
+
+[dependencies]
+sn-types.workspace = true
+sn-reflection.workspace = true
+sn-dom.workspace = true
+sn-luau.workspace = true
+sn-project.workspace = true
+sn-player = { path = "../sn-player" }
+sn-render = { workspace = true, features = ["egui"] }
+eframe.workspace = true
+egui.workspace = true
+serde.workspace = true
+toml.workspace = true

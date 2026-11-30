@@ -1,0 +1,12 @@
+[package]
+name = "sn-runtime"
+description = "Headless game loop: load a place, run its Luau scripts, step. Shared by the player, CLI and tests."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sn-reflection.workspace = true
+sn-dom.workspace = true
+sn-luau.workspace = true
+sn-project.workspace = true
