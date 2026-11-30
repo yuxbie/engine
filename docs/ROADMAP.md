@@ -12,6 +12,7 @@ Legend: ✅ done and tested · 🟡 partial · ⬜ planned. Measured with `sn pa
 | M5 | Client/Server VMs, RemoteEvent/RemoteFunction, replication filtering; then UDP networking for dedicated servers | ⬜ | |
 | M6 | GUI: ScreenGui/Frame/TextLabel/ImageLabel/Buttons, UILayouts, Billboard/SurfaceGui | ⬜ | |
 | M7 | TweenService, audio (Sound/SoundService), local DataStores, HttpService, ParticleEmitter, Terrain, Lighting effects | ⬜ | |
+| UI | Studio-style editor chrome: menu bar, run controls, ribbon tabs, egui_dock layout, Explorer, Properties, Output; data-driven; headless PNG screenshots | 🟡 | see `docs/UI-PARITY.md` for what is and is not matched |
 | M8 | Editor parity: Move/Scale/Rotate gizmos (Move 🟡), egui_dock layout, Toolbox (local library), terrain editor, plugin API, luau-lsp | 🟡 | Explorer, Properties, Output, script editor, Move tool exist |
 | M9 | Distribution: `.snpak` assets, Windows/Linux/macOS targets, Steamworks feature + `SteamService`, icons/metadata | 🟡 | single-file exe packing works |
 | M10 | Fidelity tooling: screenshot diffs vs references, `MECHANICS.md`-style tables, benchmarks | ⬜ | |

@@ -31,11 +31,15 @@ cargo run -p sn-cli -- parity Instance             # per-class API coverage
 | Add a datatype (`Rect`, `Ray`)        | `sn-types` struct + `Variant` arm → `sn-luau/src/datatypes/` + `convert.rs`      |
 | Computed property (`Position`↔CFrame) | `crates/sn-dom/src/virtual_props.rs`                                             |
 | Fire a script event from Rust         | `sn_luau::signals::fire(lua, shared, owner_id, "EventName", args)`               |
-| Change what the editor menus show     | `data/config/ribbon.toml` (+ `run_action` in `sn-studio/src/app.rs`)             |
-| Add an editor panel                   | impl `Panel` in `sn-studio/src/panels/`, register in `panels/mod.rs`             |
+| Change what the menus show      | `data/ui/menus.toml`; handle the action id in `sn-studio/src/actions/mod.rs` (a test fails if a non-`planned` id is unhandled) |
+| Change the ribbon               | `data/ui/ribbon.toml`                                                            |
+| Add an editor panel                   | impl `Panel` in `sn-studio/src/panels/`, register in `panels/mod.rs`, add a `[[panel]]` to `data/ui/layout.toml` |
 | Add a property editor type            | `sn-studio/src/panels/properties.rs` (`editor`)                                  |
 | Add a new-place template              | `data/templates/x.toml` + list it in `sn-project/src/templates.rs`               |
-| Change theme / viewport look          | `data/theme/*.toml`                                                              |
+| Change theme / spacing / colours      | `data/ui/theme.toml` (editor), `data/theme/viewport.toml` (3D view)               |
+| Change default dock layout            | `data/ui/layout.toml`                                                            |
+| Change Explorer icons                 | `data/theme/class_icons.toml` (Tabler glyph names)                               |
+| See the editor without a display      | `scripts/ui-shot.sh` writes `docs/screenshots/studio.png`                        |
 | Update to a newer Roblox API          | `scripts/update-api-dump.sh`                                                     |
 
 ## Conventions

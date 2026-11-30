@@ -1,130 +1,200 @@
 use super::Panel;
-use crate::config;
+use crate::config::{class_icon, insertables, rgb, theme};
+use crate::icons;
 use crate::session::EditorSession;
-use egui::{Color32, RichText};
+use egui::{Align2, FontId, Pos2, Rect, Sense, Vec2};
+use sn_dom::DataModel;
 use sn_types::InstanceId;
+use std::collections::HashSet;
+
+const TRIANGLE_HIT: f32 = 14.0;
+const SEED_EXPANDED: &str = "Workspace";
 
 #[derive(Default)]
 pub struct Explorer {
     filter: String,
+    expanded: HashSet<InstanceId>,
+    seeded: bool,
 }
 
 struct Row {
-    name: String,
-    class: String,
-    children: Vec<InstanceId>,
+    id: InstanceId,
+    depth: usize,
+    has_children: bool,
 }
 
-fn badge(db: &sn_reflection::ClassDb, class: &str) -> (&'static str, [u8; 3]) {
-    for c in db.ancestry(class) {
-        if let Some(rule) = config::icons().iter().find(|r| r.class == c.name) {
-            return (&rule.badge, rule.color);
+fn matches(dm: &DataModel, id: InstanceId, filter: &str) -> bool {
+    dm.name(id).to_lowercase().contains(filter)
+        || dm.children(id).iter().any(|c| matches(dm, *c, filter))
+}
+
+fn collect(
+    dm: &DataModel,
+    id: InstanceId,
+    depth: usize,
+    expanded: &HashSet<InstanceId>,
+    filter: &str,
+    out: &mut Vec<Row>,
+) {
+    for &child in dm.children(id) {
+        if !filter.is_empty() && !matches(dm, child, filter) {
+            continue;
+        }
+        let has_children = !dm.children(child).is_empty();
+        out.push(Row {
+            id: child,
+            depth,
+            has_children,
+        });
+        if has_children && (expanded.contains(&child) || !filter.is_empty()) {
+            collect(dm, child, depth + 1, expanded, filter, out);
         }
     }
-    ("·", [170, 170, 170])
 }
 
 impl Explorer {
-    fn node(&self, ui: &mut egui::Ui, s: &mut EditorSession, id: InstanceId, depth: usize) {
-        let row = {
+    fn seed(&mut self, s: &EditorSession) {
+        self.seeded = true;
+        let dm = s.dm.borrow();
+        self.expanded.extend(
+            dm.children(dm.root())
+                .iter()
+                .copied()
+                .filter(|c| dm.name(*c) == SEED_EXPANDED),
+        );
+    }
+
+    fn row(
+        &mut self,
+        ui: &mut egui::Ui,
+        s: &mut EditorSession,
+        db: &sn_reflection::ClassDb,
+        row: &Row,
+    ) {
+        let (c, m) = (&theme().colors, &theme().metrics);
+        let (name, class) = {
             let dm = s.dm.borrow();
-            let Some(inst) = dm.instance(id) else { return };
-            Row {
-                name: inst.name().to_owned(),
-                class: inst.class.clone(),
-                children: inst.children.clone(),
-            }
-        };
-        let filter = self.filter.to_lowercase();
-        if !filter.is_empty()
-            && row.children.is_empty()
-            && !row.name.to_lowercase().contains(&filter)
-        {
-            return;
-        }
-        let (glyph, color) = badge(&sn_reflection::embedded(), &row.class);
-        let selected = s.selection.contains(&id);
-
-        let mut draw_row = |ui: &mut egui::Ui, s: &mut EditorSession| {
-            ui.label(
-                RichText::new(glyph)
-                    .color(Color32::from_rgb(color[0], color[1], color[2]))
-                    .monospace()
-                    .strong(),
-            );
-            let r = ui.selectable_label(selected, &row.name);
-            if r.clicked() {
-                let additive = ui.input(|i| i.modifiers.command);
-                s.select(id, additive);
-            }
-            if r.double_clicked() {
-                s.open_script(id);
-            }
-            r.context_menu(|ui| {
-                if ui.button("Duplicate").clicked() {
-                    s.select(id, false);
-                    s.duplicate_selection();
-                    ui.close_menu();
-                }
-                if ui.button("Delete").clicked() {
-                    s.select(id, false);
-                    s.delete_selection();
-                    ui.close_menu();
-                }
-                ui.menu_button("Insert Object", |ui| {
-                    for ins in config::insertables() {
-                        if ui.button(&ins.class).clicked() {
-                            s.select(id, false);
-                            s.insert(&ins.class);
-                            ui.close_menu();
-                        }
-                    }
-                });
-            });
-        };
-
-        if row.children.is_empty() {
-            ui.horizontal(|ui| {
-                ui.add_space(ui.spacing().indent);
-                draw_row(ui, s);
-            });
-        } else {
-            let cid = ui.make_persistent_id(("explorer", id));
-            egui::collapsing_header::CollapsingState::load_with_default_open(
-                ui.ctx(),
-                cid,
-                depth == 0 && false,
+            (
+                dm.name(row.id).to_owned(),
+                dm.class(row.id).unwrap_or("?").to_owned(),
             )
-            .show_header(ui, |ui| draw_row(ui, s))
-            .body(|ui| {
-                for c in &row.children {
-                    self.node(ui, s, *c, depth + 1);
-                }
-            });
+        };
+        let (rect, resp) = ui.allocate_exact_size(
+            Vec2::new(ui.available_width(), m.explorer_row_height),
+            Sense::click(),
+        );
+        let painter = ui.painter_at(rect);
+        let selected = s.selection.contains(&row.id);
+        if selected {
+            painter.rect_filled(rect, 0.0, rgb(c.select_bg));
+        } else if resp.hovered() {
+            painter.rect_filled(rect, 0.0, rgb(c.hover_bg));
         }
+        let x0 = rect.min.x + 4.0 + row.depth as f32 * m.explorer_indent;
+        let cy = rect.center().y;
+        let expanded = self.expanded.contains(&row.id);
+        if row.has_children {
+            let glyph = if expanded {
+                "caret-down-filled"
+            } else {
+                "caret-right-filled"
+            };
+            icons::paint(
+                &painter,
+                Rect::from_center_size(Pos2::new(x0 + 6.0, cy), Vec2::splat(12.0)),
+                glyph,
+                rgb(c.text_dim),
+            );
+        }
+        let icon = class_icon(db, &class);
+        icons::paint(
+            &painter,
+            Rect::from_center_size(Pos2::new(x0 + 22.0, cy), Vec2::splat(m.explorer_icon_size)),
+            icon.glyph,
+            icon.color,
+        );
+        let text_color = if selected {
+            egui::Color32::WHITE
+        } else {
+            rgb(c.text)
+        };
+        painter.text(
+            Pos2::new(x0 + 34.0, cy),
+            Align2::LEFT_CENTER,
+            &name,
+            FontId::proportional(m.body_font),
+            text_color,
+        );
+
+        if resp.clicked() {
+            let on_triangle = resp
+                .interact_pointer_pos()
+                .is_some_and(|p| p.x >= x0 && p.x <= x0 + TRIANGLE_HIT);
+            if row.has_children && on_triangle {
+                if !self.expanded.remove(&row.id) {
+                    self.expanded.insert(row.id);
+                }
+            } else {
+                s.select(row.id, ui.input(|i| i.modifiers.command));
+            }
+        }
+        if resp.double_clicked() {
+            s.open_script(row.id);
+        }
+        resp.context_menu(|ui| context_menu(ui, s, row.id));
     }
 }
 
+fn context_menu(ui: &mut egui::Ui, s: &mut EditorSession, id: InstanceId) {
+    if ui.button("Duplicate").clicked() {
+        s.select(id, false);
+        s.duplicate_selection();
+        ui.close_menu();
+    }
+    if ui.button("Delete").clicked() {
+        s.select(id, false);
+        s.delete_selection();
+        ui.close_menu();
+    }
+    ui.menu_button("Insert Object", |ui| {
+        for ins in insertables() {
+            if ui.button(&ins.class).clicked() {
+                s.select(id, false);
+                s.insert(&ins.class);
+                ui.close_menu();
+            }
+        }
+    });
+}
+
 impl Panel for Explorer {
-    fn id(&self) -> &'static str {
-        "explorer"
-    }
-    fn title(&self) -> &'static str {
-        "Explorer"
-    }
     fn ui(&mut self, ui: &mut egui::Ui, s: &mut EditorSession) {
+        if !self.seeded {
+            self.seed(s);
+        }
         ui.add(
             egui::TextEdit::singleline(&mut self.filter)
                 .hint_text("Filter workspace (Ctrl+Shift+X)")
                 .desired_width(f32::INFINITY),
         );
         ui.add_space(2.0);
-        let roots: Vec<InstanceId> = {
+        let filter = self.filter.trim().to_lowercase();
+        let mut rows = Vec::new();
+        {
             let dm = s.dm.borrow();
-            dm.children(dm.root()).to_vec()
-        };
-        for r in roots {
-            self.node(ui, s, r, 0);
+            collect(&dm, dm.root(), 0, &self.expanded, &filter, &mut rows);
         }
+        let db = sn_reflection::embedded();
+        let height = theme().metrics.explorer_row_height;
+        ui.scope(|ui| {
+            ui.spacing_mut().item_spacing.y = 0.0;
+            egui::ScrollArea::vertical()
+                .auto_shrink([false; 2])
+                .show_rows(ui, height, rows.len(), |ui, range| {
+                    for row in &rows[range] {
+                        self.row(ui, s, &db, row);
+                    }
+                });
+        });
     }
 }

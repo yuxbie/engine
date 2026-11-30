@@ -1,13 +1,28 @@
-use super::Panel;
+use super::{rows, Panel};
 use crate::session::EditorSession;
 use sn_reflection::{MemberKind, ValueCategory, ValueType};
 use sn_types::{Color3, EnumValue, InstanceId, Variant, Vector3};
 use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 
 #[derive(Default)]
 pub struct Properties {
     /// Text being typed into a string field: committed on blur so each keystroke isn't an edit.
     editing: Option<((InstanceId, String), String)>,
+    folded: BTreeSet<String>,
+}
+
+fn category_band(ui: &mut egui::Ui, folded: &mut BTreeSet<String>, name: &str) -> bool {
+    let is_folded = folded.contains(name);
+    let (row, resp) = ui.allocate_exact_size(
+        egui::vec2(ui.available_width(), rows::category_height()),
+        egui::Sense::click(),
+    );
+    rows::paint_category(ui, row, name, is_folded);
+    if resp.clicked() && !folded.remove(name) {
+        folded.insert(name.to_owned());
+    }
+    !is_folded
 }
 
 struct Prop {
@@ -163,48 +178,55 @@ impl Properties {
 }
 
 impl Panel for Properties {
-    fn id(&self) -> &'static str {
-        "properties"
+    fn title(&self, s: &EditorSession, _default: &str) -> String {
+        let dm = s.dm.borrow();
+        match s.primary() {
+            Some(id) => format!(
+                "Properties - {} \"{}\"",
+                dm.class(id).unwrap_or("?"),
+                dm.name(id)
+            ),
+            None => "Properties".into(),
+        }
     }
-    fn title(&self) -> &'static str {
-        "Properties"
-    }
+
     fn ui(&mut self, ui: &mut egui::Ui, s: &mut EditorSession) {
         let Some(id) = s.primary() else {
-            ui.weak("Select an object to view its properties.");
             return;
         };
-        let (class, name) = {
-            let dm = s.dm.borrow();
-            (
-                dm.class(id).unwrap_or("?").to_owned(),
-                dm.name(id).to_owned(),
-            )
-        };
-        ui.strong(format!("{name} ({class})"));
         let mut groups: BTreeMap<String, Vec<Prop>> = BTreeMap::new();
         for (cat, p) in collect(s, id) {
             groups.entry(cat).or_default().push(p);
         }
         let mut edits: Vec<(String, Variant)> = Vec::new();
-        for (cat, props) in &groups {
-            egui::CollapsingHeader::new(cat)
-                .default_open(matches!(cat.as_str(), "Data" | "Appearance"))
-                .show(ui, |ui| {
-                    egui::Grid::new(("props", id, cat))
-                        .num_columns(2)
-                        .striped(true)
-                        .show(ui, |ui| {
-                            for p in props {
-                                ui.label(&p.name);
-                                if let Some(v) = self.editor(ui, s, id, p) {
-                                    edits.push((p.name.clone(), v));
-                                }
-                                ui.end_row();
-                            }
-                        });
-                });
-        }
+        egui::ScrollArea::vertical()
+            .auto_shrink([false; 2])
+            .show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 0.0;
+                for (cat, props) in &groups {
+                    let open = category_band(ui, &mut self.folded, cat);
+                    if !open {
+                        continue;
+                    }
+                    for p in props {
+                        let width = ui.available_width();
+                        let (row, _) = ui.allocate_exact_size(
+                            egui::vec2(width, rows::row_height()),
+                            egui::Sense::hover(),
+                        );
+                        rows::paint_row_frame(ui, row);
+                        rows::paint_name(ui, row, &p.name, p.read_only);
+                        let mut cell = ui.child_ui(
+                            rows::value_rect(row),
+                            egui::Layout::left_to_right(egui::Align::Center),
+                            None,
+                        );
+                        if let Some(v) = self.editor(&mut cell, s, id, p) {
+                            edits.push((p.name.clone(), v));
+                        }
+                    }
+                }
+            });
         for (name, v) in edits {
             s.set_property(id, &name, v);
         }
