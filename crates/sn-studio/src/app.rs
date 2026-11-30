@@ -88,7 +88,11 @@ impl StudioApp {
                     .inner_margin(margin(m.ribbon_margin)),
             )
             .show(ctx, |ui| {
-                triggered.extend(chrome::ribbon(ui, self.ui_state.tab, &state))
+                let mut controls = chrome::RibbonControls {
+                    pivot: &mut self.session.pivot,
+                    snap: &mut self.session.snap,
+                };
+                triggered.extend(chrome::ribbon(ui, self.ui_state.tab, &state, &mut controls))
             });
 
         CentralPanel::default()

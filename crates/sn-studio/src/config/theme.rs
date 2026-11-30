@@ -54,7 +54,6 @@ pub struct Metrics {
     pub explorer_font_size: f32,
     pub explorer_icon_size: f32,
     pub properties_row_height: f32,
-    pub properties_label_fraction: f32,
     pub properties_font_size: f32,
     pub output_font_size: f32,
 }

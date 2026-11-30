@@ -1,0 +1,239 @@
+//! Value editors per type: each draws into the value column and reports an edit.
+
+use super::collect::Row;
+use super::{components, format};
+use crate::config;
+use crate::ui::rgb;
+use crate::ui::widgets::{cell, checkbox, dropdown, swatch_picker, CellEvent, CheckState};
+use egui::{Color32, Id, Rect, Ui, Vec2};
+use sn_reflection::ValueCategory;
+use sn_types::{Color3, EnumValue, Variant};
+
+/// What the user changed. Component edits are applied per instance so multi-selections keep
+/// the components they did not touch.
+pub enum Edit {
+    Whole(Variant),
+    Component(usize, f64),
+}
+
+fn scrub_step(v: &Variant, index: usize) -> f64 {
+    match v {
+        Variant::Color3(_) => 0.5,
+        Variant::UDim(_) | Variant::UDim2(_) => {
+            if index % 2 == 1 {
+                0.5
+            } else {
+                0.005
+            }
+        }
+        Variant::CFrame(_) if index >= 3 => 0.5,
+        _ => 0.05,
+    }
+}
+
+/// Fractional drag distance is kept between frames so slow integer scrubbing still moves.
+fn scrub_amount(ui: &Ui, id: Id, dx: f32, step: f64, whole: bool) -> f64 {
+    let key = id.with("scrub");
+    let acc = ui.memory(|m| m.data.get_temp::<f64>(key)).unwrap_or(0.0) + dx as f64 * step;
+    if whole {
+        let n = acc.trunc();
+        ui.memory_mut(|m| m.data.insert_temp(key, acc - n));
+        n
+    } else {
+        ui.memory_mut(|m| m.data.remove::<f64>(key));
+        (acc * 1000.0).round() / 1000.0
+    }
+}
+
+fn ink(read_only: bool) -> Color32 {
+    let c = &config::theme().colors;
+    rgb(if read_only { c.text_dim } else { c.text })
+}
+
+fn number_cell(ui: &mut Ui, id: Id, rect: Rect, text: &str, read_only: bool) -> CellEvent {
+    cell(ui, id, rect, text, ink(read_only), !read_only, true)
+}
+
+fn enum_dropdown(ui: &mut Ui, id: Id, rect: Rect, row: &Row, e: &EnumValue) -> Option<Edit> {
+    let db = sn_reflection::embedded();
+    let info = db.enum_info(&e.enum_name)?;
+    let items: Vec<String> = info.items.iter().map(|i| i.name.clone()).collect();
+    let selected = info.items.iter().position(|i| i.value == e.value);
+    let mixed = row.mixed();
+    let shown = if mixed {
+        String::new()
+    } else {
+        selected.map_or_else(|| e.value.to_string(), |i| items[i].clone())
+    };
+    let chosen = dropdown(
+        ui,
+        id,
+        rect,
+        &shown,
+        &items,
+        selected.filter(|_| !mixed),
+        !row.read_only,
+    )?;
+    Some(Edit::Whole(Variant::Enum(EnumValue::new(
+        e.enum_name.clone(),
+        info.items[chosen].value,
+    ))))
+}
+
+fn compound_cell(ui: &mut Ui, id: Id, rect: Rect, row: &Row, text_rect: Rect) -> Option<Edit> {
+    let v = row.first();
+    let text = if row.mixed() {
+        String::new()
+    } else {
+        format::summary(v).unwrap_or_default()
+    };
+    match cell(
+        ui,
+        id,
+        text_rect,
+        &text,
+        ink(row.read_only),
+        !row.read_only,
+        false,
+    ) {
+        CellEvent::Commit(t) => format::parse_compound(v, &t).map(Edit::Whole),
+        _ => {
+            let _ = rect;
+            None
+        }
+    }
+}
+
+/// The editor for a whole row.
+pub fn value(ui: &mut Ui, rect: Rect, row: &Row) -> Option<Edit> {
+    let id = ui.id().with(("prop", &row.name));
+    let mixed = row.mixed();
+    let enabled = !row.read_only;
+    match (row.first(), row.ty.category) {
+        (Variant::Bool(b), _) => {
+            let state = if mixed {
+                CheckState::Mixed
+            } else if *b {
+                CheckState::On
+            } else {
+                CheckState::Off
+            };
+            let inset = Rect::from_min_max(rect.min + Vec2::new(6.0, 0.0), rect.max);
+            checkbox(ui, inset, state, enabled)
+                .clicked()
+                .then(|| Edit::Whole(Variant::Bool(mixed || !*b)))
+        }
+        (Variant::Int(i), _) => {
+            let text = if mixed { String::new() } else { i.to_string() };
+            match number_cell(ui, id, rect, &text, row.read_only) {
+                CellEvent::Commit(t) => t
+                    .trim()
+                    .parse::<f64>()
+                    .ok()
+                    .map(|x| Edit::Whole(Variant::Int(x.round() as i64))),
+                CellEvent::Scrub(dx) => {
+                    let n = scrub_amount(ui, id, dx, 0.25, true);
+                    (n != 0.0).then(|| Edit::Whole(Variant::Int(*i + n as i64)))
+                }
+                CellEvent::Idle => None,
+            }
+        }
+        (Variant::Float(f), _) => {
+            let text = if mixed {
+                String::new()
+            } else {
+                format::number(*f)
+            };
+            match number_cell(ui, id, rect, &text, row.read_only) {
+                CellEvent::Commit(t) => t
+                    .trim()
+                    .parse::<f64>()
+                    .ok()
+                    .map(|x| Edit::Whole(Variant::Float(x))),
+                CellEvent::Scrub(dx) => {
+                    let d = scrub_amount(ui, id, dx, 0.05, false);
+                    (d != 0.0)
+                        .then(|| Edit::Whole(Variant::Float(((*f + d) * 1000.0).round() / 1000.0)))
+                }
+                CellEvent::Idle => None,
+            }
+        }
+        (Variant::String(cur) | Variant::Content(cur), _) => {
+            let text = if mixed { "" } else { cur.as_str() };
+            match cell(ui, id, rect, text, ink(row.read_only), enabled, false) {
+                CellEvent::Commit(t) if t != *cur || mixed => {
+                    Some(Edit::Whole(match row.first() {
+                        Variant::Content(_) => Variant::Content(t),
+                        _ => Variant::String(t),
+                    }))
+                }
+                _ => None,
+            }
+        }
+        (Variant::Color3(c), _) => {
+            let picked = swatch_picker(
+                ui,
+                id.with("swatch"),
+                rect,
+                (!mixed).then_some([c.r, c.g, c.b]),
+                enabled,
+            )
+            .map(|v| Edit::Whole(Variant::Color3(Color3::new(v[0], v[1], v[2]))));
+            let text_rect = Rect::from_min_max(rect.min + Vec2::new(24.0, 0.0), rect.max);
+            picked.or_else(|| compound_cell(ui, id, rect, row, text_rect))
+        }
+        (Variant::Enum(e), ValueCategory::Enum) => enum_dropdown(ui, id, rect, row, e),
+        (v, _) if components::labels(v).is_some() => compound_cell(ui, id, rect, row, rect),
+        (Variant::Ref(r), _) => {
+            let name = match r {
+                Some(_) if mixed => String::new(),
+                Some(id) => format!("{id}"),
+                None => "nil".into(),
+            };
+            ui.painter().with_clip_rect(rect).text(
+                egui::pos2(rect.min.x + 6.0, rect.center().y),
+                egui::Align2::LEFT_CENTER,
+                name,
+                egui::FontId::proportional(config::theme().metrics.properties_font_size),
+                ink(true),
+            );
+            None
+        }
+        (other, _) => {
+            ui.painter().with_clip_rect(rect).text(
+                egui::pos2(rect.min.x + 6.0, rect.center().y),
+                egui::Align2::LEFT_CENTER,
+                format!("<{}>", other.type_name()),
+                egui::FontId::proportional(config::theme().metrics.properties_font_size),
+                ink(true),
+            );
+            None
+        }
+    }
+}
+
+/// The editor for component `index` of a compound row.
+pub fn component(ui: &mut Ui, rect: Rect, row: &Row, index: usize) -> Option<Edit> {
+    let id = ui.id().with(("prop", &row.name, index));
+    let comp = |v: &Variant| components::get(v).and_then(|n| n.get(index).copied());
+    let current = comp(row.first())?;
+    let mixed = row.values.iter().skip(1).any(|v| comp(v) != Some(current));
+    let text = if mixed {
+        String::new()
+    } else {
+        format::number(current)
+    };
+    match number_cell(ui, id, rect, &text, row.read_only) {
+        CellEvent::Commit(t) => t
+            .trim()
+            .parse::<f64>()
+            .ok()
+            .map(|x| Edit::Component(index, x)),
+        CellEvent::Scrub(dx) => {
+            let step = scrub_step(row.first(), index);
+            let d = scrub_amount(ui, id, dx, step, step >= 0.5);
+            (d != 0.0).then(|| Edit::Component(index, current + d))
+        }
+        CellEvent::Idle => None,
+    }
+}

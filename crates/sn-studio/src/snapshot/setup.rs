@@ -52,6 +52,16 @@ pub fn prepare(app: &mut StudioApp, args: &Args) {
             expand_with_ancestors(app, id);
         }
     }
+    if let Some(tool) = args
+        .tool
+        .as_deref()
+        .and_then(|t| crate::gizmo::Tool::from_action(&format!("tool.{t}")))
+    {
+        app.session.tool = tool;
+    }
+    if let Some(p) = args.pivot.as_deref() {
+        app.session.pivot = crate::gizmo::Pivot::parse(p);
+    }
     if let Some(id) = args.select.as_deref().and_then(|n| find_by_name(app, n)) {
         expand_with_ancestors(app, id);
         app.session.select(id, false);

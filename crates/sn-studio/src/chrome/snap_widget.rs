@@ -1,52 +1,142 @@
 use crate::config;
+use crate::gizmo::{Pivot, Snap};
+use crate::ui::widgets::{cell, checkbox, CellEvent, CheckState};
 use crate::ui::{icons, rgb};
-use egui::{Align2, FontId, Rect, Sense, Ui, Vec2};
+use egui::{Rect, Sense, Ui, Vec2};
 
-/// Studio's "Geometric" mode button with the move / rotate snap fields beside it.
-pub fn snap_widget(ui: &mut Ui) {
-    let t = config::theme();
-    let (c, m) = (&t.colors, &t.metrics);
+/// What the ribbon edits directly: gizmo pivot mode and snap increments.
+pub struct RibbonControls<'a> {
+    pub pivot: &'a mut Pivot,
+    pub snap: &'a mut Snap,
+}
+
+fn leading_number(text: &str) -> Option<f32> {
+    let end = text
+        .trim()
+        .find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-')))
+        .unwrap_or(text.trim().len());
+    text.trim()[..end].parse().ok().filter(|v: &f32| *v > 0.0)
+}
+
+fn pivot_button(ui: &mut Ui, pivot: &mut Pivot) {
     let snap = &config::ribbon().snap;
-    super::ribbon_button::ribbon_button(
+    let resp = super::ribbon_button::ribbon_button(
         ui,
         &super::ribbon_button::ButtonSpec {
             icon: &snap.mode_icon,
-            label: &snap.mode_label,
+            label: pivot.label(),
             active: false,
-            enabled: false,
+            enabled: true,
             dropdown: true,
         },
     )
-    .on_hover_text("Geometric: not in Sentez Engine yet");
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(86.0, m.ribbon_button_height), Sense::hover());
-    let font = FontId::proportional(m.ribbon_label_size);
-    for (row, (icon, label)) in [
-        ("arrows-move", &snap.move_label),
-        ("rotate-clockwise-2", &snap.rotate_label),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let top = rect.min.y + 4.0 + row as f32 * 22.0;
-        let check = Rect::from_min_size(egui::pos2(rect.min.x + 2.0, top + 4.0), Vec2::splat(10.0));
-        ui.painter().rect_filled(check, 2.0, rgb(c.panel_alt));
-        icons::paint(
-            ui.painter(),
-            Rect::from_min_size(egui::pos2(rect.min.x + 18.0, top + 3.0), Vec2::splat(12.0)),
-            icon,
-            rgb(c.text_dim),
-        );
-        let field = Rect::from_min_size(
-            egui::pos2(rect.min.x + 34.0, top + 1.0),
-            Vec2::new(50.0, 18.0),
-        );
-        ui.painter().rect_filled(field, 3.0, rgb(c.panel_alt));
-        ui.painter().text(
-            egui::pos2(field.min.x + 5.0, field.center().y),
-            Align2::LEFT_CENTER,
-            label,
-            font.clone(),
-            rgb(c.text),
-        );
+    .on_hover_text("Pivot: which axes and origin the gizmo uses");
+    let popup = ui.id().with("pivot_popup");
+    if resp.clicked() {
+        ui.memory_mut(|m| m.toggle_popup(popup));
+    }
+    egui::popup::popup_below_widget(
+        ui,
+        popup,
+        &resp,
+        egui::PopupCloseBehavior::CloseOnClick,
+        |ui| {
+            ui.set_min_width(110.0);
+            for p in Pivot::ALL {
+                if ui.selectable_label(*pivot == p, p.label()).clicked() {
+                    *pivot = p;
+                }
+            }
+        },
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn step_row(
+    ui: &mut Ui,
+    top: Rect,
+    icon: &str,
+    on: &mut bool,
+    value: &mut f32,
+    suffix: &str,
+    decimals: usize,
+    id: &str,
+) {
+    let t = config::theme();
+    let c = &t.colors;
+    let check = Rect::from_min_size(top.min + Vec2::new(2.0, 4.0), Vec2::new(14.0, 14.0));
+    let state = if *on { CheckState::On } else { CheckState::Off };
+    if checkbox(ui, check, state, true).clicked() {
+        *on = !*on;
+    }
+    icons::paint(
+        ui.painter(),
+        Rect::from_min_size(top.min + Vec2::new(20.0, 4.0), Vec2::splat(14.0)),
+        icon,
+        rgb(c.text_dim),
+    );
+    let field = Rect::from_min_size(top.min + Vec2::new(38.0, 2.0), Vec2::new(64.0, 18.0));
+    ui.painter().rect_filled(field, 3.0, rgb(c.panel_alt));
+    let text = format!("{:.*}{}", decimals, value, suffix);
+    match cell(ui, ui.id().with(id), field, &text, rgb(c.text), true, true) {
+        CellEvent::Commit(t) => {
+            if let Some(v) = leading_number(&t) {
+                *value = v;
+            }
+        }
+        CellEvent::Scrub(dx) => {
+            *value = ((*value + dx * 0.05 * (*value).max(0.1)).max(0.01) * 100.0).round() / 100.0
+        }
+        CellEvent::Idle => {}
+    }
+}
+
+/// The pivot drop-down with the move / rotate snap fields beside it.
+pub fn snap_widget(ui: &mut Ui, controls: &mut RibbonControls) {
+    let cfg = &config::ribbon().snap;
+    pivot_button(ui, controls.pivot);
+    let (rect, _) = ui.allocate_exact_size(
+        Vec2::new(108.0, config::theme().metrics.ribbon_button_height),
+        Sense::hover(),
+    );
+    let row = |n: f32| {
+        Rect::from_min_size(
+            rect.min + Vec2::new(0.0, 2.0 + n * 23.0),
+            Vec2::new(108.0, 22.0),
+        )
+    };
+    let snap = &mut *controls.snap;
+    step_row(
+        ui,
+        row(0.0),
+        "arrows-move",
+        &mut snap.move_on,
+        &mut snap.move_step,
+        &cfg.move_suffix,
+        1,
+        "snap_move",
+    );
+    step_row(
+        ui,
+        row(1.0),
+        "rotate-clockwise-2",
+        &mut snap.rotate_on,
+        &mut snap.rotate_step,
+        &cfg.rotate_suffix,
+        1,
+        "snap_rotate",
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::leading_number;
+
+    #[test]
+    fn parses_numbers_with_unit_suffixes() {
+        assert_eq!(leading_number("2.5 studs"), Some(2.5));
+        assert_eq!(leading_number("45°"), Some(45.0));
+        assert_eq!(leading_number("abc"), None);
+        assert_eq!(leading_number("0"), None);
     }
 }

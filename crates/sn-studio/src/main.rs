@@ -7,6 +7,7 @@ mod cli;
 mod config;
 mod dialogs;
 mod dock;
+mod gizmo;
 mod panels;
 mod scene_texture;
 mod script_editor;

@@ -48,6 +48,13 @@ pub fn handle_shortcuts(ctx: &egui::Context, actions: &ActionContext) -> Option<
             actions.state(action).enabled.then_some((shortcut, action))
         })
         .collect();
+    candidates.extend(config::extra_shortcuts().iter().filter_map(|x| {
+        let shortcut = parse_shortcut(&x.keys)?;
+        actions
+            .state(&x.action)
+            .enabled
+            .then_some((shortcut, x.action.as_str()))
+    }));
     candidates.sort_by_key(|(s, _)| std::cmp::Reverse(modifier_count(&s.modifiers)));
     candidates
         .into_iter()
@@ -70,6 +77,13 @@ mod tests {
             parse_shortcut("Ctrl+]").unwrap().logical_key,
             Key::CloseBracket
         );
+    }
+
+    #[test]
+    fn every_extra_shortcut_parses() {
+        for x in config::extra_shortcuts() {
+            assert!(parse_shortcut(&x.keys).is_some(), "{}", x.keys);
+        }
     }
 
     #[test]

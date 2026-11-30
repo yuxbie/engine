@@ -32,14 +32,12 @@ impl ActionContext {
             "edit.duplicate" | "edit.delete" | "edit.anchor" | "edit.lock" => {
                 on(self.has_selection)
             }
-            "tool.select" => ActionState {
-                enabled: true,
-                checked: self.tool == Tool::Select,
-            },
-            "tool.move" => ActionState {
-                enabled: true,
-                checked: self.tool == Tool::Move,
-            },
+            "tool.select" | "tool.move" | "tool.scale" | "tool.rotate" | "tool.transform" => {
+                ActionState {
+                    enabled: true,
+                    checked: Tool::from_action(id) == Some(self.tool),
+                }
+            }
             other => {
                 let panel = other
                     .strip_prefix("window.")

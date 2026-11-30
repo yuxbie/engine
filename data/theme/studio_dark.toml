@@ -50,6 +50,5 @@ explorer_row_height = 20.0
 explorer_font_size = 13.0
 explorer_icon_size = 16.0
 properties_row_height = 21.0
-properties_label_fraction = 0.42
 properties_font_size = 12.0
 output_font_size = 12.0

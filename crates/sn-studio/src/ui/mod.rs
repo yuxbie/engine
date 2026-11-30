@@ -3,6 +3,7 @@
 mod fonts;
 pub mod icons;
 mod theme;
+pub mod widgets;
 
 pub use theme::{dock_style, rgb};
 

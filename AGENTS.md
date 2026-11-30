@@ -37,10 +37,14 @@ scripts/shots.sh                                   # headless editor screenshots
 | Change the default dock layout        | `data/config/layout.toml`                                                         |
 | Change an Explorer class icon         | `data/theme/class_icons.toml` (Tabler glyph name + colour)                        |
 | Add an editor panel                   | file in `sn-studio/src/panels/`, field + arm in `panels/mod.rs`, `[[panel]]` in `layout.toml` |
-| Add a property editor type            | `sn-studio/src/panels/properties.rs` (`editor`)                                  |
+| Add a property editor type            | `sn-studio/src/panels/properties/editors.rs` (+ `components.rs` for compound values) |
+| Change Properties order / categories  | `data/config/properties.toml`                                                    |
+| Change gizmo look, sizes, snap defaults | `data/config/gizmo.toml`; logic in `sn-studio/src/gizmo/`                       |
+| Add a shared control                  | `sn-studio/src/ui/widgets/` (never hand-draw controls in a panel)                |
+| Add a shortcut without a menu entry   | `data/config/shortcuts.toml`                                                     |
 | Add a new-place template              | `data/templates/x.toml` + list it in `sn-project/src/templates.rs`               |
 | Change theme / viewport look          | `data/theme/*.toml` (palette and every UI metric live in `studio_dark.toml`)     |
-| See what the editor looks like        | `sn-studio [place] --screenshot out.png [--tab Model] [--click x,y] [--select Name] [--expand A,B] [--play s]` |
+| See what the editor looks like        | `sn-studio [place] --screenshot out.png [--tool move|scale|rotate|transform] [--pivot local|world|selection] [--tab Model] [--click x,y] [--select Name] [--expand A,B] [--play s]` |
 | Update to a newer Roblox API          | `scripts/update-api-dump.sh`                                                     |
 
 ## Conventions
