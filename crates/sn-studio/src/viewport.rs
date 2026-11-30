@@ -1,5 +1,6 @@
 //! The 3D view: Studio-style camera, selection, Move tool, drawn through `sn-render`.
 
+use crate::scene_texture::SceneTexture;
 use crate::session::{EditorSession, Tool};
 use egui::{Color32, Pos2, Sense, Stroke};
 use sn_render::{camera::Camera, pick::pick, style};
@@ -12,6 +13,7 @@ struct AxisDrag {
 
 pub struct Viewport {
     pub camera: Camera,
+    scene_texture: SceneTexture,
     drag: Option<AxisDrag>,
 }
 
@@ -19,6 +21,7 @@ impl Default for Viewport {
     fn default() -> Self {
         Self {
             camera: Camera::default(),
+            scene_texture: SceneTexture::default(),
             drag: None,
         }
     }
@@ -89,7 +92,8 @@ impl Viewport {
 
         // ---- draw ----
         let scene = sn_render::extract(&s.dm.borrow());
-        sn_render::egui_paint::paint(&painter, rect, &scene, &self.camera);
+        self.scene_texture
+            .paint(&painter, rect, &scene, &self.camera);
 
         // ---- selection outline ----
         let outline = Stroke::new(st.selection.outline_width, rgb(st.selection.outline));

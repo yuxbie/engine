@@ -6,11 +6,14 @@
 //! * `raster`  — reference backend: `Scene` + `Camera` → depth-sorted screen polygons that any
 //!               2D painter (egui today) can draw. The wgpu backend (roadmap M1) consumes the
 //!               same `Scene` and `Camera`.
+//! * `depth`  — reference backend with a depth buffer, shadow map, sky and supersampling; renders
+//!               a `Scene` to an RGBA image on the CPU (headless, deterministic, used for screenshots).
 //! * `pick`    — ray / oriented-box tests for selection.
 //! * `egui_paint` — (feature `egui`) draws a rasterized scene with an egui `Painter`.
 //! * `style`   — viewport look loaded from `data/theme/viewport.toml`.
 
 pub mod camera;
+pub mod depth;
 #[cfg(feature = "egui")]
 pub mod egui_paint;
 pub mod mesh;

@@ -1,0 +1,85 @@
+//! Shows the depth-buffered reference render in the viewport. While the camera or scene is
+//! changing it draws a cheap draft, then refines to full quality on the next idle frame.
+
+use egui::{Color32, ColorImage, Painter, Rect, TextureHandle, TextureOptions};
+use sn_render::depth::{render, Quality};
+use sn_render::{style, Camera, Scene};
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
+
+#[derive(Default)]
+pub struct SceneTexture {
+    handle: Option<TextureHandle>,
+    view_key: Option<u64>,
+    last_scene_key: Option<u64>,
+    drawn_key: Option<(u64, u64, bool)>,
+}
+
+fn scene_key(scene: &Scene) -> u64 {
+    let mut h = DefaultHasher::new();
+    format!("{:?}", scene.parts).hash(&mut h);
+    scene.light_dir.to_array().map(f32::to_bits).hash(&mut h);
+    scene.daylight.to_bits().hash(&mut h);
+    h.finish()
+}
+
+fn view_key(camera: &Camera, size: [usize; 2]) -> u64 {
+    let mut h = DefaultHasher::new();
+    size.hash(&mut h);
+    for v in [
+        camera.eye.x,
+        camera.eye.y,
+        camera.eye.z,
+        camera.yaw,
+        camera.pitch,
+    ] {
+        v.to_bits().hash(&mut h);
+    }
+    h.finish()
+}
+
+impl SceneTexture {
+    pub fn paint(&mut self, painter: &Painter, rect: Rect, scene: &Scene, camera: &Camera) {
+        let ctx = painter.ctx();
+        let draft_scale = style().render.draft_scale;
+        let pixels = |scale: f32| {
+            let ppp = ctx.pixels_per_point();
+            [
+                ((rect.width() * ppp * scale).round() as usize).max(1),
+                ((rect.height() * ppp * scale).round() as usize).max(1),
+            ]
+        };
+        let view = view_key(camera, pixels(1.0));
+        let scene_now = scene_key(scene);
+        let changing = self.view_key.is_some_and(|k| k != view)
+            || self.last_scene_key.is_some_and(|k| k != scene_now);
+        self.view_key = Some(view);
+        self.last_scene_key = Some(scene_now);
+        let (size, quality) = if changing {
+            (pixels(draft_scale), Quality::draft())
+        } else {
+            (pixels(1.0), Quality::full())
+        };
+        let key = (scene_now, view_key(camera, size), changing);
+        if self.drawn_key != Some(key) || self.handle.is_none() {
+            let image = render(scene, camera, size[0], size[1], quality);
+            let color =
+                ColorImage::from_rgba_unmultiplied([image.width, image.height], &image.rgba);
+            match &mut self.handle {
+                Some(handle) => handle.set(color, TextureOptions::LINEAR),
+                None => {
+                    self.handle =
+                        Some(ctx.load_texture("viewport-scene", color, TextureOptions::LINEAR))
+                }
+            }
+            self.drawn_key = Some(key);
+        }
+        if changing {
+            ctx.request_repaint();
+        }
+        if let Some(handle) = &self.handle {
+            let uv = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+            painter.image(handle.id(), rect, uv, Color32::WHITE);
+        }
+    }
+}

@@ -20,6 +20,8 @@ pub struct StudioApp {
     pub(crate) ui_state: UiState,
     pub(crate) dialog: Option<Dialog>,
     pub(crate) quit: bool,
+    /// Stops the Play clock (headless screenshots).
+    pub(crate) frozen: bool,
 }
 
 impl StudioApp {
@@ -37,13 +39,16 @@ impl StudioApp {
             ui_state: UiState::default(),
             dialog: None,
             quit: false,
+            frozen: false,
         }
     }
 
     /// One editor frame: chrome, docked panels, dialogs, then the actions they requested.
     pub fn ui(&mut self, ctx: &egui::Context) {
         let dt = ctx.input(|i| i.stable_dt) as f64;
-        self.session.tick(dt);
+        if !self.frozen {
+            self.session.tick(dt);
+        }
         self.session.prune();
         if self.session.is_playing() {
             ctx.request_repaint();

@@ -26,3 +26,18 @@ scroll_zoom = 0.02
 cylinder_segments = 24
 sphere_rings = 10
 sphere_segments = 18
+
+[render]
+ssaa = 2
+draft_scale = 0.5
+shadow_map = 1024
+shadow_range = 90.0
+shadow_bias = 0.2
+normal_bias = 0.25
+sun_color = [1.0, 0.96, 0.88]
+sky_ambient = [0.55, 0.65, 0.85]
+ground_ambient = [0.30, 0.28, 0.26]
+night_sky = [0.02, 0.03, 0.07]
+shininess = 48.0
+specular = 0.12
+sun_glow = 0.6

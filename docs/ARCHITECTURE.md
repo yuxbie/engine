@@ -46,11 +46,13 @@ Single-process Play simulates server+client in one VM today (`RunService:IsServe
 `IsClient()` is true). M5 splits them into two VMs with RemoteEvent/RemoteFunction over an in-process
 channel, then the same protocol over UDP (own protocol; no Roblox servers) for dedicated servers.
 
-## Rendering (planned, M1)
-`sn-render::Scene` + `Camera` are the contract. Today's backend is a software polygon renderer
-drawn with egui (painter's algorithm: imperfect for intersecting geometry, fine for editing).
-M1 adds a wgpu backend (depth buffer, PBR materials with our own CC0 texture pack, shadow maps,
-sky/atmosphere) consuming the same `Scene`.
+## Rendering (M1 in progress)
+`sn-render::Scene` + `Camera` are the contract. Backends:
+* `sn-render::depth` (done): CPU reference renderer with a depth buffer, sun shadow map (PCF), sky, 2x2
+  supersampling. Headless and deterministic; the editor viewport and `sn-studio --screenshot` use it.
+* `sn-render::raster` + `egui_paint` (legacy): painter's-algorithm polygons, still used by `sn-player`.
+* wgpu backend (planned): PBR materials with our own CC0 texture pack, hardware MSAA, atmosphere, egui_wgpu
+  viewport. It will be compared against the `depth` images (M10).
 
 ## Distribution
 `sn build` / File ▸ Export appends the place to `sn-player` as

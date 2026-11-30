@@ -34,7 +34,25 @@ pub struct MeshStyle {
     pub sphere_segments: usize,
 }
 #[derive(Deserialize, Clone)]
+pub struct RenderStyle {
+    pub ssaa: usize,
+    pub draft_scale: f32,
+    pub shadow_map: usize,
+    pub shadow_range: f32,
+    pub shadow_bias: f32,
+    pub normal_bias: f32,
+    pub sun_color: [f32; 3],
+    pub sky_ambient: [f32; 3],
+    pub ground_ambient: [f32; 3],
+    pub night_sky: [f32; 3],
+    pub shininess: f32,
+    pub specular: f32,
+    pub sun_glow: f32,
+}
+
+#[derive(Deserialize, Clone)]
 pub struct Style {
+    pub render: RenderStyle,
     pub sky: Sky,
     pub lighting: LightingStyle,
     pub selection: SelectionStyle,

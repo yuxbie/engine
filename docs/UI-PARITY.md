@@ -16,5 +16,5 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 | Output | partial | message filter, text filter, clear; no context filter |
 | Icons | done | Tabler (MIT), 218 class icons from `class_icons.toml` |
 | Fonts | different | Inter (OFL) instead of the reference's proprietary Builder Sans |
-| Viewport content | open | still the software polygon renderer; replaced in M1 |
+| Viewport content | partial | CPU depth renderer with shadows and sky (M1 reference backend); wgpu/PBR still open |
 | Not built | open | Command Bar, Insert Object popup, Customize Shortcuts, undockable/floating panels, Studio Settings |

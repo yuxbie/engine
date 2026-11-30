@@ -9,6 +9,7 @@ class = "Players"
 
 [[service]]
 class = "Lighting"
+props = { ClockTime = 14.0 }
 
 [[service]]
 class = "ReplicatedFirst"
