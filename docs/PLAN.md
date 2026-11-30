@@ -69,7 +69,7 @@ editör oturumu (insert/undo/Play-Stop). `sn run examples/hello-world/game.snpla
 Render şimdilik yazılım rasterizer (egui) — GPU yok. Fizik, karakter, GUI, ağ henüz yok.
 
 ## 9. Dağıtım ve Steam
-`sentez-engine-player` kendi sonuna eklenmiş yerleşik oyunu okur: `[exe][payload][len][SNPACK01]`. Windows/Linux/macOS
+`sn-player` kendi sonuna eklenmiş yerleşik oyunu okur: `[exe][payload][len][SNPACK01]`. Windows/Linux/macOS
 için hedef bazlı derleme (`cargo build --release -p sn-player --target …`). Steam için `steam` cargo feature'ı ile
 `steamworks-rs` opsiyonel bağlanır; Luau'ya Sentez Engine'a özgü `SteamService` (başarım, bulut, rich presence) açılır —
 Roblox API'sinin dışında, isteğe bağlı bir eklenti olarak. Varlıklar M9'da sıkıştırılmış `.snpak` içine alınır.

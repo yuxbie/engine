@@ -53,6 +53,6 @@ M1 adds a wgpu backend (depth buffer, PBR materials with our own CC0 texture pac
 sky/atmosphere) consuming the same `Scene`.
 
 ## Distribution
-`sn build` / File ▸ Export appends the place to `sentez-engine-player` as
+`sn build` / File ▸ Export appends the place to `sn-player` as
 `[exe][payload][len][SNPACK01]`. Steam: see `docs/PLAN.md` §9 (Steamworks as an optional crate feature
 exposed to Luau as a Sentez Engine-specific `SteamService`).

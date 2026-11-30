@@ -69,14 +69,14 @@ pub fn run() -> eframe::Result<()> {
     let json = match sn_runtime::locate_place_json() {
         Ok(j) => j,
         Err(e) => {
-            eprintln!("sentez-engine-player: {e}");
+            eprintln!("sn-player: {e}");
             std::process::exit(2);
         }
     };
     let game = match Game::from_json(&json) {
         Ok(g) => g,
         Err(e) => {
-            eprintln!("sentez-engine-player: {e}");
+            eprintln!("sn-player: {e}");
             std::process::exit(2);
         }
     };
