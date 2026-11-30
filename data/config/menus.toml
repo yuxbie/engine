@@ -691,6 +691,14 @@ action = "window.dock_all"
 disabled = true
 
 [[menu.item]]
+label = "Save Layout"
+action = "window.save_layout"
+
+[[menu.item]]
+label = "Restore Saved Layout"
+action = "window.restore_layout"
+
+[[menu.item]]
 label = "Reset Layout"
 action = "window.reset_layout"
 

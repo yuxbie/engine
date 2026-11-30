@@ -1,4 +1,4 @@
-use super::DockTab;
+use super::{DockCommand, DockTab};
 use crate::config;
 use crate::panels::Panels;
 use crate::script_editor;
@@ -10,6 +10,7 @@ pub struct Viewer<'a> {
     pub session: &'a mut EditorSession,
     pub panels: &'a mut Panels,
     pub viewport: &'a mut Viewport,
+    pub commands: &'a mut Vec<DockCommand>,
 }
 
 impl egui_dock::TabViewer for Viewer<'_> {
@@ -38,6 +39,34 @@ impl egui_dock::TabViewer for Viewer<'_> {
                     .show(ui, |ui| self.panels.show(id, ui, self.session));
             }
         }
+    }
+
+    fn context_menu(
+        &mut self,
+        ui: &mut Ui,
+        tab: &mut DockTab,
+        surface: egui_dock::SurfaceIndex,
+        _node: egui_dock::NodeIndex,
+    ) {
+        let floating = !surface.is_main();
+        if floating {
+            if ui.button("Dock").clicked() {
+                self.commands.push(DockCommand::Redock(tab.clone()));
+                ui.close_menu();
+            }
+        } else if !matches!(tab, DockTab::Viewport) && ui.button("Float").clicked() {
+            self.commands.push(DockCommand::Float(tab.clone()));
+            ui.close_menu();
+        }
+        if !matches!(tab, DockTab::Viewport) && ui.button("Close").clicked() {
+            self.on_close(tab);
+            self.commands.push(DockCommand::Close(tab.clone()));
+            ui.close_menu();
+        }
+    }
+
+    fn allowed_in_windows(&self, tab: &mut DockTab) -> bool {
+        !matches!(tab, DockTab::Viewport)
     }
 
     fn closeable(&mut self, tab: &mut DockTab) -> bool {

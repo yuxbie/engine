@@ -56,7 +56,9 @@ fn main() -> eframe::Result<()> {
         options,
         Box::new(move |cc| {
             ui::install(&cc.egui_ctx);
-            Ok(Box::new(app::StudioApp::new(open.clone())))
+            Ok(Box::new(
+                app::StudioApp::new(open.clone()).with_persistent_layout(),
+            ))
         }),
     )
 }
