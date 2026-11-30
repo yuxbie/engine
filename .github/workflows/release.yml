@@ -1,0 +1,52 @@
+name: release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: windows-x64, ext: .exe }
+          - { os: ubuntu-latest, target: linux-x64, ext: "" }
+          - { os: macos-latest, target: macos-arm64, ext: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Linux deps
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-x11-dev libx11-xcb-dev libgl1-mesa-dev
+      - run: cargo build --release -p sn-studio -p sn-player -p sn-cli
+      - name: Package
+        shell: bash
+        run: |
+          d=sentez-engine-${{ matrix.target }}
+          mkdir "$d"
+          for b in sn-studio sn-player sn; do cp "target/release/$b${{ matrix.ext }}" "$d/"; done
+          cp -r data examples README.md "$d/"
+          if [ "$RUNNER_OS" = Windows ]; then 7z a "$d.zip" "$d" >/dev/null; else zip -qr "$d.zip" "$d"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentez-engine-${{ matrix.target }}
+          path: sentez-engine-${{ matrix.target }}.zip
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=build-${{ github.run_number }}
+          gh release create "$tag" dist/*.zip --repo "$GITHUB_REPOSITORY" --title "Sentez Engine $tag" --notes "Automated build of ${GITHUB_SHA::7}"
