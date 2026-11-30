@@ -14,6 +14,7 @@ pub struct ActionContext {
     pub can_redo: bool,
     pub playing: bool,
     pub has_selection: bool,
+    pub has_clipboard: bool,
     pub tool: Tool,
     pub open_panels: HashSet<String>,
 }
@@ -29,9 +30,11 @@ impl ActionContext {
             "edit.redo" => on(self.can_redo && !self.playing),
             "test.play" => on(!self.playing),
             "test.stop" => on(self.playing),
-            "edit.duplicate" | "edit.delete" | "edit.anchor" | "edit.lock" => {
-                on(self.has_selection)
+            "edit.duplicate" | "edit.delete" | "edit.anchor" | "edit.lock" | "edit.cut"
+            | "edit.copy" | "edit.group" | "edit.group_folder" | "edit.ungroup" => {
+                on(self.has_selection && !self.playing)
             }
+            "edit.paste" | "edit.paste_into" => on(self.has_clipboard && !self.playing),
             "tool.select" | "tool.move" | "tool.scale" | "tool.rotate" | "tool.transform" => {
                 ActionState {
                     enabled: true,
@@ -61,6 +64,7 @@ mod tests {
             can_redo: false,
             playing,
             has_selection: false,
+            has_clipboard: false,
             tool: Tool::Select,
             open_panels: ["explorer".to_owned()].into(),
         }

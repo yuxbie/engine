@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 pub const FORMAT: &str = "sentez-engine-place";
 pub const VERSION: u32 = 1;
+pub const MODEL_FORMAT: &str = "sentez-engine-model";
 
 #[derive(Serialize, Deserialize)]
 struct PlaceFile {
@@ -69,6 +70,44 @@ pub fn to_json(dm: &DataModel) -> Result<String, ProjectError> {
 pub fn save(dm: &DataModel, path: &std::path::Path) -> Result<(), ProjectError> {
     std::fs::write(path, to_json(dm)?)?;
     Ok(())
+}
+
+/// Serialises the given instances (with their descendants) as a reusable model file.
+pub fn selection_to_json(dm: &DataModel, ids: &[InstanceId]) -> Result<String, ProjectError> {
+    let file = PlaceFile {
+        format: MODEL_FORMAT.into(),
+        version: VERSION,
+        api_version: dm.db().version.clone(),
+        children: ids.iter().filter_map(|id| to_node(dm, *id)).collect(),
+    };
+    Ok(serde_json::to_string_pretty(&file)?)
+}
+
+/// Inserts a model file under `parent` and returns the new top-level instances.
+pub fn import_model(
+    dm: &mut DataModel,
+    json: &str,
+    parent: InstanceId,
+) -> Result<(Vec<InstanceId>, Vec<String>), ProjectError> {
+    let file: PlaceFile = serde_json::from_str(json)?;
+    if file.format != MODEL_FORMAT {
+        return Err(ProjectError::Other(format!("not a {MODEL_FORMAT} file")));
+    }
+    if file.version > VERSION {
+        return Err(ProjectError::Version(file.version));
+    }
+    let before: Vec<InstanceId> = dm.children(parent).to_vec();
+    let mut warnings = Vec::new();
+    for node in file.children {
+        build(dm, node, parent, &mut warnings);
+    }
+    let created = dm
+        .children(parent)
+        .iter()
+        .copied()
+        .filter(|c| !before.contains(c))
+        .collect();
+    Ok((created, warnings))
 }
 
 fn build(dm: &mut DataModel, node: Node, parent: InstanceId, warnings: &mut Vec<String>) {
@@ -144,5 +183,26 @@ mod tests {
         let f = dm2.find_first_child(ws2, "Floor", false).unwrap();
         assert_eq!(dm2.property(f, "Anchored"), Some(Variant::Bool(true)));
         assert_eq!(to_json(&dm2).unwrap(), json);
+    }
+
+    #[test]
+    fn model_files_round_trip_a_subtree() {
+        let db = sn_reflection::embedded();
+        let mut dm = DataModel::new(db);
+        let ws = dm.get_service("Workspace").unwrap();
+        let model = dm.create("Model").unwrap();
+        let part = dm.create("Part").unwrap();
+        dm.set_property(part, "Name", crate::string("Brick"))
+            .unwrap();
+        dm.set_parent(part, Some(model)).unwrap();
+        dm.set_parent(model, Some(ws)).unwrap();
+        let json = selection_to_json(&dm, &[model]).unwrap();
+        let (created, warnings) = import_model(&mut dm, &json, ws).unwrap();
+        assert!(warnings.is_empty());
+        assert_eq!(created.len(), 1);
+        assert_eq!(dm.class(created[0]), Some("Model"));
+        assert!(dm.find_first_child(created[0], "Brick", false).is_some());
+        let place_json = to_json(&dm).unwrap();
+        assert!(import_model(&mut dm, &place_json, ws).is_err());
     }
 }

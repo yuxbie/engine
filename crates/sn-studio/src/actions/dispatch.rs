@@ -13,6 +13,7 @@ impl StudioApp {
             can_redo: s.history.can_redo(),
             playing: s.is_playing(),
             has_selection: !s.selection.is_empty(),
+            has_clipboard: !s.clipboard.is_empty(),
             tool: s.tool,
             open_panels: config::layout()
                 .iter()
@@ -41,6 +42,13 @@ impl StudioApp {
             "file.exit" => self.quit = true,
             "edit.undo" => s.undo(),
             "edit.redo" => s.redo(),
+            "edit.cut" => s.cut_selection(),
+            "edit.copy" => s.copy_selection(),
+            "edit.paste" => s.paste(false),
+            "edit.paste_into" => s.paste(true),
+            "edit.group" => s.group_selection("Model"),
+            "edit.group_folder" => s.group_selection("Folder"),
+            "edit.ungroup" => s.ungroup_selection(),
             "edit.duplicate" => s.duplicate_selection(),
             "edit.delete" => s.delete_selection(),
             "edit.anchor" => s.toggle_flag_on_selection("Anchored"),

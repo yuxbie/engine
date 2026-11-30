@@ -6,6 +6,7 @@ use std::path::PathBuf;
 pub enum DialogKind {
     Open,
     SaveAs,
+    SaveModel,
     About,
 }
 
@@ -27,6 +28,12 @@ impl Dialog {
             path,
         }
     }
+    pub fn save_model() -> Self {
+        Self {
+            kind: DialogKind::SaveModel,
+            path: "Model.snmodel".into(),
+        }
+    }
     pub fn about() -> Self {
         Self {
             kind: DialogKind::About,
@@ -43,6 +50,7 @@ impl StudioApp {
         let title = match d.kind {
             DialogKind::Open => "Open place",
             DialogKind::SaveAs => "Save place as",
+            DialogKind::SaveModel => "Save selection as",
             DialogKind::About => "About Sentez Engine",
         };
         egui::Window::new(title)
@@ -57,7 +65,11 @@ impl StudioApp {
                         "API dump: Roblox public API. Icons: Tabler (MIT). Font: Inter (OFL).",
                     );
                 } else {
-                    ui.label("Path to a .snplace file:");
+                    ui.label(if d.kind == DialogKind::SaveModel {
+                        "Path of the .snmodel file:"
+                    } else {
+                        "Path to a .snplace file:"
+                    });
                     let r = ui.add(egui::TextEdit::singleline(&mut d.path).desired_width(360.0));
                     r.request_focus();
                     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
@@ -83,6 +95,7 @@ impl StudioApp {
             match kind {
                 DialogKind::Open => self.session.open(p),
                 DialogKind::SaveAs => self.session.save_to(p),
+                DialogKind::SaveModel => self.session.save_selection_to(p),
                 DialogKind::About => {}
             }
             close = true;

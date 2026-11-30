@@ -12,6 +12,7 @@ macro_rules! embedded_toml {
 }
 
 mod class_icons;
+mod explorer;
 mod gizmo;
 mod icon_colors;
 mod insertables;
@@ -24,9 +25,10 @@ mod syntax;
 mod theme;
 
 pub use class_icons::class_icon;
+pub use explorer::explorer;
 pub use gizmo::gizmo;
 pub use icon_colors::ribbon_icon_color;
-pub use insertables::insertables;
+pub use insertables::{insert_rules, insertables};
 pub use layout::{layout, PanelSpec};
 pub use menus::{menus, MenuItem};
 pub use properties::properties_layout;
