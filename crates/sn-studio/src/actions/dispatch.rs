@@ -1,0 +1,116 @@
+use super::ActionContext;
+use crate::app::StudioApp;
+use crate::config;
+use crate::dialogs::Dialog;
+use crate::dock;
+use crate::session::Tool;
+
+impl StudioApp {
+    pub fn action_context(&self) -> ActionContext {
+        let s = &self.session;
+        ActionContext {
+            can_undo: s.history.can_undo(),
+            can_redo: s.history.can_redo(),
+            playing: s.is_playing(),
+            has_selection: !s.selection.is_empty(),
+            tool: s.tool,
+            open_panels: config::layout()
+                .iter()
+                .filter(|p| dock::panel_open(&self.dock, &p.id))
+                .map(|p| p.id.clone())
+                .collect(),
+        }
+    }
+
+    pub fn run_action(&mut self, id: &str) {
+        let s = &mut self.session;
+        match id {
+            "file.new" => s.new_place(),
+            "file.open" => self.dialog = Some(Dialog::open()),
+            "file.save" => match s.path.clone() {
+                Some(p) => s.save_to(p),
+                None => self.dialog = Some(Dialog::save_as("MyGame.snplace".into())),
+            },
+            "file.save_as" => {
+                let current = s.path.as_ref().map(|p| p.display().to_string());
+                self.dialog = Some(Dialog::save_as(
+                    current.unwrap_or_else(|| "MyGame.snplace".into()),
+                ));
+            }
+            "file.export" => self.export(),
+            "file.exit" => self.quit = true,
+            "edit.undo" => s.undo(),
+            "edit.redo" => s.redo(),
+            "edit.duplicate" => s.duplicate_selection(),
+            "edit.delete" => s.delete_selection(),
+            "edit.anchor" => s.toggle_flag_on_selection("Anchored"),
+            "edit.lock" => s.toggle_flag_on_selection("Locked"),
+            "view.focus" => s.focus_request = true,
+            "test.play" => s.play(),
+            "test.stop" => s.stop(),
+            "help.about" => self.dialog = Some(Dialog::about()),
+            "tool.select" => s.tool = Tool::Select,
+            "tool.move" => s.tool = Tool::Move,
+            "window.reset_layout" => self.dock = dock::default_state(),
+            other => {
+                if let Some(class) = other.strip_prefix("insert.") {
+                    s.insert(class);
+                } else if let Some(panel) = other
+                    .strip_prefix("window.")
+                    .filter(|p| config::layout().iter().any(|l| l.id == *p))
+                {
+                    dock::toggle_panel(&mut self.dock, panel);
+                } else {
+                    s.error(format!("Unknown action: {other}"));
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sn_luau::LogKind;
+
+    fn enabled_action_ids() -> Vec<String> {
+        let mut ids: Vec<String> = config::menus()
+            .leaves()
+            .into_iter()
+            .filter(|i| !i.disabled)
+            .filter_map(|i| i.action.clone())
+            .collect();
+        for tab in &config::ribbon().tab {
+            ids.extend(
+                tab.item
+                    .iter()
+                    .filter(|i| !i.disabled)
+                    .filter_map(|i| i.action.clone()),
+            );
+        }
+        ids.extend(
+            config::ribbon()
+                .top_row
+                .run_types
+                .iter()
+                .filter(|r| !r.disabled)
+                .map(|r| r.action.clone()),
+        );
+        ids
+    }
+
+    #[test]
+    fn every_enabled_action_in_data_is_handled() {
+        for id in enabled_action_ids() {
+            let mut app = StudioApp::new(None);
+            app.run_action(&id);
+            let unknown = app
+                .session
+                .log
+                .lines()
+                .iter()
+                .any(|l| l.kind == LogKind::Error && l.text.starts_with("Unknown action"));
+            assert!(!unknown, "{id} is enabled in data but has no handler");
+        }
+    }
+}

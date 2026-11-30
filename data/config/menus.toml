@@ -1,0 +1,729 @@
+# Menu bar. `action` ids are handled in crates/sn-studio/src/actions/; `disabled` marks not-yet-built items (shown greyed, as Studio does).
+
+[[menu]]
+name = "File"
+
+[[menu.item]]
+label = "New"
+shortcut = "Ctrl+N"
+action = "file.new"
+
+[[menu.item]]
+label = "Open from File…"
+shortcut = "Ctrl+O"
+action = "file.open"
+
+[[menu.item]]
+label = "Open Folder…"
+action = "file.open_folder"
+disabled = true
+
+[[menu.item]]
+label = "Recent"
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Close Place"
+shortcut = "Ctrl+F4"
+action = "file.close"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Import"
+shortcut = "Ctrl+M"
+action = "file.import"
+disabled = true
+
+[[menu.item]]
+label = "Export as .obj"
+action = "file.export_obj"
+disabled = true
+
+[[menu.item]]
+label = "Export as glTF"
+action = "file.export_gltf"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Save to File"
+shortcut = "Ctrl+S"
+action = "file.save"
+
+[[menu.item]]
+label = "Save to File As"
+shortcut = "Ctrl+Shift+S"
+action = "file.save_as"
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Export as Standalone Game…"
+action = "file.export"
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Studio Settings"
+shortcut = "Alt+S"
+action = "file.settings"
+disabled = true
+
+[[menu.item]]
+label = "Customize Shortcuts"
+action = "file.shortcuts"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "About Sentez Engine"
+action = "help.about"
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Exit"
+action = "file.exit"
+
+[[menu]]
+name = "Edit"
+
+[[menu.item]]
+label = "Undo"
+shortcut = "Ctrl+Z"
+action = "edit.undo"
+
+[[menu.item]]
+label = "Redo"
+shortcut = "Ctrl+Y"
+action = "edit.redo"
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Cut"
+shortcut = "Ctrl+X"
+action = "edit.cut"
+disabled = true
+
+[[menu.item]]
+label = "Copy"
+shortcut = "Ctrl+C"
+action = "edit.copy"
+disabled = true
+
+[[menu.item]]
+label = "Paste"
+shortcut = "Ctrl+V"
+action = "edit.paste"
+disabled = true
+
+[[menu.item]]
+label = "Paste Into"
+shortcut = "Ctrl+Shift+V"
+action = "edit.paste_into"
+disabled = true
+
+[[menu.item]]
+label = "Duplicate"
+shortcut = "Ctrl+D"
+action = "edit.duplicate"
+
+[[menu.item]]
+label = "Delete"
+shortcut = "Del"
+action = "edit.delete"
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Group"
+
+[[menu.item.sub]]
+label = "Group as Model"
+shortcut = "Ctrl+G"
+action = "edit.group"
+disabled = true
+
+[[menu.item.sub]]
+label = "Group as Folder"
+shortcut = "Ctrl+Alt+G"
+action = "edit.group_folder"
+disabled = true
+
+[[menu.item]]
+label = "Ungroup"
+shortcut = "Ctrl+U"
+action = "edit.ungroup"
+disabled = true
+
+[[menu.item]]
+label = "Lock"
+
+[[menu.item.sub]]
+label = "Lock Selection"
+shortcut = "Alt+L"
+action = "edit.lock"
+
+[[menu.item.sub]]
+label = "Lock Tool"
+action = "edit.lock_tool"
+disabled = true
+
+[[menu.item]]
+label = "Unlock All"
+action = "edit.unlock_all"
+disabled = true
+
+[[menu.item]]
+label = "Anchor"
+
+[[menu.item.sub]]
+label = "Anchor Selection"
+shortcut = "Alt+A"
+action = "edit.anchor"
+
+[[menu.item.sub]]
+label = "Anchor Tool"
+action = "edit.anchor_tool"
+disabled = true
+
+[[menu.item]]
+label = "Select All"
+shortcut = "Ctrl+A"
+action = "edit.select_all"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Save as Default Instance"
+action = "edit.default_instance"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Format Document"
+action = "edit.format_document"
+disabled = true
+
+[[menu.item]]
+label = "Format Selection"
+shortcut = "Alt+Shift+F"
+action = "edit.format_selection"
+disabled = true
+
+[[menu.item]]
+label = "Indent"
+shortcut = "Ctrl+]"
+action = "edit.indent"
+disabled = true
+
+[[menu.item]]
+label = "Unindent"
+shortcut = "Ctrl+["
+action = "edit.unindent"
+disabled = true
+
+[[menu]]
+name = "View"
+
+[[menu.item]]
+label = "Zoom In"
+shortcut = "Ctrl+="
+action = "view.zoom_in"
+disabled = true
+
+[[menu.item]]
+label = "Zoom Out"
+shortcut = "Ctrl+-"
+action = "view.zoom_out"
+disabled = true
+
+[[menu.item]]
+label = "Full Screen"
+shortcut = "F11"
+action = "view.full_screen"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Focus Selection"
+shortcut = "F"
+action = "view.focus"
+
+[[menu.item]]
+label = "Show View Selector"
+action = "view.selector"
+disabled = true
+
+[[menu.item]]
+label = "Show Wind Direction"
+action = "view.wind"
+disabled = true
+
+[[menu.item]]
+label = "Show Grid"
+
+[[menu.item.sub]]
+label = "Show Grid"
+shortcut = "Alt+G"
+action = "view.grid"
+disabled = true
+
+[[menu.item.sub]]
+label = "2 Studs"
+action = "view.grid_2"
+disabled = true
+
+[[menu.item.sub]]
+label = "4 Studs"
+action = "view.grid_4"
+disabled = true
+
+[[menu.item.sub]]
+label = "16 Studs"
+action = "view.grid_16"
+disabled = true
+
+[[menu.item]]
+label = "Show Grid Material"
+action = "view.grid_material"
+disabled = true
+
+[[menu.item]]
+label = "Show Wireframe Rendering"
+action = "view.wireframe"
+disabled = true
+
+[[menu.item]]
+label = "Show UI"
+action = "view.show_ui"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Show Welds"
+shortcut = "Alt+W"
+action = "view.welds"
+disabled = true
+
+[[menu.item]]
+label = "Show Constraint Details"
+shortcut = "Alt+D"
+action = "view.constraints"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Expand Script Folds"
+shortcut = "Ctrl+E"
+action = "view.expand_folds"
+disabled = true
+
+[[menu.item]]
+label = "Collapse Script Folds"
+shortcut = "Ctrl+Shift+E"
+action = "view.collapse_folds"
+disabled = true
+
+[[menu.item]]
+label = "Toggle Comment"
+shortcut = "Ctrl+/"
+action = "view.toggle_comment"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Screenshot"
+action = "view.screenshot"
+disabled = true
+
+[[menu.item]]
+label = "MicroProfiler"
+shortcut = "Ctrl+F6"
+action = "view.microprofiler"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Mute"
+action = "view.mute"
+disabled = true
+
+[[menu]]
+name = "Plugins"
+
+[[menu.item]]
+label = "Manage Plugins"
+action = "plugins.manage"
+disabled = true
+
+[[menu.item]]
+label = "Plugins Folder"
+action = "plugins.folder"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Save as Local Plugin"
+action = "plugins.save_local"
+disabled = true
+
+[[menu]]
+name = "Test"
+
+[[menu.item]]
+label = "Start Test Session"
+
+[[menu.item.sub]]
+label = "Test"
+shortcut = "F5"
+action = "test.play"
+
+[[menu.item.sub]]
+label = "Test Here"
+action = "test.here"
+disabled = true
+
+[[menu.item.sub]]
+label = "Run"
+shortcut = "F8"
+action = "test.run"
+disabled = true
+
+[[menu.item.sub]]
+label = "Server and Clients"
+shortcut = "F7"
+action = "test.server_clients"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Device Simulator"
+action = "test.device"
+disabled = true
+
+[[menu.item]]
+label = "Controller Emulator"
+action = "test.controller"
+disabled = true
+
+[[menu.item]]
+label = "Player Emulator"
+action = "test.player"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Debug Error"
+
+[[menu.item.sub]]
+label = "Never"
+action = "test.break_never"
+disabled = true
+
+[[menu.item.sub]]
+label = "On Unhandled Exceptions"
+action = "test.break_unhandled"
+disabled = true
+
+[[menu.item.sub]]
+label = "On All Exceptions"
+action = "test.break_all"
+disabled = true
+
+[[menu.item]]
+label = "Reload Script"
+shortcut = "Ctrl+R"
+action = "test.reload"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Toggle Client/Server View"
+action = "test.toggle_view"
+disabled = true
+
+[[menu.item]]
+label = "Add Clients"
+action = "test.add_clients"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Pause"
+action = "test.pause"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Stop"
+shortcut = "Shift+F5"
+action = "test.stop"
+
+[[menu.item]]
+label = "End Session"
+action = "test.end"
+disabled = true
+
+[[menu]]
+name = "Window"
+
+[[menu.item]]
+label = "Properties"
+action = "window.properties"
+toggle = "properties"
+
+[[menu.item]]
+label = "Explorer"
+shortcut = "Alt+X"
+action = "window.explorer"
+toggle = "explorer"
+
+[[menu.item]]
+label = "Output"
+action = "window.output"
+toggle = "output"
+
+[[menu.item]]
+label = "Activity History"
+action = "window.history"
+disabled = true
+
+[[menu.item]]
+label = "Asset Manager"
+action = "window.assets"
+disabled = true
+
+[[menu.item]]
+label = "Insert Object"
+dynamic = "insertables"
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "3D"
+
+[[menu.item.sub]]
+label = "Align"
+action = "window.align"
+disabled = true
+
+[[menu.item.sub]]
+label = "Collision Groups"
+action = "window.collision"
+disabled = true
+
+[[menu.item.sub]]
+label = "Material"
+action = "window.material"
+disabled = true
+
+[[menu.item.sub]]
+label = "Terrain"
+action = "window.terrain"
+disabled = true
+
+[[menu.item]]
+label = "Avatar"
+
+[[menu.item.sub]]
+label = "Clip Editor"
+action = "window.clip_editor"
+disabled = true
+
+[[menu.item.sub]]
+label = "Accessory"
+action = "window.accessory"
+disabled = true
+
+[[menu.item.sub]]
+label = "Setup"
+action = "window.setup"
+disabled = true
+
+[[menu.item]]
+label = "Audio"
+
+[[menu.item.sub]]
+label = "View Sounds"
+action = "window.sounds"
+disabled = true
+
+[[menu.item]]
+label = "UI & 2D"
+
+[[menu.item.sub]]
+label = "Style Editor"
+action = "window.style"
+disabled = true
+
+[[menu.item.sub]]
+label = "9-Slice Editor"
+action = "window.nine_slice"
+disabled = true
+
+[[menu.item.sub]]
+label = "Texture Viewer"
+action = "window.textures"
+disabled = true
+
+[[menu.item]]
+label = "Debug"
+
+[[menu.item.sub]]
+label = "Breakpoints"
+action = "window.breakpoints"
+disabled = true
+
+[[menu.item.sub]]
+label = "Call Stack"
+action = "window.call_stack"
+disabled = true
+
+[[menu.item.sub]]
+label = "Watch"
+action = "window.watch"
+disabled = true
+
+[[menu.item]]
+label = "Performance Summary"
+
+[[menu.item.sub]]
+label = "MicroProfiler"
+shortcut = "Ctrl+F6"
+action = "window.microprofiler"
+disabled = true
+
+[[menu.item.sub]]
+label = "Physics"
+shortcut = "Ctrl+Shift+F4"
+action = "window.physics"
+disabled = true
+
+[[menu.item.sub]]
+label = "Render"
+shortcut = "Ctrl+Shift+F2"
+action = "window.render"
+disabled = true
+
+[[menu.item.sub]]
+label = "Stats"
+shortcut = "Ctrl+Shift+F1"
+action = "window.stats"
+disabled = true
+
+[[menu.item]]
+label = "Script"
+
+[[menu.item.sub]]
+label = "Command Bar"
+action = "window.command_bar"
+disabled = true
+
+[[menu.item.sub]]
+label = "Find in Place"
+action = "window.find"
+disabled = true
+
+[[menu.item.sub]]
+label = "Object Browser"
+action = "window.object_browser"
+disabled = true
+
+[[menu.item.sub]]
+label = "Analysis"
+action = "window.analysis"
+disabled = true
+
+[[menu.item.sub]]
+label = "Task Scheduler"
+action = "window.tasks"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Dock All Windows"
+action = "window.dock_all"
+disabled = true
+
+[[menu.item]]
+label = "Reset Layout"
+action = "window.reset_layout"
+
+[[menu]]
+name = "Help"
+
+[[menu.item]]
+label = "Documentation"
+action = "help.docs"
+disabled = true
+
+[[menu.item]]
+label = "Tutorials"
+action = "help.tutorials"
+disabled = true
+
+[[menu.item]]
+label = "Developer Forum"
+action = "help.forum"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Start Studio Tour"
+action = "help.tour"
+disabled = true
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Open Logs Folder"
+action = "help.logs"
+disabled = true

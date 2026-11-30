@@ -19,5 +19,7 @@ sn-player = { path = "../sn-player" }
 sn-render = { workspace = true, features = ["egui"] }
 eframe.workspace = true
 egui.workspace = true
+egui_dock.workspace = true
+png.workspace = true
 serde.workspace = true
 toml.workspace = true

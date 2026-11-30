@@ -8,6 +8,7 @@ Games export as a single standalone executable you can ship on Steam, itch.io or
 cargo run --release -p sn-studio            # the editor
 cargo run -p sn-cli -- run examples/hello-world/game.snplace 3   # run a game headless
 cargo run -p sn-cli -- parity               # how much of the Roblox API exists
+scripts/shots.sh                            # headless editor screenshots in shots/
 cargo build --release -p sn-player          # the executable that ships with your game
 ```
 

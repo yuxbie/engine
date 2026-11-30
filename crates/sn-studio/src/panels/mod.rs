@@ -1,46 +1,60 @@
-//! Dockable panels. Add one: implement `Panel`, push it in `default_panels`.
-//! The View menu entry id is `view.<panel id>` (see data/config/ribbon.toml).
+//! Dockable panels. Add one: a file here with a `show` function, a field in `Panels`, an arm in
+//! `show`, and a `[[panel]]` entry in `data/config/layout.toml`.
 
 mod explorer;
 mod output;
 mod properties;
 
+pub use explorer::Explorer;
+use output::Output;
+use properties::Properties;
+
+use crate::config;
 use crate::session::EditorSession;
 
-pub trait Panel {
-    fn id(&self) -> &'static str;
-    fn title(&self) -> &'static str;
-    fn ui(&mut self, ui: &mut egui::Ui, session: &mut EditorSession);
+#[derive(Default)]
+pub struct Panels {
+    pub explorer: Explorer,
+    properties: Properties,
+    output: Output,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Dock {
-    Right,
-    Bottom,
+#[cfg(test)]
+pub fn is_known(id: &str) -> bool {
+    matches!(id, "explorer" | "properties" | "output")
 }
 
-pub struct PanelEntry {
-    pub dock: Dock,
-    pub open: bool,
-    pub panel: Box<dyn Panel>,
+impl Panels {
+    pub fn show(&mut self, id: &str, ui: &mut egui::Ui, s: &mut EditorSession) {
+        match id {
+            "explorer" => self.explorer.show(ui, s),
+            "properties" => self.properties.show(ui, s),
+            "output" => self.output.show(ui, s),
+            other => {
+                ui.weak(format!("Unknown panel: {other}"));
+            }
+        }
+    }
+
+    pub fn title(&self, id: &str, s: &EditorSession) -> String {
+        if id == "properties" {
+            return self.properties.title(s);
+        }
+        config::layout()
+            .iter()
+            .find(|p| p.id == id)
+            .map_or_else(|| id.to_owned(), |p| p.title.clone())
+    }
 }
 
-pub fn default_panels() -> Vec<PanelEntry> {
-    vec![
-        PanelEntry {
-            dock: Dock::Right,
-            open: true,
-            panel: Box::new(explorer::Explorer::default()),
-        },
-        PanelEntry {
-            dock: Dock::Right,
-            open: true,
-            panel: Box::new(properties::Properties::default()),
-        },
-        PanelEntry {
-            dock: Dock::Bottom,
-            open: true,
-            panel: Box::new(output::Output::default()),
-        },
-    ]
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_layout_panel_has_an_implementation() {
+        for p in config::layout() {
+            assert!(is_known(&p.id), "layout panel {} has no code", p.id);
+        }
+    }
 }

@@ -56,3 +56,14 @@ sky/atmosphere) consuming the same `Scene`.
 `sn build` / File ▸ Export appends the place to `sn-player` as
 `[exe][payload][len][SNPACK01]`. Steam: see `docs/PLAN.md` §9 (Steamworks as an optional crate feature
 exposed to Luau as a Sentez Engine-specific `SteamService`).
+
+## Editor UI (`sn-studio`)
+```
+config/    typed loaders for data/**            ui/        palette, fonts, Tabler icons
+chrome/    menu bar, top row, ribbon            dock/      egui_dock layout built from layout.toml
+panels/    Explorer, Properties, Output         actions/   action state, shortcuts, handlers
+snapshot/  egui -> CPU rasterizer -> PNG        cli.rs     sn-studio flags
+```
+Menus and the ribbon are drawn from `menus.toml` / `ribbon.toml`; an item is greyed (`disabled = true`) until its
+handler exists, and a test fails if an enabled item has no handler. `sn-studio --screenshot` renders the real UI
+through egui without a window or GPU, so a change can be checked by looking at the PNG.

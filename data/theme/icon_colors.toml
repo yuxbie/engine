@@ -1,0 +1,22 @@
+# Ribbon icon tint per glyph; anything unlisted uses [default].
+default = [225, 229, 241]
+
+[[group]]
+color = [183, 135, 242]
+icons = ["cube", "circle-dot", "link", "link-plus", "sparkles"]
+
+[[group]]
+color = [89, 210, 190]
+icons = ["mountain"]
+
+[[group]]
+color = [255, 160, 35]
+icons = ["user-plus", "user-cog", "accessible", "hanger", "shirt", "movie", "chart-line"]
+
+[[group]]
+color = [229, 126, 174]
+icons = ["app-window", "square", "typography", "forms", "border-corner-rounded", "layout-list", "aspect-ratio"]
+
+[[group]]
+color = [190, 218, 86]
+icons = ["file-code", "indent-increase", "search", "list-numbers", "terminal-2", "terminal", "point", "stack-2", "chart-bar", "activity"]

@@ -160,7 +160,7 @@ impl Viewport {
                     rect.min + egui::vec2(a.x, a.y),
                     rect.min + egui::vec2(b.x, b.y),
                 );
-                painter.line_segment([pa, pb], Stroke::new(3.0, color));
+                painter.line_segment([pa, pb], Stroke::new(3.0_f32, color));
                 painter.circle_filled(pb, 6.0, color);
                 if let Some(m) = resp.hover_pos().or(resp.interact_pointer_pos()) {
                     if dist_to_segment(m, pa, pb) < 8.0 {

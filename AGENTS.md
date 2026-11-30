@@ -20,6 +20,7 @@ Read this first. It is short on purpose. Architecture: `docs/ARCHITECTURE.md`. P
 scripts/check.sh                                   # fmt + check + all tests
 cargo run -p sn-cli -- run examples/hello-world/game.snplace 2   # headless end-to-end
 cargo run -p sn-cli -- parity Instance             # per-class API coverage
+scripts/shots.sh                                   # headless editor screenshots -> shots/*.png (look at them)
 ```
 
 ## Recipes
@@ -31,11 +32,15 @@ cargo run -p sn-cli -- parity Instance             # per-class API coverage
 | Add a datatype (`Rect`, `Ray`)        | `sn-types` struct + `Variant` arm → `sn-luau/src/datatypes/` + `convert.rs`      |
 | Computed property (`Position`↔CFrame) | `crates/sn-dom/src/virtual_props.rs`                                             |
 | Fire a script event from Rust         | `sn_luau::signals::fire(lua, shared, owner_id, "EventName", args)`               |
-| Change what the editor menus show     | `data/config/ribbon.toml` (+ `run_action` in `sn-studio/src/app.rs`)             |
-| Add an editor panel                   | impl `Panel` in `sn-studio/src/panels/`, register in `panels/mod.rs`             |
+| Change the menu bar                   | `data/config/menus.toml` (+ a handler arm in `sn-studio/src/actions/dispatch.rs`) |
+| Change the top row / ribbon buttons   | `data/config/ribbon.toml`; icon tints in `data/theme/icon_colors.toml`           |
+| Change the default dock layout        | `data/config/layout.toml`                                                         |
+| Change an Explorer class icon         | `data/theme/class_icons.toml` (Tabler glyph name + colour)                        |
+| Add an editor panel                   | file in `sn-studio/src/panels/`, field + arm in `panels/mod.rs`, `[[panel]]` in `layout.toml` |
 | Add a property editor type            | `sn-studio/src/panels/properties.rs` (`editor`)                                  |
 | Add a new-place template              | `data/templates/x.toml` + list it in `sn-project/src/templates.rs`               |
-| Change theme / viewport look          | `data/theme/*.toml`                                                              |
+| Change theme / viewport look          | `data/theme/*.toml` (palette and every UI metric live in `studio_dark.toml`)     |
+| See what the editor looks like        | `sn-studio [place] --screenshot out.png [--tab Model] [--click x,y] [--select Name] [--expand A,B] [--play s]` |
 | Update to a newer Roblox API          | `scripts/update-api-dump.sh`                                                     |
 
 ## Conventions
