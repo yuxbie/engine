@@ -1,0 +1,218 @@
+# Menu bar, in Studio's order. `planned = true` renders greyed: listed but not implemented yet.
+
+[[menu]]
+name = "File"
+items = [
+  { label = "New", action = "new", shortcut = "Ctrl+N" },
+  { label = "Open from File", action = "open", shortcut = "Ctrl+O" },
+  { separator = true },
+  { label = "Close Place", action = "close_place", shortcut = "Ctrl+F4" },
+  { separator = true },
+  { label = "Import", action = "import_3d", shortcut = "Ctrl+M", planned = true },
+  { label = "Export as .obj", action = "export_obj", planned = true },
+  { label = "Export as glTF", action = "export_gltf", planned = true },
+  { separator = true },
+  { label = "Save to File", action = "save" },
+  { label = "Save to File As", action = "save_as", shortcut = "Ctrl+Shift+S" },
+  { label = "Export as Standalone Game…", action = "export_game" },
+  { separator = true },
+  { label = "Open Configs", action = "open_configs", planned = true },
+  { separator = true },
+  { label = "Editor Settings", action = "studio_settings", shortcut = "Alt+S", planned = true },
+  { label = "Beta Features", action = "beta_features", planned = true },
+  { label = "Customize Shortcuts", action = "customize_shortcuts", planned = true },
+  { separator = true },
+  { label = "Open Auto Saves", action = "auto_saves", planned = true },
+  { separator = true },
+  { label = "About Sentez Engine", action = "about" },
+  { separator = true },
+  { label = "Exit", action = "exit" },
+]
+
+[[menu]]
+name = "Edit"
+items = [
+  { label = "Undo", action = "undo", shortcut = "Ctrl+Z" },
+  { label = "Redo", action = "redo", shortcut = "Ctrl+Y" },
+  { separator = true },
+  { label = "Cut", action = "cut", shortcut = "Ctrl+X", planned = true },
+  { label = "Copy", action = "copy", shortcut = "Ctrl+C", planned = true },
+  { label = "Paste", action = "paste", shortcut = "Ctrl+V", planned = true },
+  { label = "Paste Into", action = "paste_into", shortcut = "Ctrl+Shift+V", planned = true },
+  { label = "Paste at Original Location", action = "paste_original", planned = true },
+  { label = "Paste into at Original Location", action = "paste_into_original", planned = true },
+  { label = "Duplicate", action = "duplicate", shortcut = "Ctrl+D" },
+  { label = "Delete", action = "delete", shortcut = "Del" },
+  { separator = true },
+  { label = "Group", items = [
+    { label = "Group as Model", action = "group", shortcut = "Ctrl+G", planned = true },
+    { label = "Group as Folder", action = "group_folder", shortcut = "Ctrl+Alt+G", planned = true },
+  ] },
+  { label = "Ungroup", action = "ungroup", shortcut = "Ctrl+U", planned = true },
+  { label = "Lock", items = [
+    { label = "Lock Selection", action = "lock", shortcut = "Alt+L", planned = true },
+    { label = "Lock Tool", action = "lock_tool", planned = true },
+  ] },
+  { label = "Unlock All", action = "unlock_all", planned = true },
+  { label = "Anchor", items = [
+    { label = "Anchor Selection", action = "anchor", shortcut = "Alt+A", planned = true },
+    { label = "Anchor Tool", action = "anchor_tool", planned = true },
+  ] },
+  { label = "Select All", action = "select_all", shortcut = "Ctrl+A", planned = true },
+  { separator = true },
+  { label = "Convert to Package", action = "convert_package", planned = true },
+  { label = "Get Latest Package", action = "latest_package", planned = true },
+  { separator = true },
+  { label = "Save as Default Instance", action = "default_instance", planned = true },
+  { separator = true },
+  { label = "Format Document", action = "format_document", planned = true },
+  { label = "Format Selection", action = "format_selection", shortcut = "Alt+Shift+F", planned = true },
+  { label = "Indent", action = "indent", shortcut = "Ctrl+]", planned = true },
+  { label = "Unindent", action = "unindent", shortcut = "Ctrl+[", planned = true },
+]
+
+[[menu]]
+name = "View"
+items = [
+  { label = "Zoom In", action = "zoom_in", shortcut = "Ctrl+=" },
+  { label = "Zoom Out", action = "zoom_out", shortcut = "Ctrl+-" },
+  { label = "Full Screen", action = "full_screen", shortcut = "F11", planned = true },
+  { separator = true },
+  { label = "Show View Selector", action = "view_selector", planned = true },
+  { label = "Show Wind Direction", action = "wind_direction", planned = true },
+  { label = "Show Grid", items = [
+    { label = "Show Grid", action = "show_grid", shortcut = "Alt+G", planned = true },
+    { label = "2 Studs", action = "grid_2", planned = true },
+    { label = "4 Studs", action = "grid_4", planned = true },
+    { label = "16 Studs", action = "grid_16", planned = true },
+  ] },
+  { label = "Show Grid Material", action = "grid_material", planned = true },
+  { label = "Show Wireframe Rendering", action = "wireframe", planned = true },
+  { label = "Show UI", action = "show_ui", planned = true },
+  { label = "Show Core UI", action = "show_core_ui", planned = true },
+  { separator = true },
+  { label = "Show Welds", action = "show_welds", shortcut = "Alt+W", planned = true },
+  { label = "Show Constraint Details", action = "constraint_details", shortcut = "Alt+D", planned = true },
+  { separator = true },
+  { label = "Expand Script Folds", action = "expand_folds", shortcut = "Ctrl+E", planned = true },
+  { label = "Collapse Script Folds", action = "collapse_folds", shortcut = "Ctrl+Shift+E", planned = true },
+  { label = "Toggle Comment", action = "toggle_comment", shortcut = "Ctrl+/", planned = true },
+  { separator = true },
+  { label = "Screenshot", action = "screenshot", planned = true },
+  { label = "MicroProfiler", action = "microprofiler", shortcut = "Ctrl+F6", planned = true },
+  { separator = true },
+  { label = "Mute", action = "mute", planned = true },
+]
+
+[[menu]]
+name = "Plugins"
+items = [
+  { label = "Manage Plugins", action = "manage_plugins", planned = true },
+  { label = "Plugins Folder", action = "plugins_folder", planned = true },
+  { separator = true },
+  { label = "Save as Local Plugin", action = "save_local_plugin", planned = true },
+  { label = "Publish as Plugin", action = "publish_plugin", planned = true },
+]
+
+[[menu]]
+name = "Test"
+items = [
+  { label = "Start Test Session", items = [
+    { label = "Test", action = "test", shortcut = "F5" },
+    { label = "Test Here", action = "test_here" },
+    { label = "Run", action = "run", shortcut = "F8" },
+    { label = "Server and Clients", action = "server_clients", shortcut = "F7", planned = true },
+  ] },
+  { separator = true },
+  { label = "Device Simulator", action = "device_simulator", planned = true },
+  { label = "Controller Emulator", action = "controller_emulator", planned = true },
+  { label = "Player Emulator", action = "player_emulator", planned = true },
+  { label = "Event Emulator", action = "event_emulator", planned = true },
+  { label = "Force Visualization", action = "force_visualization", planned = true },
+  { separator = true },
+  { label = "Debug Error", items = [
+    { label = "Never", action = "break_never", planned = true },
+    { label = "On Unhandled Exceptions", action = "break_unhandled", planned = true },
+    { label = "On All Exceptions", action = "break_all", planned = true },
+  ] },
+  { label = "Reload Script", action = "reload_script", shortcut = "Ctrl+R", planned = true },
+  { separator = true },
+  { label = "Toggle Client/Server View", action = "toggle_client_server", planned = true },
+  { label = "Show Client Viewport", action = "client_viewport", planned = true },
+  { label = "Show / Hide Server Viewport", action = "server_viewport", planned = true },
+  { label = "Add Clients", action = "add_clients", planned = true },
+  { separator = true },
+  { label = "Pause", action = "pause", planned = true },
+  { label = "Pause Client/Server", action = "pause_side", planned = true },
+  { separator = true },
+  { label = "Stop", action = "stop", shortcut = "Shift+F5" },
+  { label = "End Session", action = "end_session", planned = true },
+  { label = "Exit Client", action = "exit_client", planned = true },
+]
+
+[[menu]]
+name = "Window"
+items = [
+  { label = "Properties", action = "panel_properties" },
+  { label = "Explorer", action = "panel_explorer", shortcut = "Alt+X" },
+  { label = "Output", action = "panel_output" },
+  { label = "Insert Object", action = "insert_object", planned = true },
+  { separator = true },
+  { label = "3D", items = [
+    { label = "Align", action = "align", planned = true },
+    { label = "Collision Groups", action = "collision_groups", planned = true },
+    { label = "Material", action = "material_manager", planned = true },
+    { label = "Material Generator", action = "material_generator", planned = true },
+    { label = "Terrain", action = "terrain_editor", planned = true },
+  ] },
+  { label = "Audio", items = [
+    { label = "View Sounds", action = "audio_discovery", planned = true },
+  ] },
+  { label = "UI & 2D", items = [
+    { label = "Style Editor", action = "style_editor", planned = true },
+    { label = "9-Slice Editor", action = "nine_slice_editor", planned = true },
+    { label = "Path2D Editor", action = "path_editor", planned = true },
+    { label = "Texture Viewer", action = "texture_viewer", planned = true },
+  ] },
+  { label = "Debug", items = [
+    { label = "Breakpoints", action = "breakpoints", planned = true },
+    { label = "Call Stack", action = "call_stack", planned = true },
+    { label = "Watch", action = "watch", planned = true },
+  ] },
+  { label = "Localization", items = [
+    { label = "Localization Tools", action = "localization_tools", planned = true },
+  ] },
+  { label = "Performance Summary", items = [
+    { label = "Performance Diagnostics", action = "perf_diagnostics", planned = true },
+    { label = "MicroProfiler", action = "microprofiler", shortcut = "Ctrl+F6", planned = true },
+    { label = "Network Summary", action = "net_summary", shortcut = "Ctrl+Shift+F3", planned = true },
+    { label = "Performance Summary", action = "perf_summary", shortcut = "Ctrl+Shift+F5", planned = true },
+    { label = "Physics", action = "physics_stats", shortcut = "Ctrl+Shift+F4", planned = true },
+    { label = "Render", action = "render_stats", shortcut = "Ctrl+Shift+F2", planned = true },
+    { label = "Stats", action = "stats", shortcut = "Ctrl+Shift+F1", planned = true },
+    { label = "Scene Analysis", action = "scene_analysis", planned = true },
+  ] },
+  { label = "Script", items = [
+    { label = "Command Bar", action = "command_bar", planned = true },
+    { label = "Drafts", action = "drafts", planned = true },
+    { label = "Find in Place", action = "find_in_place", planned = true },
+    { label = "Object Browser", action = "object_browser", planned = true },
+    { label = "Analysis", action = "script_analysis", planned = true },
+    { label = "Script Activity", action = "script_activity", planned = true },
+    { label = "Run Script", action = "run_script", planned = true },
+    { label = "Tag Editor", action = "tag_editor", planned = true },
+    { label = "Task Scheduler", action = "task_scheduler", planned = true },
+  ] },
+  { separator = true },
+  { label = "Dock All Windows", action = "dock_all", planned = true },
+  { label = "Reset Layout", action = "reset_layout" },
+]
+
+[[menu]]
+name = "Help"
+items = [
+  { label = "Documentation", action = "documentation", planned = true },
+  { label = "Tutorials", action = "tutorials", planned = true },
+  { separator = true },
+  { label = "Open Logs Folder", action = "logs_folder", planned = true },
+]

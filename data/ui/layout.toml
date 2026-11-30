@@ -1,0 +1,34 @@
+# Default dock layout. Studio's: the 3D view in the centre, Explorer above Properties on the right,
+# Output under the view. `size` is the share of the window a new side group takes; `below` places a
+# panel under an existing one and `size` is then that panel's share of the group.
+
+[window]
+width = 1280
+height = 891
+min_width = 900
+min_height = 560
+
+[[panel]]
+key = "viewport"
+title = "Viewport"
+spot = "center"
+
+[[panel]]
+key = "explorer"
+title = "Explorer"
+spot = "right"
+size = 0.24
+shortcut = "Alt+X"
+
+[[panel]]
+key = "properties"
+title = "Properties"
+spot = "right"
+below = "explorer"
+size = 0.46
+
+[[panel]]
+key = "output"
+title = "Output"
+spot = "bottom"
+size = 0.24

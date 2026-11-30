@@ -56,3 +56,11 @@ sky/atmosphere) consuming the same `Scene`.
 `sn build` / File ▸ Export appends the place to `sn-player` as
 `[exe][payload][len][SNPACK01]`. Steam: see `docs/PLAN.md` §9 (Steamworks as an optional crate feature
 exposed to Luau as a Sentez Engine-specific `SteamService`).
+
+## Editor UI (`sn-studio`)
+Everything visual is data: `data/ui/{theme,menus,ribbon,layout}.toml`, `data/theme/class_icons.toml`, Tabler icon
+font in `data/fonts/`. Modules: `config/` (typed TOML), `chrome/` (menu bar, run controls + ribbon tabs, ribbon),
+`dock/` (egui_dock layout and tab viewer), `panels/` (one file per panel), `actions/` (action ids, shortcuts,
+live enabled/checked state), `frame.rs` (one frame, shared by the window and the screenshot), `shot/` (CPU
+rasteriser of egui meshes → PNG, used by `scripts/ui-shot.sh` and tests).
+Chrome only reads state and pushes action ids; `StudioState::run_action` is the single place that acts.

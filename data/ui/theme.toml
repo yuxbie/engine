@@ -1,0 +1,81 @@
+# Editor theme: dark palette, widget metrics and ribbon icon tints. 0-255 sRGB.
+
+[colors]
+bg = [25, 26, 31]
+panel = [25, 26, 31]
+panel_alt = [44, 45, 51]
+panel_dark = [32, 34, 39]
+faint = [30, 31, 37]
+menu_bar = [39, 41, 48]
+active_tab = [51, 52, 58]
+divider = [53, 55, 65]
+text = [222, 223, 226]
+text_dim = [125, 127, 132]
+accent = [51, 95, 255]
+select = [25, 153, 255]
+select_bg = [38, 62, 120]
+hover_bg = [44, 45, 51]
+warn = [240, 200, 90]
+error = [240, 96, 86]
+stop = [200, 60, 60]
+prop_text = [188, 190, 200]
+prop_read_only = [73, 77, 90]
+prop_band = [32, 34, 39]
+prop_box = [40, 41, 49]
+prop_select = [19, 35, 93]
+
+[metrics]
+window_rounding = 3
+widget_rounding = 2
+item_spacing = [6.0, 4.0]
+button_padding = [6.0, 2.0]
+tab_bar_height = 24.0
+separator_width = 2.0
+dock_body_margin = 4
+menu_font = 13.0
+body_font = 13.0
+code_font_size = 13.0
+top_row_margin = [8, 4]
+ribbon_margin = [6, 4]
+status_margin = [8, 3]
+run_type_width = 80.0
+top_icon_size = [28.0, 24.0]
+ribbon_button_height = 50.0
+ribbon_button_min_width = 48.0
+ribbon_icon_size = 24.0
+ribbon_label_size = 11.5
+ribbon_divider_height = 46.0
+menu_min_width = 150.0
+menu_check_column = 24.0
+explorer_row_height = 20.0
+explorer_indent = 14.0
+explorer_icon_size = 16.0
+prop_row_height = 21.0
+prop_category_height = 25.0
+prop_indent = 25.0
+prop_divider = 0.48
+prop_font = 12.5
+
+[ribbon_icons]
+neutral = [225, 229, 241]
+disabled_fade = 0.55
+
+[[ribbon_icons.tint]]
+color = [183, 135, 242]
+icons = ["cube", "circle-dot", "link", "link-plus", "sparkles"]
+
+[[ribbon_icons.tint]]
+color = [89, 210, 190]
+icons = ["mountain"]
+
+[[ribbon_icons.tint]]
+color = [255, 160, 35]
+icons = ["user-plus", "user-cog", "accessible", "hanger", "shirt", "checklist", "movie", "chart-line"]
+
+[[ribbon_icons.tint]]
+color = [229, 126, 174]
+icons = ["app-window", "square", "typography", "forms", "border-corner-rounded", "layout-list", "aspect-ratio"]
+
+[[ribbon_icons.tint]]
+color = [190, 218, 86]
+icons = ["file-code", "indent-increase", "search", "list-numbers", "terminal-2", "terminal", "point", "stack-2", "chart-bar", "activity"]

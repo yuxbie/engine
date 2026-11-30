@@ -1,57 +1,961 @@
-# Explorer badges. First match walking up the class hierarchy wins.
+# Explorer icons: first match walking up the class hierarchy wins. Glyph = Tabler icon name.
 [[icon]]
 class = "Workspace"
-badge = "W"
-color = [90, 160, 255]
+glyph = "world"
+color = [110, 170, 255]
+[[icon]]
+class = "Players"
+glyph = "users"
+color = [120, 210, 140]
+[[icon]]
+class = "Lighting"
+glyph = "bulb"
+color = [255, 214, 90]
+[[icon]]
+class = "MaterialService"
+glyph = "texture"
+color = [230, 150, 90]
+[[icon]]
+class = "ReplicatedFirst"
+glyph = "arrow-big-down-lines"
+color = [110, 170, 255]
+[[icon]]
+class = "ReplicatedStorage"
+glyph = "packages"
+color = [110, 170, 255]
+[[icon]]
+class = "ServerScriptService"
+glyph = "server-cog"
+color = [70, 196, 120]
+[[icon]]
+class = "ServerStorage"
+glyph = "server-2"
+color = [70, 196, 120]
+[[icon]]
+class = "StarterGui"
+glyph = "layout-dashboard"
+color = [255, 196, 70]
+[[icon]]
+class = "StarterPack"
+glyph = "backpack"
+color = [255, 196, 70]
+[[icon]]
+class = "StarterPlayer"
+glyph = "user-cog"
+color = [255, 196, 70]
+[[icon]]
+class = "StarterPlayerScripts"
+glyph = "user-code"
+color = [255, 196, 70]
+[[icon]]
+class = "StarterCharacterScripts"
+glyph = "user-bolt"
+color = [255, 196, 70]
+[[icon]]
+class = "Teams"
+glyph = "users-group"
+color = [240, 120, 120]
+[[icon]]
+class = "SoundService"
+glyph = "volume"
+color = [80, 180, 255]
+[[icon]]
+class = "TextChatService"
+glyph = "messages"
+color = [200, 200, 220]
+[[icon]]
+class = "Chat"
+glyph = "message-circle"
+color = [200, 200, 220]
+[[icon]]
+class = "LocalizationService"
+glyph = "language"
+color = [170, 175, 185]
+[[icon]]
+class = "TestService"
+glyph = "test-pipe"
+color = [170, 175, 185]
+[[icon]]
+class = "VoiceChatService"
+glyph = "microphone"
+color = [80, 180, 255]
+[[icon]]
+class = "CollectionService"
+glyph = "tags"
+color = [170, 175, 185]
+[[icon]]
+class = "RunService"
+glyph = "run"
+color = [170, 175, 185]
+[[icon]]
+class = "TweenService"
+glyph = "wave-sine"
+color = [255, 150, 70]
+[[icon]]
+class = "HttpService"
+glyph = "world-www"
+color = [255, 170, 60]
+[[icon]]
+class = "DataStoreService"
+glyph = "database"
+color = [255, 170, 60]
+[[icon]]
+class = "MarketplaceService"
+glyph = "shopping-cart"
+color = [255, 170, 60]
+[[icon]]
+class = "PhysicsService"
+glyph = "atom"
+color = [70, 210, 200]
+[[icon]]
+class = "PathfindingService"
+glyph = "route"
+color = [70, 210, 200]
+[[icon]]
+class = "UserInputService"
+glyph = "keyboard"
+color = [170, 175, 185]
+[[icon]]
+class = "ContextActionService"
+glyph = "hand-click"
+color = [170, 175, 185]
+[[icon]]
+class = "GuiService"
+glyph = "app-window"
+color = [255, 110, 150]
+[[icon]]
+class = "Debris"
+glyph = "trash"
+color = [170, 175, 185]
+[[icon]]
+class = "InsertService"
+glyph = "file-import"
+color = [170, 175, 185]
+[[icon]]
+class = "BadgeService"
+glyph = "award"
+color = [255, 170, 60]
+[[icon]]
+class = "TeleportService"
+glyph = "transfer"
+color = [255, 170, 60]
+[[icon]]
+class = "MessagingService"
+glyph = "send"
+color = [255, 170, 60]
+[[icon]]
+class = "AssetService"
+glyph = "photo"
+color = [255, 170, 60]
+[[icon]]
+class = "ContentProvider"
+glyph = "cloud-download"
+color = [255, 170, 60]
+[[icon]]
+class = "ProximityPromptService"
+glyph = "hand-finger"
+color = [170, 175, 185]
+[[icon]]
+class = "Terrain"
+glyph = "mountain"
+color = [110, 190, 110]
+[[icon]]
+class = "Camera"
+glyph = "camera"
+color = [170, 175, 185]
+[[icon]]
+class = "Part"
+glyph = "cube"
+color = [160, 178, 204]
+[[icon]]
+class = "MeshPart"
+glyph = "box-model-2"
+color = [160, 178, 204]
+[[icon]]
+class = "WedgePart"
+glyph = "triangle-square-circle"
+color = [160, 178, 204]
+[[icon]]
+class = "CornerWedgePart"
+glyph = "triangle"
+color = [160, 178, 204]
+[[icon]]
+class = "TrussPart"
+glyph = "building-bridge-2"
+color = [160, 178, 204]
+[[icon]]
+class = "SpawnLocation"
+glyph = "map-pin"
+color = [120, 210, 140]
+[[icon]]
+class = "Seat"
+glyph = "armchair"
+color = [160, 178, 204]
+[[icon]]
+class = "VehicleSeat"
+glyph = "steering-wheel"
+color = [160, 178, 204]
+[[icon]]
+class = "UnionOperation"
+glyph = "squares-diagonal"
+color = [160, 178, 204]
+[[icon]]
+class = "NegateOperation"
+glyph = "square-minus"
+color = [240, 120, 120]
+[[icon]]
+class = "IntersectOperation"
+glyph = "squares-selected"
+color = [160, 178, 204]
+[[icon]]
+class = "PartOperation"
+glyph = "squares"
+color = [160, 178, 204]
+[[icon]]
+class = "SkateboardPlatform"
+glyph = "skateboarding"
+color = [160, 178, 204]
 [[icon]]
 class = "Model"
-badge = "M"
-color = [150, 150, 230]
+glyph = "triangle-square-circle"
+color = [200, 200, 210]
 [[icon]]
 class = "Folder"
-badge = "F"
-color = [225, 190, 90]
+glyph = "folder"
+color = [232, 196, 100]
+[[icon]]
+class = "Configuration"
+glyph = "settings"
+color = [170, 175, 185]
+[[icon]]
+class = "WorldModel"
+glyph = "world"
+color = [200, 200, 210]
+[[icon]]
+class = "Actor"
+glyph = "cpu"
+color = [190, 130, 255]
+[[icon]]
+class = "Tool"
+glyph = "tool"
+color = [230, 170, 110]
+[[icon]]
+class = "HopperBin"
+glyph = "tool"
+color = [230, 170, 110]
+[[icon]]
+class = "Accessory"
+glyph = "hanger"
+color = [255, 160, 110]
+[[icon]]
+class = "Hat"
+glyph = "crown"
+color = [255, 160, 110]
+[[icon]]
+class = "Backpack"
+glyph = "backpack"
+color = [255, 196, 70]
+[[icon]]
+class = "PlayerGui"
+glyph = "layout-dashboard"
+color = [255, 196, 70]
+[[icon]]
+class = "PlayerScripts"
+glyph = "user-code"
+color = [255, 196, 70]
+[[icon]]
+class = "Player"
+glyph = "user"
+color = [120, 210, 140]
+[[icon]]
+class = "Team"
+glyph = "flag"
+color = [240, 120, 120]
+[[icon]]
+class = "Script"
+glyph = "file-code"
+color = [120, 205, 90]
 [[icon]]
 class = "LocalScript"
-badge = "L"
-color = [90, 210, 130]
+glyph = "file-code-2"
+color = [90, 160, 255]
 [[icon]]
 class = "ModuleScript"
-badge = "Mo"
-color = [90, 190, 210]
+glyph = "file-function"
+color = [190, 130, 255]
 [[icon]]
-class = "LuaSourceContainer"
-badge = "S"
-color = [90, 210, 130]
+class = "Humanoid"
+glyph = "user-circle"
+color = [255, 160, 110]
 [[icon]]
-class = "BasePart"
-badge = "P"
-color = [210, 210, 210]
+class = "HumanoidDescription"
+glyph = "id-badge"
+color = [255, 160, 110]
 [[icon]]
-class = "Light"
-badge = "*"
-color = [255, 220, 110]
+class = "Animator"
+glyph = "player-play"
+color = [255, 150, 70]
 [[icon]]
-class = "GuiObject"
-badge = "UI"
-color = [255, 140, 90]
+class = "AnimationController"
+glyph = "adjustments-horizontal"
+color = [255, 150, 70]
 [[icon]]
-class = "LayerCollector"
-badge = "UI"
-color = [255, 140, 90]
+class = "Animation"
+glyph = "movie"
+color = [255, 150, 70]
+[[icon]]
+class = "AnimationTrack"
+glyph = "timeline"
+color = [255, 150, 70]
+[[icon]]
+class = "KeyframeSequence"
+glyph = "timeline-event"
+color = [255, 150, 70]
+[[icon]]
+class = "Keyframe"
+glyph = "point"
+color = [255, 150, 70]
+[[icon]]
+class = "Pose"
+glyph = "accessible"
+color = [255, 150, 70]
+[[icon]]
+class = "BodyColors"
+glyph = "palette"
+color = [255, 160, 110]
+[[icon]]
+class = "Shirt"
+glyph = "shirt"
+color = [255, 160, 110]
+[[icon]]
+class = "Pants"
+glyph = "hanger-2"
+color = [255, 160, 110]
+[[icon]]
+class = "ShirtGraphic"
+glyph = "shirt-sport"
+color = [255, 160, 110]
+[[icon]]
+class = "CharacterMesh"
+glyph = "user-square"
+color = [255, 160, 110]
+[[icon]]
+class = "WrapLayer"
+glyph = "layers-intersect"
+color = [255, 160, 110]
+[[icon]]
+class = "WrapTarget"
+glyph = "layers-subtract"
+color = [255, 160, 110]
+[[icon]]
+class = "FaceControls"
+glyph = "mood-smile"
+color = [255, 160, 110]
+[[icon]]
+class = "SpecialMesh"
+glyph = "cylinder"
+color = [160, 178, 204]
+[[icon]]
+class = "BlockMesh"
+glyph = "cube-3d-sphere"
+color = [160, 178, 204]
+[[icon]]
+class = "CylinderMesh"
+glyph = "cylinder"
+color = [160, 178, 204]
+[[icon]]
+class = "FileMesh"
+glyph = "file-3d"
+color = [160, 178, 204]
+[[icon]]
+class = "Decal"
+glyph = "photo"
+color = [120, 200, 255]
+[[icon]]
+class = "Texture"
+glyph = "texture"
+color = [120, 200, 255]
+[[icon]]
+class = "SurfaceAppearance"
+glyph = "brush"
+color = [120, 200, 255]
+[[icon]]
+class = "MaterialVariant"
+glyph = "palette"
+color = [230, 150, 90]
+[[icon]]
+class = "TerrainDetail"
+glyph = "trees"
+color = [110, 190, 110]
+[[icon]]
+class = "PointLight"
+glyph = "bulb"
+color = [255, 214, 90]
+[[icon]]
+class = "SpotLight"
+glyph = "lamp"
+color = [255, 214, 90]
+[[icon]]
+class = "SurfaceLight"
+glyph = "lamp-2"
+color = [255, 214, 90]
+[[icon]]
+class = "Sky"
+glyph = "cloud"
+color = [140, 200, 255]
+[[icon]]
+class = "Atmosphere"
+glyph = "haze"
+color = [140, 200, 255]
+[[icon]]
+class = "Clouds"
+glyph = "cloud-fog"
+color = [200, 210, 230]
+[[icon]]
+class = "BloomEffect"
+glyph = "sun-high"
+color = [255, 120, 220]
+[[icon]]
+class = "BlurEffect"
+glyph = "blur"
+color = [255, 120, 220]
+[[icon]]
+class = "ColorCorrectionEffect"
+glyph = "color-filter"
+color = [255, 120, 220]
+[[icon]]
+class = "ColorGradingEffect"
+glyph = "chart-histogram"
+color = [255, 120, 220]
+[[icon]]
+class = "DepthOfFieldEffect"
+glyph = "focus-2"
+color = [255, 120, 220]
+[[icon]]
+class = "SunRaysEffect"
+glyph = "sun"
+color = [255, 120, 220]
+[[icon]]
+class = "ParticleEmitter"
+glyph = "sparkles"
+color = [255, 120, 220]
+[[icon]]
+class = "Beam"
+glyph = "line"
+color = [255, 120, 220]
+[[icon]]
+class = "Trail"
+glyph = "route-2"
+color = [255, 120, 220]
+[[icon]]
+class = "Fire"
+glyph = "flame"
+color = [255, 120, 60]
+[[icon]]
+class = "Smoke"
+glyph = "cloud-fog"
+color = [170, 175, 185]
+[[icon]]
+class = "Sparkles"
+glyph = "sparkles"
+color = [255, 214, 90]
+[[icon]]
+class = "Explosion"
+glyph = "bomb"
+color = [255, 120, 60]
+[[icon]]
+class = "ForceField"
+glyph = "shield"
+color = [120, 200, 255]
+[[icon]]
+class = "Highlight"
+glyph = "highlight"
+color = [255, 214, 90]
+[[icon]]
+class = "SelectionBox"
+glyph = "box-margin"
+color = [25, 153, 255]
+[[icon]]
+class = "SelectionSphere"
+glyph = "circle-dashed"
+color = [25, 153, 255]
+[[icon]]
+class = "BoxHandleAdornment"
+glyph = "box-padding"
+color = [25, 153, 255]
+[[icon]]
+class = "ArcHandles"
+glyph = "rotate-360"
+color = [25, 153, 255]
+[[icon]]
+class = "Handles"
+glyph = "arrows-move"
+color = [25, 153, 255]
 [[icon]]
 class = "Sound"
-badge = "♪"
-color = [200, 130, 255]
+glyph = "music"
+color = [80, 180, 255]
+[[icon]]
+class = "SoundGroup"
+glyph = "playlist"
+color = [80, 180, 255]
+[[icon]]
+class = "ReverbSoundEffect"
+glyph = "wave-square"
+color = [80, 180, 255]
+[[icon]]
+class = "EqualizerSoundEffect"
+glyph = "adjustments-alt"
+color = [80, 180, 255]
+[[icon]]
+class = "CompressorSoundEffect"
+glyph = "arrows-minimize"
+color = [80, 180, 255]
+[[icon]]
+class = "EchoSoundEffect"
+glyph = "repeat"
+color = [80, 180, 255]
+[[icon]]
+class = "ChorusSoundEffect"
+glyph = "waveform"
+color = [80, 180, 255]
+[[icon]]
+class = "DistortionSoundEffect"
+glyph = "wave-saw-tool"
+color = [80, 180, 255]
+[[icon]]
+class = "PitchShiftSoundEffect"
+glyph = "chart-arrows-vertical"
+color = [80, 180, 255]
+[[icon]]
+class = "TremoloSoundEffect"
+glyph = "activity"
+color = [80, 180, 255]
+[[icon]]
+class = "FlangeSoundEffect"
+glyph = "infinity"
+color = [80, 180, 255]
+[[icon]]
+class = "Attachment"
+glyph = "circle-dot"
+color = [70, 210, 200]
+[[icon]]
+class = "Bone"
+glyph = "bone"
+color = [70, 210, 200]
+[[icon]]
+class = "Weld"
+glyph = "link"
+color = [70, 210, 200]
+[[icon]]
+class = "WeldConstraint"
+glyph = "link"
+color = [70, 210, 200]
+[[icon]]
+class = "Motor6D"
+glyph = "engine"
+color = [70, 210, 200]
+[[icon]]
+class = "Motor"
+glyph = "engine"
+color = [70, 210, 200]
+[[icon]]
+class = "Snap"
+glyph = "magnet"
+color = [70, 210, 200]
+[[icon]]
+class = "Glue"
+glyph = "droplet"
+color = [70, 210, 200]
+[[icon]]
+class = "ManualWeld"
+glyph = "link"
+color = [70, 210, 200]
+[[icon]]
+class = "BallSocketConstraint"
+glyph = "circle-dot"
+color = [70, 210, 200]
+[[icon]]
+class = "HingeConstraint"
+glyph = "door"
+color = [70, 210, 200]
+[[icon]]
+class = "PrismaticConstraint"
+glyph = "arrows-horizontal"
+color = [70, 210, 200]
+[[icon]]
+class = "CylindricalConstraint"
+glyph = "cylinder"
+color = [70, 210, 200]
+[[icon]]
+class = "RodConstraint"
+glyph = "minus"
+color = [70, 210, 200]
+[[icon]]
+class = "RopeConstraint"
+glyph = "line-dashed"
+color = [70, 210, 200]
+[[icon]]
+class = "SpringConstraint"
+glyph = "spiral"
+color = [70, 210, 200]
+[[icon]]
+class = "AlignPosition"
+glyph = "focus-centered"
+color = [70, 210, 200]
+[[icon]]
+class = "AlignOrientation"
+glyph = "compass"
+color = [70, 210, 200]
+[[icon]]
+class = "LinearVelocity"
+glyph = "arrow-right"
+color = [70, 210, 200]
+[[icon]]
+class = "AngularVelocity"
+glyph = "rotate-clockwise"
+color = [70, 210, 200]
+[[icon]]
+class = "VectorForce"
+glyph = "arrow-up-right"
+color = [70, 210, 200]
+[[icon]]
+class = "Torque"
+glyph = "rotate-2"
+color = [70, 210, 200]
+[[icon]]
+class = "LineForce"
+glyph = "arrows-right"
+color = [70, 210, 200]
+[[icon]]
+class = "NoCollisionConstraint"
+glyph = "ban"
+color = [70, 210, 200]
+[[icon]]
+class = "PlaneConstraint"
+glyph = "square-rotated"
+color = [70, 210, 200]
+[[icon]]
+class = "UniversalConstraint"
+glyph = "arrows-cross"
+color = [70, 210, 200]
+[[icon]]
+class = "RigidConstraint"
+glyph = "lock"
+color = [70, 210, 200]
+[[icon]]
+class = "TorsionSpringConstraint"
+glyph = "rotate-clockwise-2"
+color = [70, 210, 200]
+[[icon]]
+class = "AnimationConstraint"
+glyph = "bone"
+color = [70, 210, 200]
+[[icon]]
+class = "BodyVelocity"
+glyph = "arrow-big-right"
+color = [70, 210, 200]
+[[icon]]
+class = "BodyPosition"
+glyph = "target"
+color = [70, 210, 200]
+[[icon]]
+class = "BodyGyro"
+glyph = "compass"
+color = [70, 210, 200]
+[[icon]]
+class = "BodyForce"
+glyph = "arrow-bar-up"
+color = [70, 210, 200]
+[[icon]]
+class = "BodyAngularVelocity"
+glyph = "rotate"
+color = [70, 210, 200]
+[[icon]]
+class = "ClickDetector"
+glyph = "click"
+color = [120, 200, 255]
+[[icon]]
+class = "DragDetector"
+glyph = "drag-drop"
+color = [120, 200, 255]
+[[icon]]
+class = "ProximityPrompt"
+glyph = "hand-finger"
+color = [120, 200, 255]
+[[icon]]
+class = "Dialog"
+glyph = "message-dots"
+color = [120, 200, 255]
+[[icon]]
+class = "DialogChoice"
+glyph = "message-2"
+color = [120, 200, 255]
+[[icon]]
+class = "StringValue"
+glyph = "letter-case"
+color = [170, 140, 255]
+[[icon]]
+class = "IntValue"
+glyph = "number"
+color = [170, 140, 255]
+[[icon]]
+class = "NumberValue"
+glyph = "decimal"
+color = [170, 140, 255]
+[[icon]]
+class = "BoolValue"
+glyph = "toggle-left"
+color = [170, 140, 255]
+[[icon]]
+class = "ObjectValue"
+glyph = "pointer"
+color = [170, 140, 255]
+[[icon]]
+class = "Vector3Value"
+glyph = "axis-x"
+color = [170, 140, 255]
+[[icon]]
+class = "CFrameValue"
+glyph = "3d-cube-sphere"
+color = [170, 140, 255]
+[[icon]]
+class = "Color3Value"
+glyph = "color-swatch"
+color = [170, 140, 255]
+[[icon]]
+class = "BrickColorValue"
+glyph = "palette"
+color = [170, 140, 255]
+[[icon]]
+class = "RayValue"
+glyph = "line"
+color = [170, 140, 255]
+[[icon]]
+class = "IntConstrainedValue"
+glyph = "number"
+color = [170, 140, 255]
+[[icon]]
+class = "DoubleConstrainedValue"
+glyph = "decimal"
+color = [170, 140, 255]
+[[icon]]
+class = "LocalizationTable"
+glyph = "language"
+color = [170, 175, 185]
+[[icon]]
+class = "RemoteEvent"
+glyph = "bolt"
+color = [255, 170, 60]
+[[icon]]
+class = "UnreliableRemoteEvent"
+glyph = "bolt-off"
+color = [255, 170, 60]
+[[icon]]
+class = "RemoteFunction"
+glyph = "arrows-exchange"
+color = [255, 170, 60]
+[[icon]]
+class = "BindableEvent"
+glyph = "bell"
+color = [200, 160, 255]
+[[icon]]
+class = "BindableFunction"
+glyph = "arrows-right-left"
+color = [200, 160, 255]
+[[icon]]
+class = "ScreenGui"
+glyph = "app-window"
+color = [255, 110, 150]
+[[icon]]
+class = "SurfaceGui"
+glyph = "device-desktop"
+color = [255, 110, 150]
+[[icon]]
+class = "BillboardGui"
+glyph = "badge"
+color = [255, 110, 150]
+[[icon]]
+class = "Frame"
+glyph = "square"
+color = [255, 110, 150]
+[[icon]]
+class = "ScrollingFrame"
+glyph = "layout-list"
+color = [255, 110, 150]
+[[icon]]
+class = "CanvasGroup"
+glyph = "stack-2"
+color = [255, 110, 150]
+[[icon]]
+class = "ViewportFrame"
+glyph = "box"
+color = [255, 110, 150]
+[[icon]]
+class = "VideoFrame"
+glyph = "video"
+color = [255, 110, 150]
+[[icon]]
+class = "TextLabel"
+glyph = "typography"
+color = [255, 110, 150]
+[[icon]]
+class = "TextButton"
+glyph = "click"
+color = [255, 110, 150]
+[[icon]]
+class = "TextBox"
+glyph = "forms"
+color = [255, 110, 150]
+[[icon]]
+class = "ImageLabel"
+glyph = "photo"
+color = [255, 110, 150]
+[[icon]]
+class = "ImageButton"
+glyph = "photo-check"
+color = [255, 110, 150]
+[[icon]]
+class = "UIListLayout"
+glyph = "list"
+color = [160, 200, 255]
+[[icon]]
+class = "UIGridLayout"
+glyph = "layout-grid"
+color = [160, 200, 255]
+[[icon]]
+class = "UIPageLayout"
+glyph = "files"
+color = [160, 200, 255]
+[[icon]]
+class = "UITableLayout"
+glyph = "table"
+color = [160, 200, 255]
+[[icon]]
+class = "UIFlexItem"
+glyph = "arrows-horizontal"
+color = [160, 200, 255]
+[[icon]]
+class = "UIPadding"
+glyph = "box-padding"
+color = [160, 200, 255]
+[[icon]]
+class = "UICorner"
+glyph = "border-corner-rounded"
+color = [160, 200, 255]
+[[icon]]
+class = "UIStroke"
+glyph = "border-outer"
+color = [160, 200, 255]
+[[icon]]
+class = "UIGradient"
+glyph = "gradienter"
+color = [160, 200, 255]
+[[icon]]
+class = "UIScale"
+glyph = "arrows-maximize"
+color = [160, 200, 255]
+[[icon]]
+class = "UIAspectRatioConstraint"
+glyph = "aspect-ratio"
+color = [160, 200, 255]
+[[icon]]
+class = "UISizeConstraint"
+glyph = "dimensions"
+color = [160, 200, 255]
+[[icon]]
+class = "UITextSizeConstraint"
+glyph = "text-size"
+color = [160, 200, 255]
+[[icon]]
+class = "PackageLink"
+glyph = "package"
+color = [170, 175, 185]
+[[icon]]
+class = "BasePart"
+glyph = "cube"
+color = [160, 178, 204]
+[[icon]]
+class = "LuaSourceContainer"
+glyph = "file-code"
+color = [120, 205, 90]
 [[icon]]
 class = "ValueBase"
-badge = "V"
-color = [150, 200, 150]
+glyph = "variable"
+color = [170, 140, 255]
+[[icon]]
+class = "GuiButton"
+glyph = "click"
+color = [255, 110, 150]
+[[icon]]
+class = "GuiObject"
+glyph = "square"
+color = [255, 110, 150]
+[[icon]]
+class = "LayerCollector"
+glyph = "app-window"
+color = [255, 110, 150]
+[[icon]]
+class = "UIComponent"
+glyph = "adjustments"
+color = [160, 200, 255]
+[[icon]]
+class = "Light"
+glyph = "bulb"
+color = [255, 214, 90]
+[[icon]]
+class = "PostEffect"
+glyph = "color-filter"
+color = [255, 120, 220]
+[[icon]]
+class = "Constraint"
+glyph = "link"
+color = [70, 210, 200]
+[[icon]]
+class = "JointInstance"
+glyph = "link"
+color = [70, 210, 200]
+[[icon]]
+class = "BodyMover"
+glyph = "arrow-big-right"
+color = [70, 210, 200]
+[[icon]]
+class = "SoundEffect"
+glyph = "adjustments-alt"
+color = [80, 180, 255]
+[[icon]]
+class = "DataModelMesh"
+glyph = "cylinder"
+color = [160, 178, 204]
+[[icon]]
+class = "FaceInstance"
+glyph = "photo"
+color = [120, 200, 255]
+[[icon]]
+class = "Clothing"
+glyph = "shirt"
+color = [255, 160, 110]
+[[icon]]
+class = "Accoutrement"
+glyph = "hanger"
+color = [255, 160, 110]
+[[icon]]
+class = "PVAdornment"
+glyph = "box-margin"
+color = [25, 153, 255]
+[[icon]]
+class = "GuiBase3d"
+glyph = "box-margin"
+color = [25, 153, 255]
+[[icon]]
+class = "PVInstance"
+glyph = "box"
+color = [200, 200, 210]
 [[icon]]
 class = "ServiceProvider"
-badge = "G"
-color = [200, 200, 200]
-[[icon]]
-class = "Instance"
-badge = "·"
-color = [170, 170, 170]
+glyph = "server"
+color = [110, 170, 255]
+
+[fallback]
+glyph = "box"
+color = [170, 175, 185]

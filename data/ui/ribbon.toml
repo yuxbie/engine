@@ -1,0 +1,160 @@
+# Ribbon tabs. A group is a run of buttons followed by a divider.
+# `active` names a state the editor reports (tool:Move, panel:explorer); `classes` makes a drop-down
+# that inserts the chosen class. `planned = true` renders greyed.
+
+[run_types]
+items = [
+  { label = "Test", action = "test", key = "F5" },
+  { label = "Test Here", action = "test_here" },
+  { label = "Run", action = "run", key = "F8" },
+  { label = "Server & Clients", action = "server_clients", planned = true },
+]
+
+[[tab]]
+name = "Home"
+groups = [
+  [
+    { icon = "pointer", label = "Select", action = "tool_select", active = "tool:Select" },
+    { icon = "arrows-move", label = "Move", action = "tool_move", active = "tool:Move" },
+    { icon = "resize", label = "Scale", action = "tool_scale", planned = true },
+    { icon = "rotate-clockwise-2", label = "Rotate", action = "tool_rotate", planned = true },
+    { icon = "transform", label = "Transform", action = "tool_transform", planned = true },
+  ],
+  [
+    { icon = "cube", label = "Part", action = "insert:Part" },
+    { icon = "mountain", label = "Terrain", action = "terrain_editor", planned = true },
+    { icon = "user-plus", label = "Character", action = "character", planned = true },
+    { icon = "app-window", label = "GUI", action = "insert:ScreenGui" },
+    { icon = "file-code", label = "Script", action = "insert:Script" },
+    { icon = "file-import", label = "Import", action = "import_3d", planned = true },
+  ],
+  [
+    { icon = "brush", label = "Material", action = "material", planned = true },
+    { icon = "palette", label = "Color", action = "color", planned = true },
+    { icon = "box-multiple", label = "Group", action = "group", planned = true },
+    { icon = "lock", label = "Lock", action = "lock", planned = true },
+    { icon = "anchor", label = "Anchor", action = "anchor", planned = true },
+  ],
+  [
+    { icon = "list-tree", label = "Explorer", action = "panel_explorer", active = "panel:explorer" },
+    { icon = "list-details", label = "Properties", action = "panel_properties", active = "panel:properties" },
+    { icon = "terminal", label = "Output", action = "panel_output", active = "panel:output" },
+  ],
+]
+
+[[tab]]
+name = "Model"
+groups = [
+  [
+    { icon = "pointer", label = "Select", action = "tool_select", active = "tool:Select" },
+    { icon = "arrows-move", label = "Move", action = "tool_move", active = "tool:Move" },
+    { icon = "resize", label = "Scale", action = "tool_scale", planned = true },
+    { icon = "rotate-clockwise-2", label = "Rotate", action = "tool_rotate", planned = true },
+    { icon = "transform", label = "Transform", action = "tool_transform", planned = true },
+  ],
+  [
+    { icon = "focus-centered", label = "Pivot", action = "pivot", planned = true },
+    { icon = "restore", label = "Reset", action = "pivot_reset", planned = true },
+  ],
+  [
+    { icon = "cube", label = "Part", action = "insert:Part" },
+    { icon = "sparkles", label = "Effect", action = "effect", classes = ["ParticleEmitter", "Beam", "Trail", "Fire", "Smoke", "Sparkles", "Highlight"] },
+  ],
+  [
+    { icon = "circle-dot", label = "Attachment", action = "attachment", planned = true },
+    { icon = "link", label = "Constraint", action = "constraint", planned = true },
+    { icon = "link-plus", label = "Weld", action = "weld", planned = true },
+  ],
+  [
+    { icon = "brush", label = "Material", action = "material", planned = true },
+    { icon = "palette", label = "Color", action = "color", planned = true },
+    { icon = "photo", label = "Texture", action = "texture_tool", planned = true },
+    { icon = "box-multiple", label = "Group", action = "group", planned = true },
+    { icon = "lock", label = "Lock", action = "lock", planned = true },
+    { icon = "anchor", label = "Anchor", action = "anchor", planned = true },
+  ],
+  [
+    { icon = "layout-align-center", label = "Align", action = "align", planned = true },
+  ],
+]
+
+[[tab]]
+name = "Avatar"
+groups = [
+  [
+    { icon = "pointer", label = "Select", action = "tool_select", active = "tool:Select" },
+    { icon = "arrows-move", label = "Move", action = "tool_move", active = "tool:Move" },
+    { icon = "resize", label = "Scale", action = "tool_scale", planned = true },
+    { icon = "rotate-clockwise-2", label = "Rotate", action = "tool_rotate", planned = true },
+  ],
+  [
+    { icon = "user-cog", label = "Settings", action = "avatar_settings", planned = true },
+  ],
+  [
+    { icon = "user-plus", label = "Character", action = "character", planned = true },
+    { icon = "accessible", label = "Setup", action = "avatar_setup", planned = true },
+    { icon = "hanger", label = "Accessory", action = "accessory_editor", planned = true },
+    { icon = "shirt", label = "Adaptive…", action = "adaptive", planned = true },
+    { icon = "checklist", label = "UGC Validati…", action = "ugc_validation", planned = true },
+  ],
+  [
+    { icon = "movie", label = "Clip Editor", action = "clip_editor", planned = true },
+    { icon = "chart-line", label = "Graph Editor", action = "graph_editor", planned = true },
+  ],
+]
+
+[[tab]]
+name = "UI"
+groups = [
+  [
+    { icon = "app-window", label = "GUI", action = "insert:ScreenGui" },
+    { icon = "border-corner-rounded", label = "Appearance", action = "ui_appearance", classes = ["UICorner", "UIStroke", "UIGradient", "UIPadding"] },
+    { icon = "layout-list", label = "Layout", action = "ui_layout", classes = ["UIListLayout", "UIGridLayout", "UITableLayout", "UIPageLayout"] },
+    { icon = "aspect-ratio", label = "Constraint", action = "ui_constraint", classes = ["UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint"] },
+  ],
+  [
+    { icon = "brush", label = "Style Editor", action = "style_editor", planned = true },
+    { icon = "border-all", label = "9-Slice", action = "nine_slice_editor", planned = true },
+    { icon = "vector-bezier", label = "Path2D", action = "path_editor", planned = true },
+    { icon = "photo-search", label = "Textures", action = "texture_viewer", planned = true },
+  ],
+]
+
+[[tab]]
+name = "Script"
+groups = [
+  [
+    { icon = "chevron-left", label = "Back", action = "script_back", planned = true },
+    { icon = "chevron-right", label = "Fwd", action = "script_fwd", planned = true },
+  ],
+  [
+    { icon = "file-code", label = "Script", action = "insert:Script" },
+  ],
+  [
+    { icon = "indent-increase", label = "Format", action = "format_document", planned = true },
+    { icon = "search", label = "Find", action = "find_in_place", planned = true },
+    { icon = "list-numbers", label = "Go to Line", action = "goto_line", planned = true },
+  ],
+  [
+    { icon = "terminal-2", label = "Command", action = "command_bar", planned = true },
+    { icon = "terminal", label = "Output", action = "panel_output", active = "panel:output" },
+  ],
+  [
+    { icon = "point", label = "Breakpoints", action = "breakpoints", planned = true },
+    { icon = "stack-2", label = "Call Stack", action = "call_stack", planned = true },
+    { icon = "eye", label = "Watch", action = "watch", planned = true },
+  ],
+  [
+    { icon = "chart-bar", label = "Analysis", action = "script_analysis", planned = true },
+    { icon = "activity", label = "Script Activity", action = "script_activity", planned = true },
+  ],
+]
+
+[[tab]]
+name = "Plugins"
+groups = [
+  [
+    { icon = "puzzle", label = "Manage Plugins", action = "manage_plugins", planned = true },
+    { icon = "folder", label = "Plugins Folder", action = "plugins_folder", planned = true },
+  ],
+]

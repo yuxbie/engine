@@ -1,46 +1,34 @@
-//! Dockable panels. Add one: implement `Panel`, push it in `default_panels`.
-//! The View menu entry id is `view.<panel id>` (see data/config/ribbon.toml).
+//! Dockable panels. Add one: implement `Panel`, register it in `registry`, and list its key in
+//! `data/ui/layout.toml` (the `panel_<key>` action then toggles it from the menus and ribbon).
 
 mod explorer;
 mod output;
 mod properties;
+pub mod rows;
+mod viewport_panel;
 
 use crate::session::EditorSession;
+use std::collections::BTreeMap;
 
 pub trait Panel {
-    fn id(&self) -> &'static str;
-    fn title(&self) -> &'static str;
     fn ui(&mut self, ui: &mut egui::Ui, session: &mut EditorSession);
+
+    fn title(&self, _session: &EditorSession, default: &str) -> String {
+        default.to_owned()
+    }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Dock {
-    Right,
-    Bottom,
-}
-
-pub struct PanelEntry {
-    pub dock: Dock,
-    pub open: bool,
-    pub panel: Box<dyn Panel>,
-}
-
-pub fn default_panels() -> Vec<PanelEntry> {
-    vec![
-        PanelEntry {
-            dock: Dock::Right,
-            open: true,
-            panel: Box::new(explorer::Explorer::default()),
-        },
-        PanelEntry {
-            dock: Dock::Right,
-            open: true,
-            panel: Box::new(properties::Properties::default()),
-        },
-        PanelEntry {
-            dock: Dock::Bottom,
-            open: true,
-            panel: Box::new(output::Output::default()),
-        },
-    ]
+pub fn registry() -> BTreeMap<String, Box<dyn Panel>> {
+    let mut panels: BTreeMap<String, Box<dyn Panel>> = BTreeMap::new();
+    panels.insert(
+        "viewport".into(),
+        Box::new(viewport_panel::ViewportPanel::default()),
+    );
+    panels.insert("explorer".into(), Box::new(explorer::Explorer::default()));
+    panels.insert(
+        "properties".into(),
+        Box::new(properties::Properties::default()),
+    );
+    panels.insert("output".into(), Box::new(output::Output));
+    panels
 }
