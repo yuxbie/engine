@@ -1,130 +1,201 @@
-use super::Panel;
 use crate::config;
 use crate::session::EditorSession;
-use egui::{Color32, RichText};
+use crate::ui::{icons, rgb};
+use egui::{Align2, FontId, Rect, Sense, TextEdit, Ui};
+use sn_reflection::ClassDb;
 use sn_types::InstanceId;
-
-#[derive(Default)]
-pub struct Explorer {
-    filter: String,
-}
+use std::collections::HashSet;
+use std::sync::Arc;
 
 struct Row {
-    name: String,
-    class: String,
-    children: Vec<InstanceId>,
+    id: InstanceId,
+    depth: usize,
+    has_children: bool,
 }
 
-fn badge(db: &sn_reflection::ClassDb, class: &str) -> (&'static str, [u8; 3]) {
-    for c in db.ancestry(class) {
-        if let Some(rule) = config::icons().iter().find(|r| r.class == c.name) {
-            return (&rule.badge, rule.color);
+pub struct Explorer {
+    filter: String,
+    expanded: HashSet<InstanceId>,
+    db: Arc<ClassDb>,
+}
+
+impl Default for Explorer {
+    fn default() -> Self {
+        Self {
+            filter: String::new(),
+            expanded: HashSet::new(),
+            db: sn_reflection::embedded(),
         }
     }
-    ("·", [170, 170, 170])
 }
 
 impl Explorer {
-    fn node(&self, ui: &mut egui::Ui, s: &mut EditorSession, id: InstanceId, depth: usize) {
-        let row = {
-            let dm = s.dm.borrow();
-            let Some(inst) = dm.instance(id) else { return };
-            Row {
-                name: inst.name().to_owned(),
-                class: inst.class.clone(),
-                children: inst.children.clone(),
+    pub fn expand(&mut self, id: InstanceId) {
+        self.expanded.insert(id);
+    }
+
+    fn matches(&self, s: &EditorSession, id: InstanceId, needle: &str) -> bool {
+        let dm = s.dm.borrow();
+        dm.name(id).to_lowercase().contains(needle)
+            || dm
+                .class(id)
+                .is_some_and(|c| c.to_lowercase().contains(needle))
+    }
+
+    fn collect(
+        &self,
+        s: &EditorSession,
+        id: InstanceId,
+        depth: usize,
+        needle: &str,
+        out: &mut Vec<Row>,
+    ) -> bool {
+        let children: Vec<InstanceId> = s.dm.borrow().children(id).to_vec();
+        let filtering = !needle.is_empty();
+        let start = out.len();
+        out.push(Row {
+            id,
+            depth,
+            has_children: !children.is_empty(),
+        });
+        let open = filtering || self.expanded.contains(&id);
+        let mut any_child = false;
+        if open {
+            for c in children {
+                any_child |= self.collect(s, c, depth + 1, needle, out);
             }
-        };
-        let filter = self.filter.to_lowercase();
-        if !filter.is_empty()
-            && row.children.is_empty()
-            && !row.name.to_lowercase().contains(&filter)
-        {
-            return;
         }
-        let (glyph, color) = badge(&sn_reflection::embedded(), &row.class);
-        let selected = s.selection.contains(&id);
+        let keep = !filtering || any_child || self.matches(s, id, needle);
+        if !keep {
+            out.truncate(start);
+        }
+        keep
+    }
 
-        let mut draw_row = |ui: &mut egui::Ui, s: &mut EditorSession| {
-            ui.label(
-                RichText::new(glyph)
-                    .color(Color32::from_rgb(color[0], color[1], color[2]))
-                    .monospace()
-                    .strong(),
-            );
-            let r = ui.selectable_label(selected, &row.name);
-            if r.clicked() {
-                let additive = ui.input(|i| i.modifiers.command);
-                s.select(id, additive);
-            }
-            if r.double_clicked() {
-                s.open_script(id);
-            }
-            r.context_menu(|ui| {
-                if ui.button("Duplicate").clicked() {
-                    s.select(id, false);
-                    s.duplicate_selection();
-                    ui.close_menu();
-                }
-                if ui.button("Delete").clicked() {
-                    s.select(id, false);
-                    s.delete_selection();
-                    ui.close_menu();
-                }
-                ui.menu_button("Insert Object", |ui| {
-                    for ins in config::insertables() {
-                        if ui.button(&ins.class).clicked() {
-                            s.select(id, false);
-                            s.insert(&ins.class);
-                            ui.close_menu();
-                        }
-                    }
-                });
-            });
-        };
+    fn rows(&self, s: &EditorSession) -> Vec<Row> {
+        let needle = self.filter.to_lowercase();
+        let root = s.dm.borrow().root();
+        let children: Vec<InstanceId> = s.dm.borrow().children(root).to_vec();
+        let mut out = Vec::new();
+        for c in children {
+            self.collect(s, c, 0, &needle, &mut out);
+        }
+        out
+    }
 
-        if row.children.is_empty() {
-            ui.horizontal(|ui| {
-                ui.add_space(ui.spacing().indent);
-                draw_row(ui, s);
+    pub fn show(&mut self, ui: &mut Ui, s: &mut EditorSession) {
+        ui.add(
+            TextEdit::singleline(&mut self.filter)
+                .hint_text("Search")
+                .desired_width(f32::INFINITY),
+        );
+        ui.add_space(2.0);
+        let rows = self.rows(s);
+        let row_h = config::theme().metrics.explorer_row_height;
+        ui.spacing_mut().item_spacing.y = 0.0;
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show_rows(ui, row_h, rows.len(), |ui, range| {
+                for row in &rows[range] {
+                    self.row(ui, s, row);
+                }
             });
-        } else {
-            let cid = ui.make_persistent_id(("explorer", id));
-            egui::collapsing_header::CollapsingState::load_with_default_open(
-                ui.ctx(),
-                cid,
-                depth == 0 && false,
+    }
+
+    fn row(&mut self, ui: &mut Ui, s: &mut EditorSession, row: &Row) {
+        let t = config::theme();
+        let (c, m) = (&t.colors, &t.metrics);
+        let (name, class) = {
+            let dm = s.dm.borrow();
+            (
+                dm.name(row.id).to_owned(),
+                dm.class(row.id).unwrap_or("").to_owned(),
             )
-            .show_header(ui, |ui| draw_row(ui, s))
-            .body(|ui| {
-                for c in &row.children {
-                    self.node(ui, s, *c, depth + 1);
+        };
+        let (rect, resp) = ui.allocate_exact_size(
+            egui::vec2(ui.available_width(), m.explorer_row_height),
+            Sense::click(),
+        );
+        let selected = s.selection.contains(&row.id);
+        let painter = ui.painter_at(rect);
+        if selected {
+            painter.rect_filled(rect, 0.0, rgb(c.select_bg));
+        } else if resp.hovered() {
+            painter.rect_filled(rect, 0.0, rgb(c.hover_bg));
+        }
+        let x = rect.min.x + 4.0 + row.depth as f32 * 12.0;
+        let arrow = Rect::from_min_size(egui::pos2(x, rect.min.y), egui::vec2(14.0, rect.height()));
+        if row.has_children {
+            let open = self.expanded.contains(&row.id) || !self.filter.is_empty();
+            let glyph = if open {
+                "chevron-down"
+            } else {
+                "chevron-right"
+            };
+            icons::paint(&painter, arrow.shrink(2.0), glyph, rgb(c.text_dim));
+        }
+        let (icon, color) = config::class_icon(&self.db, &class);
+        let icon_rect = Rect::from_center_size(
+            egui::pos2(x + 14.0 + m.explorer_icon_size / 2.0, rect.center().y),
+            egui::Vec2::splat(m.explorer_icon_size),
+        );
+        icons::paint(&painter, icon_rect, icon, rgb(color));
+        painter.text(
+            egui::pos2(icon_rect.max.x + 4.0, rect.center().y),
+            Align2::LEFT_CENTER,
+            name,
+            FontId::proportional(m.explorer_font_size),
+            rgb(c.text),
+        );
+        if resp.clicked() {
+            let on_arrow = resp
+                .interact_pointer_pos()
+                .is_some_and(|p| arrow.contains(p));
+            if row.has_children && on_arrow {
+                if !self.expanded.remove(&row.id) {
+                    self.expanded.insert(row.id);
                 }
-            });
+            } else {
+                let additive = ui.input(|i| i.modifiers.command || i.modifiers.shift);
+                s.select(row.id, additive);
+            }
+        }
+        if resp.double_clicked() && s.dm.borrow().is_a(row.id, "LuaSourceContainer") {
+            s.open_script(row.id);
         }
     }
 }
 
-impl Panel for Explorer {
-    fn id(&self) -> &'static str {
-        "explorer"
-    }
-    fn title(&self) -> &'static str {
-        "Explorer"
-    }
-    fn ui(&mut self, ui: &mut egui::Ui, s: &mut EditorSession) {
-        ui.add(
-            egui::TextEdit::singleline(&mut self.filter)
-                .hint_text("Filter workspace (Ctrl+Shift+X)")
-                .desired_width(f32::INFINITY),
-        );
-        ui.add_space(2.0);
-        let roots: Vec<InstanceId> = {
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn services_start_collapsed_and_expand_on_demand() {
+        let s = EditorSession::new();
+        let mut explorer = Explorer::default();
+        let collapsed = explorer.rows(&s);
+        assert!(collapsed.iter().all(|r| r.depth == 0));
+        let workspace = {
             let dm = s.dm.borrow();
-            dm.children(dm.root()).to_vec()
+            dm.children(dm.root())
+                .iter()
+                .copied()
+                .find(|id| dm.class(*id) == Some("Workspace"))
+                .unwrap()
         };
-        for r in roots {
-            self.node(ui, s, r, 0);
-        }
+        explorer.expand(workspace);
+        assert!(explorer.rows(&s).len() > collapsed.len());
+    }
+
+    #[test]
+    fn search_keeps_matches_with_their_ancestors() {
+        let s = EditorSession::new();
+        let mut explorer = Explorer::default();
+        explorer.filter = "baseplate".into();
+        let rows = explorer.rows(&s);
+        let dm = s.dm.borrow();
+        let names: Vec<&str> = rows.iter().map(|r| dm.name(r.id)).collect();
+        assert_eq!(names, ["Workspace", "Baseplate"]);
     }
 }

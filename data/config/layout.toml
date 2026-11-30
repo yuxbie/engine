@@ -1,0 +1,20 @@
+# Default dock layout. `size` is the share of the window a new side/bottom group takes.
+# `below` stacks a panel under another one (`fraction` = share kept by the upper panel).
+[[panel]]
+id = "explorer"
+title = "Explorer"
+spot = "right"
+size = 0.24
+
+[[panel]]
+id = "properties"
+title = "Properties"
+spot = "right"
+below = "explorer"
+fraction = 0.54
+
+[[panel]]
+id = "output"
+title = "Output"
+spot = "bottom"
+size = 0.24

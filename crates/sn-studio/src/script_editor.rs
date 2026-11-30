@@ -17,7 +17,7 @@ pub fn highlight(src: &str, font: FontId) -> LayoutJob {
     let mut job = LayoutJob::default();
     let chars: Vec<char> = src.chars().collect();
     let mut i = 0;
-    let mut push = |job: &mut LayoutJob, s: &str, c: [u8; 3]| {
+    let push = |job: &mut LayoutJob, s: &str, c: [u8; 3]| {
         job.append(
             s,
             0.0,

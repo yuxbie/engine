@@ -1,63 +1,540 @@
-# Menus and toolbar. Labels / order / shortcuts live here; behaviour is `StudioApp::run_action`.
-# Action ids: see crates/sn-studio/src/actions.rs.
+# Top row and ribbon. Items: button (default), divider, snap. Unbuilt actions are `disabled` (greyed with a tooltip).
 
-[[menu]]
-name = "File"
-items = [
-  { id = "file.new", label = "New", shortcut = "Ctrl+N" },
-  { id = "file.open", label = "Open from File…", shortcut = "Ctrl+O" },
-  { id = "file.save", label = "Save", shortcut = "Ctrl+S" },
-  { id = "file.save_as", label = "Save As…", shortcut = "Ctrl+Shift+S" },
-  { separator = true },
-  { id = "file.export", label = "Export as Standalone Game…" },
-  { separator = true },
-  { id = "app.quit", label = "Exit" },
+[top_row]
+run_types = [
+  { label = "Test", action = "test.play" },
+  { label = "Test Here", action = "test.here", disabled = true },
+  { label = "Run", action = "test.play" },
+  { label = "Server & Clients", action = "test.server_clients", disabled = true },
 ]
 
-[[menu]]
-name = "Edit"
-items = [
-  { id = "edit.undo", label = "Undo", shortcut = "Ctrl+Z" },
-  { id = "edit.redo", label = "Redo", shortcut = "Ctrl+Y" },
-  { separator = true },
-  { id = "edit.duplicate", label = "Duplicate", shortcut = "Ctrl+D" },
-  { id = "edit.delete", label = "Delete", shortcut = "Delete" },
-  { separator = true },
-  { id = "edit.focus", label = "Focus Selection", shortcut = "F" },
-]
+[snap]
+move_label = "1.0 studs"
+rotate_label = "45.0°"
+mode_label = "Geometric"
+mode_icon = "pointer-pin"
 
-[[menu]]
-name = "View"
-items = [
-  { id = "view.explorer", label = "Explorer" },
-  { id = "view.properties", label = "Properties" },
-  { id = "view.output", label = "Output" },
-]
+[[tab]]
+name = "Home"
 
-[[menu]]
-name = "Test"
-items = [
-  { id = "test.play", label = "Play", shortcut = "F5" },
-  { id = "test.stop", label = "Stop", shortcut = "Shift+F5" },
-]
-
-[[menu]]
-name = "Help"
-items = [
-  { id = "help.about", label = "About Sentez Engine" },
-]
-
-[[toolbar]]
-id = "tool.select"
+[[tab.item]]
+icon = "pointer"
 label = "Select"
-[[toolbar]]
-id = "tool.move"
+action = "tool.select"
+
+[[tab.item]]
+icon = "arrows-move"
 label = "Move"
-[[toolbar]]
-separator = true
-[[toolbar]]
-id = "insert.Part"
+action = "tool.move"
+
+[[tab.item]]
+icon = "resize"
+label = "Scale"
+action = "tool.scale"
+disabled = true
+
+[[tab.item]]
+icon = "rotate-clockwise-2"
+label = "Rotate"
+action = "tool.rotate"
+disabled = true
+
+[[tab.item]]
+icon = "transform"
+label = "Transform"
+action = "tool.transform"
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+kind = "snap"
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "cube"
 label = "Part"
-[[toolbar]]
-id = "insert.Script"
+action = "insert.Part"
+dropdown = true
+
+[[tab.item]]
+icon = "mountain"
+label = "Terrain"
+action = "home.terrain"
+disabled = true
+
+[[tab.item]]
+icon = "user-plus"
+label = "Character"
+action = "home.character"
+disabled = true
+
+[[tab.item]]
+icon = "app-window"
+label = "GUI"
+action = "insert.ScreenGui"
+
+[[tab.item]]
+icon = "file-code"
 label = "Script"
+action = "insert.Script"
+
+[[tab.item]]
+icon = "file-import"
+label = "Import"
+action = "file.import"
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "texture"
+label = "Material"
+action = "home.material"
+disabled = true
+
+[[tab.item]]
+icon = "palette"
+label = "Color"
+action = "home.color"
+disabled = true
+
+[[tab.item]]
+icon = "box-multiple"
+label = "Group"
+action = "edit.group"
+disabled = true
+
+[[tab.item]]
+icon = "lock"
+label = "Lock"
+action = "edit.lock"
+
+[[tab.item]]
+icon = "anchor"
+label = "Anchor"
+action = "edit.anchor"
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "list-tree"
+label = "Explorer"
+action = "window.explorer"
+
+[[tab.item]]
+icon = "list-details"
+label = "Properties"
+action = "window.properties"
+
+[[tab.item]]
+icon = "folders"
+label = "Assets"
+action = "window.assets"
+disabled = true
+
+[[tab]]
+name = "Model"
+
+[[tab.item]]
+icon = "pointer"
+label = "Select"
+action = "tool.select"
+
+[[tab.item]]
+icon = "arrows-move"
+label = "Move"
+action = "tool.move"
+
+[[tab.item]]
+icon = "resize"
+label = "Scale"
+action = "tool.scale"
+disabled = true
+
+[[tab.item]]
+icon = "rotate-clockwise-2"
+label = "Rotate"
+action = "tool.rotate"
+disabled = true
+
+[[tab.item]]
+icon = "transform"
+label = "Transform"
+action = "tool.transform"
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+kind = "snap"
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "focus-centered"
+label = "Pivot"
+action = "model.pivot"
+disabled = true
+
+[[tab.item]]
+icon = "restore"
+label = "Reset"
+action = "model.pivot_reset"
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "cube"
+label = "Part"
+action = "insert.Part"
+dropdown = true
+
+[[tab.item]]
+icon = "sparkles"
+label = "Effect"
+action = "model.effect"
+dropdown = true
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "circle-dot"
+label = "Attachment"
+action = "model.attachment"
+disabled = true
+
+[[tab.item]]
+icon = "link"
+label = "Constraint"
+action = "model.constraint"
+dropdown = true
+disabled = true
+
+[[tab.item]]
+icon = "link-plus"
+label = "Weld"
+action = "model.weld"
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "texture"
+label = "Material"
+action = "home.material"
+disabled = true
+
+[[tab.item]]
+icon = "palette"
+label = "Color"
+action = "home.color"
+disabled = true
+
+[[tab.item]]
+icon = "photo"
+label = "Texture"
+action = "model.texture"
+disabled = true
+
+[[tab.item]]
+icon = "box-multiple"
+label = "Group"
+action = "edit.group"
+disabled = true
+
+[[tab.item]]
+icon = "lock"
+label = "Lock"
+action = "edit.lock"
+
+[[tab.item]]
+icon = "anchor"
+label = "Anchor"
+action = "edit.anchor"
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "layout-align-center"
+label = "Align"
+action = "window.align"
+disabled = true
+
+[[tab]]
+name = "Avatar"
+
+[[tab.item]]
+icon = "pointer"
+label = "Select"
+action = "tool.select"
+
+[[tab.item]]
+icon = "arrows-move"
+label = "Move"
+action = "tool.move"
+
+[[tab.item]]
+icon = "resize"
+label = "Scale"
+action = "tool.scale"
+disabled = true
+
+[[tab.item]]
+icon = "rotate-clockwise-2"
+label = "Rotate"
+action = "tool.rotate"
+disabled = true
+
+[[tab.item]]
+icon = "transform"
+label = "Transform"
+action = "tool.transform"
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+kind = "snap"
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "user-cog"
+label = "Settings"
+action = "avatar.settings"
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "user-plus"
+label = "Character"
+action = "home.character"
+disabled = true
+
+[[tab.item]]
+icon = "accessible"
+label = "Setup"
+action = "window.setup"
+disabled = true
+
+[[tab.item]]
+icon = "hanger"
+label = "Accessory"
+action = "window.accessory"
+disabled = true
+
+[[tab.item]]
+icon = "shirt"
+label = "Adaptive…"
+action = "avatar.adaptive"
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "movie"
+label = "Clip Editor"
+action = "window.clip_editor"
+disabled = true
+
+[[tab.item]]
+icon = "chart-line"
+label = "Graph Editor"
+action = "avatar.graph"
+disabled = true
+
+[[tab]]
+name = "UI"
+
+[[tab.item]]
+icon = "app-window"
+label = "GUI"
+action = "insert.ScreenGui"
+
+[[tab.item]]
+icon = "square"
+label = "Frame"
+action = "ui.frame"
+disabled = true
+
+[[tab.item]]
+icon = "typography"
+label = "Label"
+action = "ui.label"
+disabled = true
+
+[[tab.item]]
+icon = "forms"
+label = "Input"
+action = "ui.input"
+disabled = true
+
+[[tab.item]]
+icon = "border-corner-rounded"
+label = "Appearance"
+action = "ui.appearance"
+dropdown = true
+disabled = true
+
+[[tab.item]]
+icon = "layout-list"
+label = "Layout"
+action = "ui.layout"
+dropdown = true
+disabled = true
+
+[[tab.item]]
+icon = "aspect-ratio"
+label = "Constraint"
+action = "ui.constraint"
+dropdown = true
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "brush"
+label = "Style Editor"
+action = "window.style"
+disabled = true
+
+[[tab.item]]
+icon = "border-all"
+label = "9-Slice"
+action = "window.nine_slice"
+disabled = true
+
+[[tab.item]]
+icon = "photo-search"
+label = "Textures"
+action = "window.textures"
+disabled = true
+
+[[tab]]
+name = "Script"
+
+[[tab.item]]
+icon = "chevron-left"
+label = "Back"
+action = "script.back"
+disabled = true
+
+[[tab.item]]
+icon = "chevron-right"
+label = "Fwd"
+action = "script.fwd"
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "file-code"
+label = "Script"
+action = "insert.Script"
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "indent-increase"
+label = "Format"
+action = "edit.format_document"
+disabled = true
+
+[[tab.item]]
+icon = "search"
+label = "Find"
+action = "window.find"
+disabled = true
+
+[[tab.item]]
+icon = "list-numbers"
+label = "Go to Line"
+action = "script.goto"
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "terminal-2"
+label = "Command"
+action = "window.command_bar"
+disabled = true
+
+[[tab.item]]
+icon = "terminal"
+label = "Output"
+action = "window.output"
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "point"
+label = "Breakpoints"
+action = "window.breakpoints"
+disabled = true
+
+[[tab.item]]
+icon = "stack-2"
+label = "Call Stack"
+action = "window.call_stack"
+disabled = true
+
+[[tab.item]]
+icon = "eye"
+label = "Watch"
+action = "window.watch"
+disabled = true
+
+[[tab.item]]
+kind = "divider"
+
+[[tab.item]]
+icon = "chart-bar"
+label = "Analysis"
+action = "window.analysis"
+disabled = true
+
+[[tab.item]]
+icon = "activity"
+label = "Script Activity"
+action = "window.activity"
+disabled = true
+
+[[tab]]
+name = "Plugins"
+
+[[tab.item]]
+icon = "plug"
+label = "Manage Plugins"
+action = "plugins.manage"
+disabled = true
+
+[[tab.item]]
+icon = "folder"
+label = "Plugins Folder"
+action = "plugins.folder"
+disabled = true

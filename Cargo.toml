@@ -17,6 +17,8 @@ thiserror = "1"
 mlua = { version = "0.10", features = ["luau"] }
 eframe = { version = "0.29", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
 egui = "0.29"
+egui_dock = "0.14"
+png = "0.17"
 
 # Internal crates
 sn-types = { path = "crates/sn-types" }

@@ -2,11 +2,21 @@
 
 mod actions;
 mod app;
+mod chrome;
+mod cli;
 mod config;
+mod dialogs;
+mod dock;
 mod panels;
 mod script_editor;
 mod session;
+mod session_flags;
+mod snapshot;
+mod ui;
+mod ui_state;
 mod viewport;
+
+const WINDOW_TITLE: &str = "Sentez Engine Studio";
 
 fn main() -> eframe::Result<()> {
     // An exported game is this same executable with a place appended: run it as the player.
@@ -17,18 +27,34 @@ fn main() -> eframe::Result<()> {
     if packed {
         return sn_player::run();
     }
+    let args = match cli::parse(std::env::args().skip(1)) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("sn-studio: {e}");
+            std::process::exit(2);
+        }
+    };
+    if args.screenshot.is_some() {
+        if let Err(e) = snapshot::run(&args) {
+            eprintln!("sn-studio: {e}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1360.0, 820.0])
             .with_min_inner_size([900.0, 560.0])
-            .with_title("Sentez Engine Studio"),
+            .with_title(WINDOW_TITLE),
         ..Default::default()
     };
-    // Optional first argument: a .snplace to open.
-    let arg = std::env::args().nth(1).map(std::path::PathBuf::from);
+    let open = args.open.clone();
     eframe::run_native(
-        "Sentez Engine Studio",
+        WINDOW_TITLE,
         options,
-        Box::new(move |cc| Ok(Box::new(app::StudioApp::new(cc, arg.clone())))),
+        Box::new(move |cc| {
+            ui::install(&cc.egui_ctx);
+            Ok(Box::new(app::StudioApp::new(open.clone())))
+        }),
     )
 }

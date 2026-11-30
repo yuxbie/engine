@@ -1,11 +1,15 @@
-use super::Panel;
+use crate::config;
 use crate::session::EditorSession;
+use crate::ui::{icons, rgb};
+use egui::{Align2, FontId, Sense};
 use sn_reflection::{MemberKind, ValueCategory, ValueType};
 use sn_types::{Color3, EnumValue, InstanceId, Variant, Vector3};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 #[derive(Default)]
 pub struct Properties {
+    filter: String,
+    closed: HashSet<String>,
     /// Text being typed into a string field: committed on blur so each keystroke isn't an edit.
     editing: Option<((InstanceId, String), String)>,
 }
@@ -162,51 +166,126 @@ impl Properties {
     }
 }
 
-impl Panel for Properties {
-    fn id(&self) -> &'static str {
-        "properties"
-    }
-    fn title(&self) -> &'static str {
-        "Properties"
-    }
-    fn ui(&mut self, ui: &mut egui::Ui, s: &mut EditorSession) {
+impl Properties {
+    pub fn title(&self, s: &EditorSession) -> String {
         let Some(id) = s.primary() else {
-            ui.weak("Select an object to view its properties.");
+            return "Properties".into();
+        };
+        let dm = s.dm.borrow();
+        format!(
+            "Properties - {} \"{}\"",
+            dm.class(id).unwrap_or("?"),
+            dm.name(id)
+        )
+    }
+
+    pub fn show(&mut self, ui: &mut egui::Ui, s: &mut EditorSession) {
+        ui.add(
+            egui::TextEdit::singleline(&mut self.filter)
+                .hint_text("Filter Properties (Ctrl+Shift+P)")
+                .desired_width(f32::INFINITY),
+        );
+        ui.add_space(2.0);
+        let Some(id) = s.primary() else {
             return;
         };
-        let (class, name) = {
-            let dm = s.dm.borrow();
-            (
-                dm.class(id).unwrap_or("?").to_owned(),
-                dm.name(id).to_owned(),
-            )
-        };
-        ui.strong(format!("{name} ({class})"));
+        let needle = self.filter.to_lowercase();
         let mut groups: BTreeMap<String, Vec<Prop>> = BTreeMap::new();
         for (cat, p) in collect(s, id) {
-            groups.entry(cat).or_default().push(p);
+            if needle.is_empty() || p.name.to_lowercase().contains(&needle) {
+                groups.entry(cat).or_default().push(p);
+            }
         }
         let mut edits: Vec<(String, Variant)> = Vec::new();
-        for (cat, props) in &groups {
-            egui::CollapsingHeader::new(cat)
-                .default_open(matches!(cat.as_str(), "Data" | "Appearance"))
-                .show(ui, |ui| {
-                    egui::Grid::new(("props", id, cat))
-                        .num_columns(2)
-                        .striped(true)
-                        .show(ui, |ui| {
-                            for p in props {
-                                ui.label(&p.name);
-                                if let Some(v) = self.editor(ui, s, id, p) {
-                                    edits.push((p.name.clone(), v));
-                                }
-                                ui.end_row();
-                            }
-                        });
-                });
-        }
+        ui.spacing_mut().item_spacing.y = 0.0;
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                for (cat, props) in &groups {
+                    let open = self.section_header(ui, cat);
+                    if !open {
+                        continue;
+                    }
+                    for p in props {
+                        if let Some(v) = self.row(ui, s, id, p) {
+                            edits.push((p.name.clone(), v));
+                        }
+                    }
+                }
+            });
         for (name, v) in edits {
             s.set_property(id, &name, v);
         }
+    }
+
+    fn section_header(&mut self, ui: &mut egui::Ui, cat: &str) -> bool {
+        let t = config::theme();
+        let (c, m) = (&t.colors, &t.metrics);
+        let (rect, resp) = ui.allocate_exact_size(
+            egui::vec2(ui.available_width(), m.properties_row_height + 2.0),
+            Sense::click(),
+        );
+        if resp.clicked() && !self.closed.remove(cat) {
+            self.closed.insert(cat.to_owned());
+        }
+        let open = !self.closed.contains(cat);
+        let painter = ui.painter_at(rect);
+        let glyph = if open {
+            "chevron-down"
+        } else {
+            "chevron-right"
+        };
+        icons::paint(
+            &painter,
+            egui::Rect::from_center_size(
+                egui::pos2(rect.min.x + 8.0, rect.center().y),
+                egui::Vec2::splat(12.0),
+            ),
+            glyph,
+            rgb(c.text_dim),
+        );
+        painter.text(
+            egui::pos2(rect.min.x + 20.0, rect.center().y),
+            Align2::LEFT_CENTER,
+            cat,
+            FontId::proportional(m.properties_font_size),
+            rgb(c.text),
+        );
+        open
+    }
+
+    fn row(
+        &mut self,
+        ui: &mut egui::Ui,
+        s: &mut EditorSession,
+        id: InstanceId,
+        p: &Prop,
+    ) -> Option<Variant> {
+        let t = config::theme();
+        let (c, m) = (&t.colors, &t.metrics);
+        let (rect, _) = ui.allocate_exact_size(
+            egui::vec2(ui.available_width(), m.properties_row_height),
+            Sense::hover(),
+        );
+        let split = rect.min.x + rect.width() * m.properties_label_fraction;
+        let color = if p.read_only {
+            rgb(c.text_dim).gamma_multiply(0.7)
+        } else {
+            rgb(c.text_dim)
+        };
+        ui.painter_at(rect).text(
+            egui::pos2(rect.min.x + 12.0, rect.center().y),
+            Align2::LEFT_CENTER,
+            &p.name,
+            FontId::proportional(m.properties_font_size),
+            color,
+        );
+        let value_rect = egui::Rect::from_min_max(egui::pos2(split, rect.min.y), rect.max);
+        ui.allocate_new_ui(egui::UiBuilder::new().max_rect(value_rect), |ui| {
+            ui.set_clip_rect(value_rect.intersect(ui.clip_rect()));
+            ui.spacing_mut().interact_size.y = m.properties_row_height - 2.0;
+            self.editor(ui, s, id, p)
+        })
+        .inner
     }
 }

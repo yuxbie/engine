@@ -1,0 +1,90 @@
+use crate::config;
+use crate::session::Tool;
+use std::collections::HashSet;
+
+#[derive(Clone, Copy)]
+pub struct ActionState {
+    pub enabled: bool,
+    pub checked: bool,
+}
+
+/// Owned snapshot of what menus and ribbon need to know, so drawing never borrows the app.
+pub struct ActionContext {
+    pub can_undo: bool,
+    pub can_redo: bool,
+    pub playing: bool,
+    pub has_selection: bool,
+    pub tool: Tool,
+    pub open_panels: HashSet<String>,
+}
+
+impl ActionContext {
+    pub fn state(&self, id: &str) -> ActionState {
+        let on = |enabled: bool| ActionState {
+            enabled,
+            checked: false,
+        };
+        match id {
+            "edit.undo" => on(self.can_undo && !self.playing),
+            "edit.redo" => on(self.can_redo && !self.playing),
+            "test.play" => on(!self.playing),
+            "test.stop" => on(self.playing),
+            "edit.duplicate" | "edit.delete" | "edit.anchor" | "edit.lock" => {
+                on(self.has_selection)
+            }
+            "tool.select" => ActionState {
+                enabled: true,
+                checked: self.tool == Tool::Select,
+            },
+            "tool.move" => ActionState {
+                enabled: true,
+                checked: self.tool == Tool::Move,
+            },
+            other => {
+                let panel = other
+                    .strip_prefix("window.")
+                    .filter(|p| config::layout().iter().any(|l| l.id == *p));
+                ActionState {
+                    enabled: true,
+                    checked: panel.is_some_and(|p| self.open_panels.contains(p)),
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn context(playing: bool) -> ActionContext {
+        ActionContext {
+            can_undo: false,
+            can_redo: false,
+            playing,
+            has_selection: false,
+            tool: Tool::Select,
+            open_panels: ["explorer".to_owned()].into(),
+        }
+    }
+
+    #[test]
+    fn play_and_stop_follow_the_session() {
+        assert!(context(false).state("test.play").enabled);
+        assert!(!context(false).state("test.stop").enabled);
+        assert!(context(true).state("test.stop").enabled);
+    }
+
+    #[test]
+    fn panel_actions_are_checked_when_open() {
+        assert!(context(false).state("window.explorer").checked);
+        assert!(!context(false).state("window.output").checked);
+        assert!(!context(false).state("edit.undo").enabled);
+    }
+
+    #[test]
+    fn active_tool_is_checked() {
+        assert!(context(false).state("tool.select").checked);
+        assert!(!context(false).state("tool.move").checked);
+    }
+}

@@ -1,0 +1,33 @@
+//! Data-driven UI configuration loaded from `data/`. Nothing visual is hard-coded in Rust.
+
+macro_rules! embedded_toml {
+    ($name:ident, $ty:ty, $path:literal) => {
+        pub fn $name() -> &'static $ty {
+            static CELL: std::sync::OnceLock<$ty> = std::sync::OnceLock::new();
+            CELL.get_or_init(|| {
+                toml::from_str(include_str!($path)).expect(concat!($path, " is valid"))
+            })
+        }
+    };
+}
+
+mod class_icons;
+mod icon_colors;
+mod insertables;
+mod layout;
+mod menus;
+mod ribbon;
+mod syntax;
+mod theme;
+
+pub use class_icons::class_icon;
+pub use icon_colors::ribbon_icon_color;
+pub use insertables::insertables;
+pub use layout::{layout, PanelSpec};
+pub use menus::{menus, MenuItem};
+pub use ribbon::ribbon;
+pub use syntax::syntax;
+pub use theme::theme;
+
+#[cfg(test)]
+pub use class_icons::all_icon_names;

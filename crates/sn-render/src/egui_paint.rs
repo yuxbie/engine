@@ -37,6 +37,6 @@ pub fn paint(painter: &Painter, rect: Rect, scene: &Scene, camera: &Camera) {
         let [r, g, b, a] = poly.rgba;
         let fill = Color32::from_rgba_unmultiplied(r, g, b, a);
         // A hairline in the fill colour hides anti-aliasing seams between neighbouring faces.
-        painter.add(Shape::convex_polygon(pts, fill, Stroke::new(0.6, fill)));
+        painter.add(Shape::convex_polygon(pts, fill, Stroke::new(0.6_f32, fill)));
     }
 }

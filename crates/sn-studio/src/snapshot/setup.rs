@@ -1,0 +1,58 @@
+use crate::app::StudioApp;
+use crate::cli::Args;
+use sn_types::InstanceId;
+
+fn find_by_name(app: &StudioApp, name: &str) -> Option<InstanceId> {
+    let dm = app.session.dm.borrow();
+    let mut stack = vec![dm.root()];
+    while let Some(id) = stack.pop() {
+        if dm.name(id) == name && id != dm.root() {
+            return Some(id);
+        }
+        stack.extend(dm.children(id).iter().rev());
+    }
+    None
+}
+
+fn expand_with_ancestors(app: &mut StudioApp, id: InstanceId) {
+    let mut chain = Vec::new();
+    {
+        let dm = app.session.dm.borrow();
+        let mut cur = dm.parent(id);
+        while let Some(p) = cur {
+            chain.push(p);
+            cur = dm.parent(p);
+        }
+    }
+    for p in chain {
+        app.panels.explorer.expand(p);
+    }
+}
+
+/// Applies the screenshot options that change editor state before the first frame.
+pub fn prepare(app: &mut StudioApp, args: &Args) {
+    if let Some(tab) = &args.tab {
+        let index = crate::config::ribbon()
+            .tab
+            .iter()
+            .position(|t| t.name.eq_ignore_ascii_case(tab));
+        app.ui_state.tab = index.unwrap_or(0);
+    }
+    if args.play_seconds > 0.0 {
+        app.session.play();
+        let steps = (args.play_seconds * 60.0) as usize;
+        for _ in 0..steps {
+            app.session.tick(1.0 / 60.0);
+        }
+    }
+    for name in &args.expand {
+        if let Some(id) = find_by_name(app, name) {
+            app.panels.explorer.expand(id);
+            expand_with_ancestors(app, id);
+        }
+    }
+    if let Some(id) = args.select.as_deref().and_then(|n| find_by_name(app, n)) {
+        expand_with_ancestors(app, id);
+        app.session.select(id, false);
+    }
+}
