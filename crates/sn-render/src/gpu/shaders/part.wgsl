@@ -28,7 +28,12 @@ fn vs_part(v: VIn) -> VOut {
     return o;
 }
 
-fn project_frame(in: VOut) -> array<vec3<f32>, 2> {
+struct Frame {
+    t: vec3<f32>,
+    b: vec3<f32>,
+}
+
+fn project_frame(in: VOut) -> Frame {
     let a = abs(in.n_obj);
     var t: vec3<f32>;
     var axis: vec3<f32>;
@@ -42,7 +47,7 @@ fn project_frame(in: VOut) -> array<vec3<f32>, 2> {
         t = in.r0;
         axis = in.r2 * sign(in.n_obj.z);
     }
-    return array<vec3<f32>, 2>(t, cross(axis, t));
+    return Frame(t, cross(axis, t));
 }
 
 @fragment
@@ -59,12 +64,12 @@ fn fs_part(in: VOut) -> @location(0) vec4<f32> {
     let frame = project_frame(in);
     let prel = in.world - in.center;
     let inv_tile = select(0.0, 1.0 / max(p0.z, 0.001), p0.z > 0.0);
-    let uv = vec2<f32>(dot(prel, frame[0]), -dot(prel, frame[1])) * inv_tile;
+    let uv = vec2<f32>(dot(prel, frame.t), -dot(prel, frame.b)) * inv_tile;
     let tex = textureSample(albedo_tex, tex_samp, uv, layer);
     let nm = textureSample(normal_tex, tex_samp, uv, layer).rg;
 
     var n = normalize(in.n_world);
-    let tg = normalize(frame[0] - n * dot(n, frame[0]));
+    let tg = normalize(frame.t - n * dot(n, frame.t));
     let bt = cross(n, tg);
     var tn = (nm * 2.0 - vec2<f32>(1.0)) * p0.w * select(0.0, 1.0, has_tex);
     let tz = sqrt(max(1.0 - dot(tn, tn), 0.05));
