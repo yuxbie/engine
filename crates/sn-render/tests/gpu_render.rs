@@ -1,0 +1,429 @@
+//! Renders scenes on the GPU (a software Vulkan/GL adapter is enough), compares them with the CPU
+//! reference backend and, with `SN_SHOTS_DIR` set, writes PNGs for inspection.
+//! Skipped when no adapter exists, unless `SN_REQUIRE_GPU=1`.
+
+use sn_render::camera::Camera;
+use sn_render::depth::{render as cpu_render, Image, Quality};
+use sn_render::gpu::{level, Headless};
+use sn_render::scene::{DrawPart, Scene, Shape};
+use sn_types::glam::Vec3;
+use sn_types::{CFrame, Color3, InstanceId, Vector3};
+
+const W: u32 = 480;
+const H: u32 = 300;
+
+fn headless(level_name: &str) -> Option<Headless> {
+    let h = Headless::new(level(level_name).unwrap());
+    if h.is_none() {
+        assert!(
+            std::env::var("SN_REQUIRE_GPU").is_err(),
+            "no GPU adapter but SN_REQUIRE_GPU is set"
+        );
+        eprintln!("skipped: no wgpu adapter");
+    }
+    h
+}
+
+struct Builder(Vec<DrawPart>);
+
+impl Builder {
+    fn part(
+        &mut self,
+        shape: Shape,
+        pos: [f32; 3],
+        size: [f32; 3],
+        color: [f32; 3],
+        material: &str,
+        transparency: f32,
+    ) -> &mut Self {
+        self.0.push(DrawPart {
+            id: InstanceId(self.0.len() as u64 + 1),
+            cframe: CFrame::from_position(Vector3::new(pos[0], pos[1], pos[2])),
+            size: Vector3::new(size[0], size[1], size[2]),
+            color: Color3::new(color[0], color[1], color[2]),
+            transparency,
+            shape,
+            material: material.to_string(),
+            reflectance: 0.0,
+        });
+        self
+    }
+    fn ground(&mut self, material: &str) -> &mut Self {
+        self.part(
+            Shape::Block,
+            [0.0, -0.5, 0.0],
+            [300.0, 1.0, 300.0],
+            [0.55, 0.62, 0.45],
+            material,
+            0.0,
+        )
+    }
+    fn scene(&self) -> Scene {
+        Scene {
+            parts: self.0.clone(),
+            light_dir: -Vec3::new(0.45, 0.8, 0.35).normalize(),
+            daylight: 1.0,
+        }
+    }
+}
+
+fn camera() -> Camera {
+    Camera {
+        eye: Vec3::new(0.0, 7.0, 16.0),
+        yaw: 0.0,
+        pitch: -0.28,
+    }
+}
+
+fn px(img: &Image, x: usize, y: usize) -> [u8; 3] {
+    let i = (y * img.width + x) * 4;
+    [img.rgba[i], img.rgba[i + 1], img.rgba[i + 2]]
+}
+
+fn luma(c: [u8; 3]) -> f32 {
+    0.2126 * c[0] as f32 + 0.7152 * c[1] as f32 + 0.0722 * c[2] as f32
+}
+
+fn save(name: &str, gpu: &Image, cpu: Option<&Image>) {
+    let Ok(dir) = std::env::var("SN_SHOTS_DIR") else {
+        return;
+    };
+    std::fs::create_dir_all(&dir).unwrap();
+    let write = |path: String, img: &Image| {
+        let file = std::fs::File::create(path).unwrap();
+        let mut enc = png::Encoder::new(file, img.width as u32, img.height as u32);
+        enc.set_color(png::ColorType::Rgba);
+        enc.set_depth(png::BitDepth::Eight);
+        enc.write_header()
+            .unwrap()
+            .write_image_data(&img.rgba)
+            .unwrap();
+    };
+    write(format!("{dir}/gpu-{name}.png"), gpu);
+    if let Some(c) = cpu {
+        write(format!("{dir}/cpu-{name}.png"), c);
+    }
+}
+
+fn correlation(a: &Image, b: &Image) -> f32 {
+    let block = 8;
+    let (mut xs, mut ys) = (Vec::new(), Vec::new());
+    for by in (0..a.height - block).step_by(block) {
+        for bx in (0..a.width - block).step_by(block) {
+            let mean = |img: &Image| {
+                let mut s = 0.0;
+                for y in 0..block {
+                    for x in 0..block {
+                        s += luma(px(img, bx + x, by + y));
+                    }
+                }
+                s / (block * block) as f32
+            };
+            xs.push(mean(a));
+            ys.push(mean(b));
+        }
+    }
+    let n = xs.len() as f32;
+    let (mx, my) = (xs.iter().sum::<f32>() / n, ys.iter().sum::<f32>() / n);
+    let cov: f32 = xs.iter().zip(&ys).map(|(x, y)| (x - mx) * (y - my)).sum();
+    let vx: f32 = xs.iter().map(|x| (x - mx).powi(2)).sum();
+    let vy: f32 = ys.iter().map(|y| (y - my).powi(2)).sum();
+    cov / (vx.sqrt() * vy.sqrt()).max(1e-6)
+}
+
+fn pbr_scene() -> Scene {
+    let mut b = Builder(Vec::new());
+    b.ground("Grass");
+    let mats = [
+        "Brick",
+        "Metal",
+        "Marble",
+        "Wood",
+        "Concrete",
+        "DiamondPlate",
+        "Granite",
+        "Fabric",
+    ];
+    for (i, m) in mats.iter().enumerate() {
+        let x = -14.0 + i as f32 * 4.0;
+        let shape = if i % 2 == 0 {
+            Shape::Block
+        } else {
+            Shape::Ball
+        };
+        b.part(
+            shape,
+            [x, 1.6, -6.0],
+            [3.2, 3.2, 3.2],
+            [0.75, 0.72, 0.7],
+            m,
+            0.0,
+        );
+    }
+    b.part(
+        Shape::Cylinder,
+        [-6.0, 1.0, -1.0],
+        [4.0, 2.0, 2.0],
+        [0.7, 0.2, 0.2],
+        "SmoothPlastic",
+        0.0,
+    );
+    b.part(
+        Shape::Wedge,
+        [0.0, 1.0, -1.0],
+        [3.0, 2.0, 3.0],
+        [0.2, 0.4, 0.8],
+        "Plastic",
+        0.0,
+    );
+    b.scene()
+}
+
+#[test]
+fn pbr_materials_depth_and_sky_match_the_cpu_reference_structure() {
+    let Some(mut gpu) = headless("High") else {
+        return;
+    };
+    let scene = pbr_scene();
+    let img = gpu.render_image(&scene, &camera(), W, H);
+    let cpu = cpu_render(&scene, &camera(), W as usize, H as usize, Quality::full());
+    save("pbr", &img, Some(&cpu));
+    let c = correlation(&img, &cpu);
+    assert!(
+        c > 0.7,
+        "luminance structure differs from the CPU reference: r = {c}"
+    );
+    let sky = px(&img, 4, 4);
+    assert!(
+        sky[2] > sky[0],
+        "sky should be blue-ish at the top: {sky:?}"
+    );
+    let unique: std::collections::HashSet<[u8; 3]> =
+        (0..H as usize).map(|y| px(&img, 60, y)).collect();
+    assert!(
+        unique.len() > 40,
+        "textured surfaces should vary: {}",
+        unique.len()
+    );
+}
+
+#[test]
+fn sun_shadow_darkens_the_ground_behind_a_tall_block() {
+    let Some(mut gpu) = headless("High") else {
+        return;
+    };
+    let mut b = Builder(Vec::new());
+    b.ground("Concrete");
+    b.part(
+        Shape::Block,
+        [0.0, 4.0, -4.0],
+        [3.0, 8.0, 3.0],
+        [0.8, 0.8, 0.8],
+        "SmoothPlastic",
+        0.0,
+    );
+    let scene = b.scene();
+    let cam = Camera {
+        eye: Vec3::new(0.0, 24.0, 18.0),
+        yaw: 0.0,
+        pitch: -0.9,
+    };
+    let img = gpu.render_image(&scene, &cam, W, H);
+    save(
+        "shadow",
+        &img,
+        Some(&cpu_render(
+            &scene,
+            &cam,
+            W as usize,
+            H as usize,
+            Quality::full(),
+        )),
+    );
+    let to_sun = -scene.light_dir;
+    let offset = Vec3::new(to_sun.x, 0.0, to_sun.z) * (8.0 / to_sun.y) * 0.5;
+    let shadow_world = Vec3::new(0.0, 0.0, -4.0) - offset;
+    let lit_world = Vec3::new(14.0, 0.0, 6.0);
+    let screen = |p: Vec3| {
+        let s = cam
+            .world_to_screen(p, sn_types::glam::Vec2::new(W as f32, H as f32))
+            .unwrap();
+        (s.x as usize, s.y as usize)
+    };
+    let (sx, sy) = screen(shadow_world);
+    let (lx, ly) = screen(lit_world);
+    let (shadowed, lit) = (luma(px(&img, sx, sy)), luma(px(&img, lx, ly)));
+    assert!(shadowed < lit * 0.75, "shadow {shadowed} vs lit {lit}");
+}
+
+#[test]
+fn transparency_glass_and_neon_blend_over_the_scene() {
+    let Some(mut gpu) = headless("High") else {
+        return;
+    };
+    let mut b = Builder(Vec::new());
+    b.ground("Concrete");
+    b.part(
+        Shape::Block,
+        [-6.0, 2.0, -6.0],
+        [4.0, 4.0, 4.0],
+        [0.1, 0.2, 0.9],
+        "SmoothPlastic",
+        0.0,
+    );
+    b.part(
+        Shape::Block,
+        [-6.0, 2.0, -3.0],
+        [3.0, 3.0, 0.5],
+        [1.0, 0.1, 0.1],
+        "Plastic",
+        0.5,
+    );
+    b.part(
+        Shape::Block,
+        [0.0, 2.0, -6.0],
+        [4.0, 4.0, 4.0],
+        [0.1, 0.2, 0.9],
+        "SmoothPlastic",
+        0.0,
+    );
+    b.part(
+        Shape::Block,
+        [0.0, 2.0, -3.0],
+        [3.0, 3.0, 0.4],
+        [0.8, 0.95, 1.0],
+        "Glass",
+        0.4,
+    );
+    b.part(
+        Shape::Block,
+        [6.0, 2.0, -6.0],
+        [3.0, 3.0, 3.0],
+        [0.1, 1.0, 0.2],
+        "Neon",
+        0.0,
+    );
+    b.part(
+        Shape::Ball,
+        [10.0, 2.0, -6.0],
+        [3.0, 3.0, 3.0],
+        [1.0, 0.2, 0.9],
+        "ForceField",
+        0.3,
+    );
+    let scene = b.scene();
+    let img = gpu.render_image(&scene, &camera(), W, H);
+    save(
+        "transparency",
+        &img,
+        Some(&cpu_render(
+            &scene,
+            &camera(),
+            W as usize,
+            H as usize,
+            Quality::full(),
+        )),
+    );
+    let size = sn_types::glam::Vec2::new(W as f32, H as f32);
+    let at = |p: Vec3| {
+        let s = camera().world_to_screen(p, size).unwrap();
+        px(&img, s.x as usize, s.y as usize)
+    };
+    let behind_red = at(Vec3::new(-6.0, 2.0, -3.0));
+    let plain_blue = at(Vec3::new(0.0, 2.0, -3.8));
+    assert!(
+        behind_red[0] > plain_blue[0] + 40,
+        "red tint over blue: {behind_red:?} vs {plain_blue:?}"
+    );
+    assert!(
+        behind_red[2] > 60,
+        "blue must still show through: {behind_red:?}"
+    );
+    let neon = at(Vec3::new(6.0, 2.0, -4.6));
+    assert!(
+        neon[1] > 200 && neon[1] as i32 > neon[0] as i32 + 40,
+        "neon is bright green: {neon:?}"
+    );
+}
+
+#[test]
+fn msaa_smooths_geometry_edges() {
+    let (Some(mut high), Some(mut low)) = (headless("High"), headless("Low")) else {
+        return;
+    };
+    if high.renderer.samples() == 1 {
+        eprintln!("skipped: adapter has no MSAA");
+        return;
+    }
+    let mut b = Builder(Vec::new());
+    b.part(
+        Shape::Block,
+        [0.0, 0.0, -6.0],
+        [6.0, 0.4, 6.0],
+        [1.0, 1.0, 1.0],
+        "SmoothPlastic",
+        0.0,
+    );
+    let scene = b.scene();
+    let cam = Camera {
+        eye: Vec3::new(0.0, 3.0, 4.0),
+        yaw: 0.0,
+        pitch: -0.3,
+    };
+    let (a, bimg) = (
+        high.render_image(&scene, &cam, W, H),
+        low.render_image(&scene, &cam, W, H),
+    );
+    save("msaa-4x", &a, None);
+    save("msaa-off", &bimg, None);
+    let levels = |img: &Image| {
+        let mut set = std::collections::BTreeSet::new();
+        for y in 0..H as usize {
+            for x in 0..W as usize {
+                set.insert(px(img, x, y)[0] / 4);
+            }
+        }
+        set.len()
+    };
+    assert!(
+        levels(&a) > levels(&bimg),
+        "{} vs {}",
+        levels(&a),
+        levels(&bimg)
+    );
+}
+
+#[test]
+fn night_scene_is_darker_and_has_no_shadow_pass_artifacts() {
+    let Some(mut gpu) = headless("Medium") else {
+        return;
+    };
+    let mut scene = pbr_scene();
+    let day = gpu.render_image(&scene, &camera(), W, H);
+    scene.daylight = 0.0;
+    scene.light_dir = Vec3::Y;
+    let night = gpu.render_image(&scene, &camera(), W, H);
+    save("night", &night, None);
+    let mean = |img: &Image| {
+        img.rgba
+            .chunks(4)
+            .map(|p| luma([p[0], p[1], p[2]]))
+            .sum::<f32>()
+            / (W * H) as f32
+    };
+    assert!(mean(&night) < mean(&day) * 0.5);
+}
+
+#[test]
+fn resizing_and_changing_quality_keep_rendering() {
+    let Some(mut gpu) = headless("Low") else {
+        return;
+    };
+    let scene = pbr_scene();
+    let a = gpu.render_image(&scene, &camera(), 320, 200);
+    assert_eq!((a.width, a.height), (320, 200));
+    gpu.renderer.set_quality(level("Ultra").unwrap());
+    let b = gpu.render_image(&scene, &camera(), 333, 211);
+    assert_eq!((b.width, b.height), (333, 211));
+    assert!(b.rgba.chunks(4).any(|p| p[0] != p[1]));
+}

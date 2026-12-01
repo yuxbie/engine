@@ -8,6 +8,8 @@
 //!               same `Scene` and `Camera`.
 //! * `depth`  — reference backend with a depth buffer, shadow map, sky and supersampling; renders
 //!               a `Scene` to an RGBA image on the CPU (headless, deterministic, used for screenshots).
+//! * `gpu`    — (feature `gpu`) the wgpu backend: depth, PBR materials, sun shadow, sky, MSAA,
+//!               transparency, Neon / Glass behaviour. Same `Scene` and `Camera`.
 //! * `pick`    — ray / oriented-box tests for selection.
 //! * `egui_paint` — (feature `egui`) draws a rasterized scene with an egui `Painter`.
 //! * `style`   — viewport look loaded from `data/theme/viewport.toml`.
@@ -16,6 +18,8 @@ pub mod camera;
 pub mod depth;
 #[cfg(feature = "egui")]
 pub mod egui_paint;
+#[cfg(feature = "gpu")]
+pub mod gpu;
 pub mod mesh;
 pub mod pick;
 pub mod raster;

@@ -1,0 +1,140 @@
+//! Per-frame uniform block shared by every pass. Field meaning is documented in `shaders/globals.wgsl`.
+
+use super::settings::{config, QualityLevel};
+use crate::camera::Camera;
+use crate::scene::Scene;
+use crate::style::style;
+use bytemuck::{Pod, Zeroable};
+use sn_types::glam::{Mat4, Vec3, Vec4};
+
+#[repr(C)]
+#[derive(Clone, Copy, Pod, Zeroable, Debug)]
+pub struct Globals {
+    pub view_proj: [[f32; 4]; 4],
+    pub light_view_proj: [[f32; 4]; 4],
+    pub inv_view_proj: [[f32; 4]; 4],
+    pub eye: [f32; 4],
+    pub to_sun: [f32; 4],
+    pub sun_color: [f32; 4],
+    pub sky_zenith: [f32; 4],
+    pub sky_horizon: [f32; 4],
+    pub sky_ground: [f32; 4],
+    pub ambient_sky: [f32; 4],
+    pub ambient_ground: [f32; 4],
+    pub shadow: [f32; 4],
+    pub shadow2: [f32; 4],
+    pub post: [f32; 4],
+    pub viewport: [f32; 4],
+}
+
+fn linear(c: [u8; 3]) -> Vec3 {
+    Vec3::new(c[0] as f32, c[1] as f32, c[2] as f32).map(|v| (v / 255.0).powf(2.2))
+}
+
+fn smooth(e0: f32, e1: f32, x: f32) -> f32 {
+    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+pub struct SkyColors {
+    pub zenith: Vec3,
+    pub horizon: Vec3,
+    pub ground: Vec3,
+}
+
+/// Day / twilight / night sky derived from the sun elevation.
+pub fn sky_colors(to_sun: Vec3) -> SkyColors {
+    let st = style();
+    let atm = &config().atmosphere;
+    let elevation = to_sun.y;
+    let day = smooth(-0.12, 0.25, elevation);
+    let night = Vec3::from(st.render.night_sky);
+    let zenith = night.lerp(linear(st.sky.top), day);
+    let mut horizon = (night * 1.6).lerp(linear(st.sky.bottom), day);
+    let twilight = 1.0 - ((elevation - 0.04).abs() / 0.3).clamp(0.0, 1.0);
+    horizon = horizon.lerp(Vec3::from(atm.sunset_horizon), twilight * 0.75);
+    SkyColors {
+        zenith,
+        horizon,
+        ground: horizon * 0.35,
+    }
+}
+
+pub struct FrameInputs<'a> {
+    pub scene: &'a Scene,
+    pub camera: &'a Camera,
+    pub size: (u32, u32),
+    pub level: &'a QualityLevel,
+    pub light_matrix: Mat4,
+    pub texel_world: f32,
+    pub shadows: bool,
+}
+
+pub fn view_proj(camera: &Camera, aspect: f32) -> Mat4 {
+    let st = style();
+    Mat4::perspective_infinite_reverse_rh(
+        st.camera.fov_degrees.to_radians(),
+        aspect,
+        st.camera.near,
+    ) * camera.view()
+}
+
+pub fn build(f: &FrameInputs) -> Globals {
+    let st = style();
+    let atm = &config().atmosphere;
+    let (w, h) = (f.size.0 as f32, f.size.1 as f32);
+    let vp = view_proj(f.camera, w / h);
+    let to_sun = (-f.scene.light_dir).normalize();
+    let sky = sky_colors(to_sun);
+    let day = f.scene.daylight;
+    let ambient_level =
+        st.lighting.night_ambient + (st.lighting.ambient - st.lighting.night_ambient) * day;
+    let sun = Vec3::from(st.render.sun_color) * (atm.sun_intensity * day);
+    let v4 = |v: Vec3, w: f32| Vec4::new(v.x, v.y, v.z, w).to_array();
+    Globals {
+        view_proj: vp.to_cols_array_2d(),
+        light_view_proj: f.light_matrix.to_cols_array_2d(),
+        inv_view_proj: vp.inverse().to_cols_array_2d(),
+        eye: v4(f.camera.eye, atm.fog_density),
+        to_sun: v4(to_sun, day),
+        sun_color: v4(sun, if f.shadows { 1.0 } else { 0.0 }),
+        sky_zenith: v4(sky.zenith, 0.0),
+        sky_horizon: v4(sky.horizon, atm.sun_disc_cos),
+        sky_ground: v4(sky.ground, st.render.sun_glow),
+        ambient_sky: v4(Vec3::from(st.render.sky_ambient) * ambient_level, 0.0),
+        ambient_ground: v4(Vec3::from(st.render.ground_ambient) * ambient_level, 0.0),
+        shadow: [
+            1.0 / f.level.shadow_map as f32,
+            f.level.pcf_radius,
+            atm.normal_bias_texels,
+            f.texel_world,
+        ],
+        shadow2: [atm.depth_bias, 0.0, 0.0, 0.0],
+        post: [
+            atm.exposure,
+            atm.bloom_strength,
+            atm.bloom_radius * h,
+            if f.level.bloom { 1.0 } else { 0.0 },
+        ],
+        viewport: [w, h, 1.0 / w, 1.0 / h],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn night_is_darker_than_noon_and_dusk_is_warmer_at_the_horizon() {
+        let noon = sky_colors(Vec3::Y);
+        let night = sky_colors(-Vec3::Y);
+        let dusk = sky_colors(Vec3::new(1.0, 0.04, 0.0).normalize());
+        assert!(night.zenith.length() < noon.zenith.length() * 0.3);
+        assert!(dusk.horizon.x / dusk.horizon.z > noon.horizon.x / noon.horizon.z);
+    }
+
+    #[test]
+    fn globals_block_is_vec4_aligned() {
+        assert_eq!(std::mem::size_of::<Globals>() % 16, 0);
+    }
+}

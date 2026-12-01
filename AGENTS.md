@@ -21,6 +21,7 @@ scripts/check.sh                                   # fmt + check + all tests
 cargo run -p sn-cli -- run examples/hello-world/game.snplace 2   # headless end-to-end
 cargo run -p sn-cli -- parity Instance             # per-class API coverage
 scripts/shots.sh                                   # headless editor screenshots -> shots/*.png (look at them)
+SN_SHOTS_DIR=shots cargo test -p sn-render --features gpu --test gpu_render   # GPU scenes (needs an adapter; lavapipe works)
 ```
 
 ## Recipes
@@ -43,6 +44,8 @@ scripts/shots.sh                                   # headless editor screenshots
 | Change which classes the Insert Object popup offers where | `data/config/insertables.toml` (`restrict` / `only` / `category_rule`); logic in `sn-studio/src/parenting.rs` |
 | Change Explorer order / drag timings | `data/config/explorer.toml` |
 | Script editor completion data the API dump lacks (libraries, globals, signatures) | `data/config/script_types.toml`; editor colours in `data/theme/luau_syntax.toml` |
+| Change a material's look / behaviour | `data/materials/materials.toml`; textures: `data/materials/sources.toml` + `scripts/fetch-materials.sh` |
+| Change render quality levels / atmosphere | `data/config/render_quality.toml`; shaders in `sn-render/src/gpu/shaders/` |
 | Add a shared control                  | `sn-studio/src/ui/widgets/` (never hand-draw controls in a panel)                |
 | Add a shortcut without a menu entry   | `data/config/shortcuts.toml`                                                     |
 | Add a new-place template              | `data/templates/x.toml` + list it in `sn-project/src/templates.rs`               |

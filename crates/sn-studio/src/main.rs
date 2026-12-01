@@ -8,6 +8,7 @@ mod config;
 mod dialogs;
 mod dock;
 mod gizmo;
+mod gpu_viewport;
 mod panels;
 mod parenting;
 mod scene_texture;
@@ -51,6 +52,9 @@ fn main() -> eframe::Result<()> {
             .with_inner_size([1360.0, 820.0])
             .with_min_inner_size([900.0, 560.0])
             .with_title(WINDOW_TITLE),
+        renderer: eframe::Renderer::Wgpu,
+        depth_buffer: 0,
+        multisampling: 0,
         ..Default::default()
     };
     let open = args.open.clone();
@@ -59,9 +63,11 @@ fn main() -> eframe::Result<()> {
         options,
         Box::new(move |cc| {
             ui::install(&cc.egui_ctx);
-            Ok(Box::new(
-                app::StudioApp::new(open.clone()).with_persistent_layout(),
-            ))
+            let mut app = app::StudioApp::new(open.clone()).with_persistent_layout();
+            if let Some(state) = cc.wgpu_render_state.clone() {
+                app.attach_gpu(state);
+            }
+            Ok(Box::new(app))
         }),
     )
 }

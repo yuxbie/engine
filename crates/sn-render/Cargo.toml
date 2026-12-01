@@ -1,6 +1,6 @@
 [package]
 name = "sn-render"
-description = "Camera, scene extraction, picking and a software polygon renderer (reference backend)."
+description = "Camera, scene extraction, picking, a CPU reference renderer and the wgpu renderer."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,6 +12,21 @@ sn-dom.workspace = true
 serde.workspace = true
 toml.workspace = true
 egui = { workspace = true, optional = true }
+wgpu = { workspace = true, optional = true }
+bytemuck = { workspace = true, optional = true }
+pollster = { workspace = true, optional = true }
+png = { workspace = true, optional = true }
+
+[dev-dependencies]
+image.workspace = true
+png.workspace = true
+naga = { version = "22", features = ["wgsl-in"] }
 
 [features]
 egui = ["dep:egui"]
+gpu = ["dep:wgpu", "dep:bytemuck", "dep:pollster", "dep:png"]
+egui-gpu = ["gpu", "egui"]
+
+[[test]]
+name = "gpu_render"
+required-features = ["gpu"]

@@ -47,6 +47,11 @@ impl StudioApp {
         }
     }
 
+    /// Switches the viewport from the CPU reference renderer to the wgpu one.
+    pub fn attach_gpu(&mut self, state: egui_wgpu::RenderState) {
+        self.viewport.attach_gpu(state);
+    }
+
     /// Restores the saved layout and keeps writing changes back; used by the real window only.
     pub fn with_persistent_layout(mut self) -> Self {
         if let Some(state) = dock::persist::load() {
