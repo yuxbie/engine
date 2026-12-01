@@ -18,6 +18,8 @@ pub struct DrawPart {
     pub color: Color3,
     pub transparency: f32,
     pub shape: Shape,
+    pub material: String,
+    pub reflectance: f32,
 }
 
 #[derive(Clone, Debug)]
@@ -71,6 +73,20 @@ pub fn extract(dm: &DataModel) -> Scene {
             ) else {
                 continue;
             };
+            let material = dm
+                .property(id, "Material")
+                .and_then(|v| v.as_enum_value())
+                .and_then(|v| {
+                    dm.db()
+                        .enum_info("Material")
+                        .and_then(|e| e.by_value(v))
+                        .map(|i| i.name.clone())
+                })
+                .unwrap_or_else(|| "Plastic".to_string());
+            let reflectance = dm
+                .property(id, "Reflectance")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0) as f32;
             parts.push(DrawPart {
                 id,
                 cframe: cf,
@@ -78,6 +94,8 @@ pub fn extract(dm: &DataModel) -> Scene {
                 color,
                 transparency,
                 shape: shape_of(dm, id),
+                material,
+                reflectance,
             });
         }
     }

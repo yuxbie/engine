@@ -1,0 +1,51 @@
+# GPU renderer quality levels. `msaa` is 1 or 4 (2x is not guaranteed by WebGPU); it is clamped to what the adapter supports.
+default = "High"
+
+[mesh]
+cylinder_segments = 48
+sphere_rings = 24
+sphere_segments = 48
+
+[[level]]
+name = "Low"
+msaa = 1
+shadow_map = 1024
+pcf_radius = 0.0
+bloom = false
+anisotropy = 1
+
+[[level]]
+name = "Medium"
+msaa = 4
+shadow_map = 2048
+pcf_radius = 1.0
+bloom = true
+anisotropy = 4
+
+[[level]]
+name = "High"
+msaa = 4
+shadow_map = 2048
+pcf_radius = 1.5
+bloom = true
+anisotropy = 8
+
+[[level]]
+name = "Ultra"
+msaa = 4
+shadow_map = 4096
+pcf_radius = 2.0
+bloom = true
+anisotropy = 16
+
+[atmosphere]
+fog_density = 0.00045
+exposure = 1.0
+bloom_strength = 0.35
+bloom_radius = 0.012
+sunset_horizon = [1.0, 0.45, 0.18]
+sun_intensity = 3.4
+sun_disc_cos = 0.99995
+shadow_distance = 120.0
+normal_bias_texels = 1.6
+depth_bias = 0.0006

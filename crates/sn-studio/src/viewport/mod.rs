@@ -5,6 +5,7 @@ mod outline;
 mod transform_tool;
 
 use crate::gizmo::View;
+use crate::gpu_viewport::GpuViewport;
 use crate::scene_texture::SceneTexture;
 use crate::session::EditorSession;
 use egui::{Color32, Sense};
@@ -16,18 +17,31 @@ use transform_tool::TransformTool;
 pub struct Viewport {
     pub camera: Camera,
     scene_texture: SceneTexture,
+    gpu: Option<GpuViewport>,
     tool: TransformTool,
 }
 
 impl Viewport {
+    pub fn attach_gpu(&mut self, state: egui_wgpu::RenderState) {
+        self.gpu = Some(GpuViewport::new(state));
+    }
+
+    pub fn gpu_mut(&mut self) -> Option<&mut GpuViewport> {
+        self.gpu.as_mut()
+    }
+
     pub fn show(&mut self, ui: &mut egui::Ui, s: &mut EditorSession) {
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         let rect = resp.rect;
         camera_input::update(ui, &resp, &mut self.camera, s);
 
         let scene = sn_render::extract(&s.dm.borrow());
-        self.scene_texture
-            .paint(&painter, rect, &scene, &self.camera);
+        match &mut self.gpu {
+            Some(gpu) => gpu.paint(&painter, rect, &scene, &self.camera),
+            None => self
+                .scene_texture
+                .paint(&painter, rect, &scene, &self.camera),
+        }
 
         let view = View {
             camera: &self.camera,

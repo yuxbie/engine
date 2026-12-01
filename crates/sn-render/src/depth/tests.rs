@@ -10,6 +10,8 @@ fn block(id: u64, pos: [f32; 3], size: [f32; 3], color: [f32; 3]) -> DrawPart {
         color: Color3::new(color[0], color[1], color[2]),
         transparency: 0.0,
         shape: Shape::Block,
+        material: "Plastic".to_string(),
+        reflectance: 0.0,
     }
 }
 

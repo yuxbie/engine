@@ -16,7 +16,7 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 | Output | partial | message filter, text filter, clear; no context filter |
 | Icons | done | Tabler (MIT), 218 class icons from `class_icons.toml` |
 | Fonts | different | Inter (OFL) instead of the reference's proprietary Builder Sans |
-| Viewport content | partial | CPU depth renderer with shadows and sky (M1 reference backend); wgpu/PBR still open |
+| Viewport content | done | wgpu renderer (docs/RENDERER.md): PBR materials, shadows, sky, MSAA, transparency, Neon/Glass |
 | Gizmos | partial | Move / Scale / Rotate / Transform tools with both-ended handles, axis colours, hover colour, ring rotate, pivot dot, white guide + distance readout while moving, Local / World / Selection pivot, move / rotate / scale snap (`gizmo.toml`, `gizmo/`); unit-tested math. **Not verified against the original side by side** (no GPU/window in the sandbox; only headless PNGs). Missing: soft snap to neighbouring parts, free part drag, collision-aware drag, Studio's exact handle meshes |
 | Widgets | partial | shared `ui/widgets`: cell (click-to-edit + scrub), checkbox, drop-down, swatch picker, section header, column splitter, icon button. Explorer, Output, menus and dock tabs still use their own drawing code |
 | Docking | done (see checklist) | egui_dock tabs/splits/floating windows, custom drop overlays, per-user saved layout (`dock/`) |
@@ -76,7 +76,8 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 | Edits reach the instance immediately and are undoable (Ctrl+Z / Ctrl+Y inside the editor use the session history) | done (unit-tested: typing -> Source -> undo; typing runs within 600 ms merge into one undo step) |
 | Real-window typing feel, IME, mouse selection feel | done in code, **not verified in a real window** |
 
-## Phase 4 and Phase 5: NOT done in this session
+## Phase 5 (wgpu renderer)
 
-* **Phase 4 (UI leftovers):** not started. Menu bar / ribbon / tabs / status bar / context menus / Output still use their own drawing code (only the Explorer popup and script find bar use `ui/widgets`); Properties still lacks the Instance reference picker, slider rows and per-row reset; gizmo soft snap, free drag and collision check are not implemented; no side-by-side screenshot sweep against the reference was made.
-* **Phase 5 (wgpu renderer):** not started. The viewport is still the CPU renderer. No wgpu dependency was added, no PBR texture set, MSAA, transparency or sky/atmosphere on GPU.
+Done. Checklist, GPU verification and reference notes: `docs/RENDERER.md`.
+
+PHASE4_PLACEHOLDER

@@ -15,7 +15,7 @@ pub struct SceneTexture {
     drawn_key: Option<(u64, u64, bool)>,
 }
 
-fn scene_key(scene: &Scene) -> u64 {
+pub(crate) fn scene_key(scene: &Scene) -> u64 {
     let mut h = DefaultHasher::new();
     format!("{:?}", scene.parts).hash(&mut h);
     scene.light_dir.to_array().map(f32::to_bits).hash(&mut h);
@@ -23,7 +23,7 @@ fn scene_key(scene: &Scene) -> u64 {
     h.finish()
 }
 
-fn view_key(camera: &Camera, size: [usize; 2]) -> u64 {
+pub(crate) fn view_key(camera: &Camera, size: [usize; 2]) -> u64 {
     let mut h = DefaultHasher::new();
     size.hash(&mut h);
     for v in [
