@@ -15,9 +15,11 @@
 mod api;
 mod convert;
 mod datatypes;
+mod error_text;
 mod globals;
 mod instance;
 mod log;
+mod number_format;
 mod physics_step;
 mod runtime;
 mod scheduler;

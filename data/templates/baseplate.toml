@@ -1,5 +1,31 @@
 name = "Baseplate"
-description = "A flat 512x512 baseplate with a spawn point, like Studio's Baseplate template."
+description = "Studio's default Baseplate: 2048x16x2048 plate, spawn point, Sky/Atmosphere and post effects."
+
+[[set]]
+path = "Workspace.Camera"
+[set.props]
+CFrame = [-19.696095, 14.091624, -19.303886, -0.7061509, 0.31296578, -0.6351404, 0.0, 0.8970132, 0.44200373, 0.7080614, 0.31212133, -0.63342667]
+Focus = [-18.425814, 13.207617, -18.037033, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+
+[[set]]
+path = "Workspace.Terrain"
+[set.props]
+WaterColor = [12, 84, 92]
+
+[[set]]
+path = "Players"
+[set.props]
+RespawnTime = 3.0
+
+[[set]]
+path = "Lighting"
+[set.props]
+Ambient = [70, 70, 70]
+OutdoorAmbient = [70, 70, 70]
+Brightness = 3.0
+FogColor = [192, 192, 192]
+ShadowSoftness = 0.2
+GlobalShadows = true
 
 [[instance]]
 parent = "Workspace"
@@ -7,10 +33,10 @@ class = "Part"
 [instance.props]
 Name = "Baseplate"
 Anchored = true
-Size = [512, 20, 512]
-Position = [0, -10, 0]
-Color = [99, 95, 98]
-Material = "Plastic"
+Locked = true
+Size = [2048, 16, 2048]
+Position = [0, -8, 0]
+Color = [91, 91, 91]
 TopSurface = "Smooth"
 BottomSurface = "Smooth"
 
@@ -21,6 +47,52 @@ class = "SpawnLocation"
 Anchored = true
 Size = [12, 1, 12]
 Position = [0, 0.5, 0]
-Color = [163, 162, 165]
 TopSurface = "Smooth"
 BottomSurface = "Smooth"
+Duration = 0
+
+[[instance]]
+parent = "Workspace.SpawnLocation"
+class = "Decal"
+[instance.props]
+Face = "Top"
+
+[[instance]]
+parent = "Lighting"
+class = "Sky"
+[instance.props]
+SunAngularSize = 11.0
+
+[[instance]]
+parent = "Lighting"
+class = "SunRaysEffect"
+[instance.props]
+Name = "SunRays"
+Intensity = 0.01
+Spread = 0.1
+
+[[instance]]
+parent = "Lighting"
+class = "Atmosphere"
+[instance.props]
+Color = [199, 199, 199]
+Decay = [106, 112, 125]
+Density = 0.3
+Offset = 0.25
+
+[[instance]]
+parent = "Lighting"
+class = "BloomEffect"
+[instance.props]
+Name = "Bloom"
+Intensity = 1.0
+Threshold = 2.0
+
+[[instance]]
+parent = "Lighting"
+class = "DepthOfFieldEffect"
+[instance.props]
+Name = "DepthOfField"
+Enabled = false
+FarIntensity = 0.1
+InFocusRadius = 30.0

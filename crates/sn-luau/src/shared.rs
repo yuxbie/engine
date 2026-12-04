@@ -41,6 +41,10 @@ pub struct Shared {
 impl Shared {
     pub fn new(dm: Rc<RefCell<DataModel>>, log: OutputLog, mode: RunMode) -> Rc<Self> {
         let db = dm.borrow().db().clone();
+        let mut world = PhysicsWorld::new();
+        if let Some(data) = dm.borrow().metadata("collision_groups") {
+            let _ = world.groups.load_data(data);
+        }
         Rc::new(Self {
             db,
             dm,
@@ -50,7 +54,7 @@ impl Shared {
             time: Cell::new(0.0),
             mode: Cell::new(mode),
             modules: RefCell::new(HashMap::new()),
-            physics: RefCell::new(PhysicsWorld::new()),
+            physics: RefCell::new(world),
             render_steps: RefCell::new(Vec::new()),
             network_owners: RefCell::new(HashMap::new()),
         })

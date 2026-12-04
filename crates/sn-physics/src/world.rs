@@ -391,6 +391,7 @@ impl PhysicsWorld {
         }
         self.no_collide = no_collide;
         self.sync_joints(dm, &found);
+        self.apply_massless();
         if dirty {
             self.queries.update(&self.colliders);
         }

@@ -15,6 +15,7 @@ pub enum JointKind {
     Hinge,
     Ball,
     Prismatic,
+    Cylindrical,
     Spring,
     Rope,
     Rod,
@@ -28,6 +29,7 @@ impl JointKind {
             "hinge" => Self::Hinge,
             "ball" => Self::Ball,
             "prismatic" => Self::Prismatic,
+            "cylindrical" => Self::Cylindrical,
             "spring" => Self::Spring,
             "rope" => Self::Rope,
             "rod" => Self::Rod,
@@ -128,7 +130,7 @@ pub fn read_spec(dm: &DataModel, id: InstanceId, kind: JointKind) -> Option<Join
                     rad("TwistLowerAngle", -45.0),
                     rad("TwistUpperAngle", 45.0),
                 ],
-                JointKind::Prismatic => vec![
+                JointKind::Prismatic | JointKind::Cylindrical => vec![
                     flag(dm, id, "LimitsEnabled") as u8 as f32,
                     f("LowerLimit", 0.0),
                     f("UpperLimit", 5.0),
@@ -231,6 +233,19 @@ pub fn build(spec: &JointSpec, relative: CFrame) -> GenericJoint {
                 b = b
                     .motor_position(JointAxis::LinX, p[6], 1000.0, 50.0)
                     .motor_max_force(JointAxis::LinX, motor_force(p[7]));
+            }
+            b.build()
+        }
+        JointKind::Cylindrical => {
+            let mask = JointAxesMask::LIN_Y
+                | JointAxesMask::LIN_Z
+                | JointAxesMask::ANG_Y
+                | JointAxesMask::ANG_Z;
+            let mut b = GenericJointBuilder::new(mask)
+                .local_frame1(iso(spec.frame0))
+                .local_frame2(iso(spec.frame1));
+            if p[0] > 0.5 {
+                b = b.limits(JointAxis::LinX, [p[1], p[2]]);
             }
             b.build()
         }

@@ -1,4 +1,5 @@
 use super::num;
+use crate::number_format::component;
 use mlua::{Lua, MetaMethod, UserData, UserDataFields, UserDataMethods, UserDataRef, Value};
 use sn_types::{Vector2, Vector3};
 
@@ -96,7 +97,12 @@ impl UserData for LVector3 {
             |_, (a, b): (UserDataRef<LVector3>, UserDataRef<LVector3>)| Ok(a.0 == b.0),
         );
         methods.add_meta_method(MetaMethod::ToString, |_, t, ()| {
-            Ok(format!("{}, {}, {}", t.0.x, t.0.y, t.0.z))
+            Ok(format!(
+                "{}, {}, {}",
+                component(t.0.x),
+                component(t.0.y),
+                component(t.0.z)
+            ))
         });
     }
 }
@@ -132,7 +138,7 @@ impl UserData for LVector2 {
             |_, (a, b): (UserDataRef<LVector2>, UserDataRef<LVector2>)| Ok(a.0 == b.0),
         );
         methods.add_meta_method(MetaMethod::ToString, |_, t, ()| {
-            Ok(format!("{}, {}", t.0.x, t.0.y))
+            Ok(format!("{}, {}", component(t.0.x), component(t.0.y)))
         });
     }
 }

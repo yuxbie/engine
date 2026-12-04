@@ -282,3 +282,98 @@ fn model_http_render_step_and_property_reset() {
     assert_eq!(out[10], "true");
     assert_eq!(out[11], "false nil true nil");
 }
+
+#[test]
+fn vector_cframe_color_print_like_roblox() {
+    let out = run(r#"
+        print(Vector3.new(0.1, 0.2, 0.3) * 3)
+        print(Vector3.new(1/3, 2, -0.5))
+        print(Vector2.new(0.1, 1e-5))
+        print(CFrame.new(1, 2, 3))
+        print(CFrame.Angles(0, math.rad(90), 0))
+        print(Color3.new(0.1, 0.5, 1))
+        print(tostring(Vector3.new(1234567, 0, 0)))
+        print(string.format("%g %g", 0.1, 100000), 0.1 + 0.2, 1/3, 1e15, 10/2)
+    "#);
+    assert_eq!(out[0], "0.3, 0.6, 0.9");
+    assert_eq!(out[1], "0.333333, 2, -0.5");
+    assert_eq!(out[2], "0.1, 1e-05");
+    assert_eq!(out[3], "1, 2, 3, 1, 0, 0, 0, 1, 0, 0, 0, 1");
+    assert_eq!(
+        out[4],
+        "0, 0, 0, -4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08"
+    );
+    assert_eq!(out[5], "0.1, 0.5, 1");
+    assert_eq!(out[6], "1.23457e+06, 0, 0");
+    assert_eq!(
+        out[7],
+        "0.1 100000 0.30000000000000004 0.3333333333333333 1000000000000000 5"
+    );
+}
+
+#[test]
+fn uncaught_errors_use_roblox_format() {
+    let (rt, log) = rt();
+    let _ = rt.run_source("local t = nil\n\nt.x = 1", "Workspace.Script", None);
+    let _ = rt.run_source("error('boom')", "Workspace.Other", None);
+    let _ = rt.run_source("local = 1", "Workspace.Syntax", None);
+    let texts: Vec<_> = log
+        .lines()
+        .into_iter()
+        .filter(|l| l.kind == LogKind::Error)
+        .map(|l| l.text)
+        .collect();
+    assert!(texts[0].starts_with("Workspace.Script:3: "), "{texts:?}");
+    assert_eq!(texts[1], "Workspace.Other:1: boom");
+    assert!(texts[2].starts_with("Workspace.Syntax:1: "), "{texts:?}");
+    for t in &texts {
+        assert!(!t.contains("runtime error"), "{t}");
+        assert!(!t.contains("stack traceback"), "{t}");
+    }
+}
+
+#[test]
+fn errors_caught_by_pcall_have_no_rust_prefix_either() {
+    let out = run(r#"
+        local ok, e1 = pcall(function() error("plain") end)
+        local ok2, e2 = pcall(function() local x = nil; return x.y end)
+        local ok3, e3 = pcall(function() Instance.new("Part").Anchored = "yes" end)
+        local ok4, e4 = pcall(function() error({code = 1}) end)
+        print(e1)
+        print(e2)
+        print(e3)
+        print(typeof(e4), e4.code)
+    "#);
+    assert_eq!(out[0], "test:2: plain");
+    assert!(
+        out[1].starts_with("test:3: attempt to index nil with 'y'"),
+        "{}",
+        out[1]
+    );
+    assert!(!out[2].contains("runtime error"), "{}", out[2]);
+    assert!(!out[2].contains("traceback"), "{}", out[2]);
+    assert_eq!(out[3], "table 1");
+}
+
+#[test]
+fn collision_groups_saved_in_the_place_are_loaded_into_play() {
+    let mut dm = DataModel::new(sn_reflection::embedded());
+    let mut groups = sn_physics::CollisionGroups::new("Default", 32);
+    groups.register("Props").unwrap();
+    groups.register("Enemies").unwrap();
+    groups.set_collidable("Props", "Enemies", false).unwrap();
+    dm.set_metadata("collision_groups", Some(groups.to_data()));
+    let log = OutputLog::default();
+    let rt = LuauRuntime::new(Rc::new(RefCell::new(dm)), log.clone(), RunMode::Play).unwrap();
+    rt.run_source(
+        r#"
+        local ps = game:GetService("PhysicsService")
+        print(ps:IsCollisionGroupRegistered("Props"), ps:CollisionGroupsAreCollidable("Props", "Enemies"))
+    "#,
+        "test",
+        None,
+    )
+    .ok();
+    let out: Vec<_> = log.lines().into_iter().map(|l| l.text).collect();
+    assert_eq!(out[0], "true false", "{out:?}");
+}

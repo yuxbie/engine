@@ -134,7 +134,7 @@ impl LuauRuntime {
         script: Option<InstanceId>,
     ) -> Result<(), String> {
         let func = compile(&self.lua, &self.shared, source, chunk_name, script).map_err(|e| {
-            let msg = e.to_string();
+            let msg = crate::error_text::roblox_message(&e);
             self.shared.log(LogKind::Error, msg.clone());
             msg
         })?;

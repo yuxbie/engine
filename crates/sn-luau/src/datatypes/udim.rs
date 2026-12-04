@@ -1,3 +1,4 @@
+use crate::number_format::component;
 use mlua::{Lua, MetaMethod, UserData, UserDataFields, UserDataMethods, UserDataRef};
 use sn_types::{UDim, UDim2};
 
@@ -18,7 +19,7 @@ impl UserData for LUDim {
             |_, (a, b): (UserDataRef<LUDim>, UserDataRef<LUDim>)| Ok(a.0 == b.0),
         );
         methods.add_meta_method(MetaMethod::ToString, |_, t, ()| {
-            Ok(format!("{}, {}", t.0.scale, t.0.offset))
+            Ok(format!("{}, {}", component(t.0.scale), t.0.offset))
         });
     }
 }
@@ -39,7 +40,10 @@ impl UserData for LUDim2 {
         methods.add_meta_method(MetaMethod::ToString, |_, t, ()| {
             Ok(format!(
                 "{{{}, {}}}, {{{}, {}}}",
-                t.0.x.scale, t.0.x.offset, t.0.y.scale, t.0.y.offset
+                component(t.0.x.scale),
+                t.0.x.offset,
+                component(t.0.y.scale),
+                t.0.y.offset
             ))
         });
     }
