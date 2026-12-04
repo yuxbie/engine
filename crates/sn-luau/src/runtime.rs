@@ -216,6 +216,7 @@ impl LuauRuntime {
         }
         fire("Heartbeat", vec![dt]);
         fire("PostSimulation", vec![dt]);
+        crate::api::render_step::run(&self.lua, &self.shared, dt);
         fire("RenderStepped", vec![dt]);
         scheduler::step(&self.lua, &self.shared, dt);
         self.pump();
@@ -229,6 +230,7 @@ impl LuauRuntime {
     /// Drops every pending task and connection. Call when Play stops.
     pub fn shutdown(&self) {
         self.shared.scheduler.borrow_mut().clear();
+        self.shared.render_steps.borrow_mut().clear();
         self.shared.signals.borrow_mut().clear();
         self.shared.modules.borrow_mut().clear();
     }

@@ -32,6 +32,8 @@ pub struct Shared {
     /// Results of already-required ModuleScripts.
     pub modules: RefCell<HashMap<InstanceId, Value>>,
     pub physics: RefCell<PhysicsWorld>,
+    /// `BindToRenderStep` callbacks: (name, priority, function), sorted by priority.
+    pub render_steps: RefCell<Vec<(String, i32, mlua::Function)>>,
     /// `BasePart:SetNetworkOwner` bookkeeping until real networking exists.
     pub network_owners: RefCell<HashMap<InstanceId, Option<InstanceId>>>,
 }
@@ -49,6 +51,7 @@ impl Shared {
             mode: Cell::new(mode),
             modules: RefCell::new(HashMap::new()),
             physics: RefCell::new(PhysicsWorld::new()),
+            render_steps: RefCell::new(Vec::new()),
             network_owners: RefCell::new(HashMap::new()),
         })
     }

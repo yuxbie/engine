@@ -80,4 +80,6 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 
 Done. Checklist, GPU verification and reference notes: `docs/RENDERER.md`.
 
-PHASE4_PLACEHOLDER
+## Phase 4 (remaining UI) - status
+
+Not started in this round. Still open, unchanged from the table above: shared widgets for menu bar / ribbon / tabs / status bar / Output / dock tabs / context menus, Output context filter, Properties reference picker / slider rows / per-row reset / BrickColor, Font, NumberRange, Rect, Ray editors, gizmo soft-snap / free drag / collision-aware drag, Command Bar, Customize Shortcuts, Studio Settings, and the side-by-side screenshot scan. Rows marked partial / not built above are therefore still partial / not built.
