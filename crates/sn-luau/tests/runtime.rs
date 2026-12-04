@@ -221,3 +221,64 @@ fn physics_groups_and_custom_properties() {
     assert_eq!(out[3], "true true");
     assert_eq!(out[4], "7");
 }
+
+#[test]
+fn model_http_render_step_and_property_reset() {
+    let out = run(r#"
+        local m = Instance.new("Model"); m.Parent = workspace
+        local a = Instance.new("Part"); a.Size = Vector3.new(2, 2, 2); a.Position = Vector3.new(0, 1, 0); a.Anchored = true; a.Parent = m
+        local b = Instance.new("Part"); b.Size = Vector3.new(2, 2, 2); b.Position = Vector3.new(10, 1, 0); b.Anchored = true; b.Parent = m
+        local cf, size = m:GetBoundingBox()
+        print(cf.Position, size, m:GetExtentsSize() == size)
+        m:MoveTo(Vector3.new(0, 5, 0))
+        print(a.Position, b.Position)
+        m:TranslateBy(Vector3.new(0, 1, 0))
+        print(a.Position.Y)
+        local HS = game:GetService("HttpService")
+        print(HS:JSONEncode({a = 1, b = {1, 2, 3}, c = "x"}))
+        local d = HS:JSONDecode('{"x":[1,2,{"y":true}],"n":null,"s":"hi"}')
+        print(d.x[3].y, d.s, #d.x, d.n)
+        print(HS:UrlEncode("a b&c/\u{fc}"), #HS:GenerateGUID(false), HS:GenerateGUID(true):sub(1, 1))
+        print(pcall(function() return HS:JSONDecode("{bad") end))
+        print(pcall(function() return HS:GetAsync("http://example.invalid") end))
+        local rs = game:GetService("RunService")
+        local n = 0
+        rs:BindToRenderStep("t", 100, function(dt) n += 1 end)
+        task.wait(0.5)
+        rs:UnbindFromRenderStep("t")
+        local after = n
+        task.wait(0.2)
+        print(n > 10, n == after)
+        local part = Instance.new("Part")
+        print(part:IsPropertyModified("Anchored"))
+        part.Anchored = true
+        print(part:IsPropertyModified("Anchored"))
+        part:ResetPropertyToDefault("Anchored")
+        print(part.Anchored, workspace:FindFirstDescendant("nope"), m:FindFirstDescendant(a.Name) ~= nil, part:GetActor())
+    "#);
+    assert_eq!(out[0], "5, 1, 0 12, 2, 2 true");
+    assert_eq!(
+        out[1],
+        "0, 5, 0 10, 5, 0"
+            .replace("0, 5, 0 10", "-5, 5, 0 5")
+            .as_str()
+    );
+    assert_eq!(out[2], "6");
+    assert_eq!(out[3], r#"{"a":1,"b":[1,2,3],"c":"x"}"#);
+    assert_eq!(out[4], "true hi 3 nil");
+    assert_eq!(out[5], "a%20b%26c%2F%C3%BC 36 {");
+    assert!(
+        out[6].starts_with("false") && out[6].contains("Can't parse JSON"),
+        "{}",
+        out[6]
+    );
+    assert!(
+        out[7].contains("Http requests are not enabled. Enable via game settings"),
+        "{}",
+        out[7]
+    );
+    assert_eq!(out[8], "true true");
+    assert_eq!(out[9], "false");
+    assert_eq!(out[10], "true");
+    assert_eq!(out[11], "false nil true nil");
+}

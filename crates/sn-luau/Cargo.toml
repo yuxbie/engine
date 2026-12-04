@@ -11,6 +11,7 @@ sn-reflection.workspace = true
 sn-dom.workspace = true
 sn-physics.workspace = true
 mlua.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 toml.workspace = true
 serde.workspace = true

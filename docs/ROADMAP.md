@@ -51,3 +51,29 @@ Legend: ✅ done and tested · 🟡 partial · ⬜ planned. Measured with `sn pa
 | Sleeping + determinism | done: rapier sleeping, `enhanced-determinism`, fixed-step test compares two runs bit-for-bit |
 | Play simulates, editor does not, Stop restores | done (`play_simulates_physics_and_stop_restores_the_scene`) |
 | Frame time | not measured in a real window; 6 bodies at 240 Hz step in well under 1 ms in tests (no benchmark harness yet) |
+
+## Phase I (API parity) so far
+
+`sn parity` now reports the percentage (`Roblox API functions implemented: N/3186 (x%)`). Added in this round, each with a Luau test:
+`Instance` (FindFirstDescendant, GetDebugId, GetActor, IsPropertyModified, ResetPropertyToDefault), `Model` (GetBoundingBox, GetExtentsSize, MoveTo, TranslateBy), `HttpService` (JSONEncode/Decode (+Async), UrlEncode, GenerateGUID, GetHttpEnabled; requests fail with Roblox's "Http requests are not enabled" or `HttpError: ConnectFail`, never touching a network), `RunService` (BindToRenderStep, UnbindFromRenderStep, GetPhysicsStepId, IsResimulating, IsRunMode, IsTeamTest), and the physics members listed under Phase C.
+
+| Item | Status |
+|---|---|
+| Parity percentage in the report | done |
+| Each implemented member has a Luau test | done for the groups above |
+| Parity toward 100 % (3186 reflected functions) | **not done**: well under 5 %; the remaining long tail (Players, Humanoid, UserInputService, TweenService, Terrain, ...) is open |
+| Errors reaching scripts carry mlua's `runtime error:` prefix and a traceback inside `pcall` | **open** (known fidelity gap; Roblox shows the bare message) |
+| `Vector3` / `CFrame` components print with f32 noise (`0.10000000149`) where Roblox prints `0.1` | **open** |
+
+## Phases not started in this session
+
+These were not started; nothing in the code claims otherwise. Order of attack suggested by dependency: B (UI) -> D (Players/Humanoid, needs M3, now available) -> E (GUI) -> G (rbxl import, TweenService, Sound, DataStore) -> F -> H -> rest of I.
+
+| Phase | Status |
+|---|---|
+| B  UI remainders (shared widgets for menu/ribbon/dock/context menus, Output context filter, Properties reference picker / sliders / reset / extra editors, gizmo soft-snap and collision-aware drag, Command Bar, Customize Shortcuts, Studio Settings, side-by-side parity scan) | not started (see UI-PARITY.md) |
+| D  Players / Humanoid / Camera / input / Animator / default avatar | not started |
+| E  GUI classes and rendering | not started |
+| F  Toolbox, terrain editor, plugin API, type analysis | not started |
+| G  rbxl/rbxm/rbxlx import, Rojo folders, saved Ref properties, TweenService, Sound, DataStore, particles, Lighting effects | not started |
+| H  Client/Server VMs, UDP networking, `.snpak`, Steamworks, screenshot diffs, benchmarks | not started |

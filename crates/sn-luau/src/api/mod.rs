@@ -9,10 +9,14 @@ mod bindable;
 mod collection;
 pub mod coverage;
 mod datamodel;
+mod http_service;
 mod instance_api;
+mod instance_extra;
+mod model;
 mod physics_part;
 mod physics_world;
 mod pivot;
+pub(crate) mod render_step;
 mod runservice;
 
 use crate::instance::InstanceRef;
@@ -58,6 +62,10 @@ pub fn registry() -> &'static Registry {
         physics_world::register(&mut r);
         physics_part::register(&mut r);
         pivot::register(&mut r);
+        instance_extra::register(&mut r);
+        model::register(&mut r);
+        http_service::register(&mut r);
+        render_step::register(&mut r);
         r
     })
 }
