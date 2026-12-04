@@ -1,0 +1,14 @@
+[package]
+name = "sn-physics"
+description = "Rigid-body physics (rapier3d) over a DataModel: bodies, joints, touch events, spatial queries."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sn-types.workspace = true
+sn-dom.workspace = true
+sn-reflection.workspace = true
+rapier3d.workspace = true
+serde.workspace = true
+toml.workspace = true

@@ -1,6 +1,8 @@
 //! `Variant` <-> Luau value conversion. The single place that knows both worlds' types.
 
-use crate::datatypes::{LCFrame, LColor3, LEnumItem, LUDim, LUDim2, LVector2, LVector3};
+use crate::datatypes::{
+    LCFrame, LColor3, LEnumItem, LPhysicalProperties, LUDim, LUDim2, LVector2, LVector3,
+};
 use crate::instance::{instance_to_lua, InstanceRef};
 use crate::shared::Shared;
 use mlua::{Lua, Value};
@@ -26,6 +28,10 @@ pub fn variant_to_lua(lua: &Lua, shared: &Rc<Shared>, v: &Variant) -> mlua::Resu
             &e.enum_name,
             e.value,
         ))?),
+        Variant::PhysicalProperties(None) => Value::Nil,
+        Variant::PhysicalProperties(Some(p)) => {
+            Value::UserData(lua.create_userdata(LPhysicalProperties(*p))?)
+        }
         Variant::Ref(None) => Value::Nil,
         Variant::Ref(Some(id)) => instance_to_lua(lua, shared, *id)?,
     })
@@ -36,6 +42,7 @@ pub fn lua_to_variant(v: &Value, expected: Option<&ValueType>) -> mlua::Result<V
     Ok(match v {
         Value::Nil => match expected {
             Some(t) if t.category == ValueCategory::Class => Variant::Ref(None),
+            Some(t) if t.name == "PhysicalProperties" => Variant::PhysicalProperties(None),
             _ => Variant::Nil,
         },
         Value::Boolean(b) => Variant::Bool(*b),
@@ -55,6 +62,8 @@ pub fn lua_to_variant(v: &Value, expected: Option<&ValueType>) -> mlua::Result<V
                 Variant::UDim2(x.0)
             } else if let Ok(x) = u.borrow::<LUDim>() {
                 Variant::UDim(x.0)
+            } else if let Ok(x) = u.borrow::<LPhysicalProperties>() {
+                Variant::PhysicalProperties(Some(x.0))
             } else if let Ok(x) = u.borrow::<LEnumItem>() {
                 Variant::Enum(EnumValue::new(x.enum_name.clone(), x.value))
             } else if let Ok(x) = u.borrow::<InstanceRef>() {

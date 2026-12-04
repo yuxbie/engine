@@ -5,12 +5,16 @@
 mod cframe;
 mod color3;
 mod enums;
+mod physics;
 mod udim;
 mod vector;
 
 pub use cframe::LCFrame;
 pub use color3::LColor3;
 pub use enums::{LEnumItem, LEnumTable};
+pub use physics::{
+    install as install_physics, LOverlapParams, LPhysicalProperties, LRaycastParams, LRaycastResult,
+};
 pub use udim::{LUDim, LUDim2};
 pub use vector::{LVector2, LVector3};
 

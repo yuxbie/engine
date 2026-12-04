@@ -5,6 +5,7 @@ use crate::scheduler::Scheduler;
 use crate::signals::SignalHub;
 use mlua::Value;
 use sn_dom::DataModel;
+use sn_physics::PhysicsWorld;
 use sn_reflection::ClassDb;
 use sn_types::InstanceId;
 use std::cell::{Cell, RefCell};
@@ -30,6 +31,9 @@ pub struct Shared {
     pub mode: Cell<RunMode>,
     /// Results of already-required ModuleScripts.
     pub modules: RefCell<HashMap<InstanceId, Value>>,
+    pub physics: RefCell<PhysicsWorld>,
+    /// `BasePart:SetNetworkOwner` bookkeeping until real networking exists.
+    pub network_owners: RefCell<HashMap<InstanceId, Option<InstanceId>>>,
 }
 
 impl Shared {
@@ -44,6 +48,8 @@ impl Shared {
             time: Cell::new(0.0),
             mode: Cell::new(mode),
             modules: RefCell::new(HashMap::new()),
+            physics: RefCell::new(PhysicsWorld::new()),
+            network_owners: RefCell::new(HashMap::new()),
         })
     }
 

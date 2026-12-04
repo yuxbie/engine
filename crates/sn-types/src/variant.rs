@@ -1,4 +1,4 @@
-use crate::{CFrame, Color3, EnumValue, InstanceId, UDim, UDim2, Vector2, Vector3};
+use crate::{CFrame, Color3, EnumValue, InstanceId, PhysicalProps, UDim, UDim2, Vector2, Vector3};
 use serde::{Deserialize, Serialize};
 
 /// Dynamically typed property / attribute value.
@@ -22,6 +22,8 @@ pub enum Variant {
     UDim2(UDim2),
     Enum(EnumValue),
     Ref(Option<InstanceId>),
+    /// `None` is Roblox's `Default` (use the material's values).
+    PhysicalProperties(Option<PhysicalProps>),
     Unsupported(String),
 }
 
@@ -42,6 +44,7 @@ impl Variant {
             Variant::UDim2(_) => "UDim2",
             Variant::Enum(_) => "EnumItem",
             Variant::Ref(_) => "Instance",
+            Variant::PhysicalProperties(_) => "PhysicalProperties",
             Variant::Unsupported(t) => t,
         }
     }

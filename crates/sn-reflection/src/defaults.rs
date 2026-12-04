@@ -43,6 +43,7 @@ pub fn convert(raw: &Value, ty: &ValueType) -> Option<Variant> {
             y: udim(&v[1]),
         }),
         "Enum" => Variant::Enum(EnumValue::new(ty.name.clone(), v.as_i64()? as i32)),
+        "PhysicalProperties" => Variant::PhysicalProperties(None),
         "CFrame" => {
             let o = &v["orientation"];
             let col = |c: usize| sn_types::glam::Vec3::new(f(&o[0][c]), f(&o[1][c]), f(&o[2][c]));
@@ -74,6 +75,7 @@ pub fn zero_value(ty: &ValueType) -> Variant {
             "Color3" => Variant::Color3(Color3::new(0.0, 0.0, 0.0)),
             "UDim" => Variant::UDim(UDim::default()),
             "UDim2" => Variant::UDim2(UDim2::default()),
+            "PhysicalProperties" => Variant::PhysicalProperties(None),
             other => Variant::Unsupported(other.to_owned()),
         },
     }

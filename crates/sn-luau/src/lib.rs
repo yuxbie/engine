@@ -18,6 +18,7 @@ mod datatypes;
 mod globals;
 mod instance;
 mod log;
+mod physics_step;
 mod runtime;
 mod scheduler;
 mod shared;

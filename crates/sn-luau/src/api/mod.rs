@@ -4,11 +4,15 @@
 //! `fn(&Lua, &InstanceRef, MultiValue) -> Result<MultiValue>` and register it in that file's
 //! `register`. `cargo run -p sn-cli -- parity` then shows it as implemented.
 
+mod args;
 mod bindable;
 mod collection;
 pub mod coverage;
 mod datamodel;
 mod instance_api;
+mod physics_part;
+mod physics_world;
+mod pivot;
 mod runservice;
 
 use crate::instance::InstanceRef;
@@ -51,6 +55,9 @@ pub fn registry() -> &'static Registry {
         runservice::register(&mut r);
         collection::register(&mut r);
         bindable::register(&mut r);
+        physics_world::register(&mut r);
+        physics_part::register(&mut r);
+        pivot::register(&mut r);
         r
     })
 }
