@@ -105,7 +105,7 @@ fn errors_reach_output_with_error_kind() {
 #[test]
 fn unimplemented_api_fails_loudly() {
     let out = run(r#"
-        local ok, err = pcall(function() workspace:GetPartBoundsInBox(CFrame.new(), Vector3.new()) end)
+        local ok, err = pcall(function() workspace:GetAwakeRootParts() end)
         print(ok, err)
     "#);
     assert!(out[0].contains("not implemented"), "{out:?}");
@@ -155,4 +155,69 @@ fn coverage_report_counts_implemented_members() {
     assert!(r.by_class["Instance"]
         .implemented
         .contains(&"WaitForChild".to_string()));
+}
+
+#[test]
+fn physics_raycast_touched_and_gravity() {
+    let out = run(r#"
+        local floor = Instance.new("Part")
+        floor.Anchored = true
+        floor.Size = Vector3.new(60, 2, 60)
+        floor.Parent = workspace
+        local brick = Instance.new("Part")
+        brick.Position = Vector3.new(0, 10, 0)
+        brick.Size = Vector3.new(4, 2, 4)
+        brick.Parent = workspace
+        local touched = 0
+        brick.Touched:Connect(function(other) if other == floor then touched += 1 end end)
+        local params = RaycastParams.new()
+        params.FilterDescendantsInstances = {brick}
+        params.FilterType = Enum.RaycastFilterType.Exclude
+        local r = workspace:Raycast(Vector3.new(0, 50, 0), Vector3.new(0, -100, 0), params)
+        print(r.Instance == floor, r.Position.Y, r.Distance, typeof(r), r.Normal.Y, r.Material)
+        task.wait(1.5)
+        print(touched >= 1, math.abs(brick.Position.Y - 2) < 0.2, brick:GetMass() > 0)
+        print(#workspace:GetPartBoundsInBox(CFrame.new(0, 2, 0), Vector3.new(2, 2, 2)))
+        print(typeof(RaycastParams.new()), typeof(OverlapParams.new()), PhysicalProperties.new(1, 0.5, 0.2).Friction)
+        local ok, err = pcall(function() workspace:Raycast(1, 2) end)
+        print(ok, err)
+    "#);
+    assert_eq!(out[0], "true 1 49 RaycastResult 1 Enum.Material.Plastic");
+    assert_eq!(out[1], "true true true");
+    assert_eq!(out[2], "2");
+    assert_eq!(out[3], "RaycastParams OverlapParams 0.5");
+    assert!(
+        out[4].starts_with("false")
+            && out[4].contains("invalid argument #1 to 'Raycast' (Vector3 expected, got number)"),
+        "{}",
+        out[4]
+    );
+}
+
+#[test]
+fn physics_groups_and_custom_properties() {
+    let out = run(r#"
+        local PS = game:GetService("PhysicsService")
+        PS:RegisterCollisionGroup("Ghosts")
+        PS:CollisionGroupSetCollidable("Ghosts", "Default", false)
+        print(PS:IsCollisionGroupRegistered("Ghosts"), PS:CollisionGroupsAreCollidable("Ghosts", "Default"), PS:GetMaxCollisionGroups())
+        print(pcall(function() PS:RegisterCollisionGroup("Ghosts") end))
+        local p = Instance.new("Part")
+        p.CustomPhysicalProperties = PhysicalProperties.new(2, 0.5, 0.75)
+        print(p.CustomPhysicalProperties.Density, p.CustomPhysicalProperties.Elasticity)
+        p.Parent = workspace
+        p.Anchored = true
+        print(p:IsGrounded(), p:GetPivot().Position == p.Position)
+        p:PivotTo(CFrame.new(0, 7, 0))
+        print(p.Position.Y)
+    "#);
+    assert_eq!(out[0], "true false 32");
+    assert!(
+        out[1].contains("Ghosts is already a registered collision group."),
+        "{}",
+        out[1]
+    );
+    assert_eq!(out[2], "2 0.75");
+    assert_eq!(out[3], "true true");
+    assert_eq!(out[4], "7");
 }

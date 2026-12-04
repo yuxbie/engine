@@ -1,0 +1,5 @@
+{
+  "_comment": "Defaults the rbx-dom dump omits (it records zero values). class -> property -> value.",
+  "WeldConstraint": { "Enabled": true },
+  "NoCollisionConstraint": { "Enabled": true }
+}

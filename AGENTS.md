@@ -9,7 +9,7 @@ Read this first. It is short on purpose. Architecture: `docs/ARCHITECTURE.md`. P
    belongs in a data file.
 2. **Reflection says what exists, the registry says what is implemented.** A reflected function with
    no implementation must *fail loudly* (`X.Y is not implemented in Sentez Engine yet`). Never stub silently.
-3. **Layering is one-way**: `sn-types → sn-reflection → sn-dom → sn-luau / sn-render → sn-runtime →
+3. **Layering is one-way**: `sn-types → sn-reflection → sn-dom → sn-physics → sn-luau / sn-render → sn-runtime →
    sn-studio / sn-player / sn-cli`. A lower crate never imports a higher one. `sn-dom` knows nothing
    about Luau, rendering or egui.
 4. **Nothing talks to Roblox.** No Roblox URLs at runtime, no Roblox assets in the repo.
@@ -46,6 +46,9 @@ SN_SHOTS_DIR=shots cargo test -p sn-render --features gpu --test gpu_render   # 
 | Script editor completion data the API dump lacks (libraries, globals, signatures) | `data/config/script_types.toml`; editor colours in `data/theme/luau_syntax.toml` |
 | Change a material's look / behaviour | `data/materials/materials.toml`; textures: `data/materials/sources.toml` + `scripts/fetch-materials.sh` |
 | Change render quality levels / atmosphere | `data/config/render_quality.toml`; shaders in `sn-render/src/gpu/shaders/` |
+| Tune physics, material density/friction, joint class mapping | `data/config/physics.toml`; engine in `crates/sn-physics/` (world, joints, queries, groups) |
+| Add a physics-facing Luau member | `sn-luau/src/api/physics_world.rs` (WorldRoot / PhysicsService) or `physics_part.rs` (BasePart) |
+| Fix a default the API dump omits | `data/api/default-overrides.json` |
 | Add a shared control                  | `sn-studio/src/ui/widgets/` (never hand-draw controls in a panel)                |
 | Add a shortcut without a menu entry   | `data/config/shortcuts.toml`                                                     |
 | Add a new-place template              | `data/templates/x.toml` + list it in `sn-project/src/templates.rs`               |

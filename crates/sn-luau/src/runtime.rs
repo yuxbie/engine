@@ -4,7 +4,7 @@ use crate::log::{LogKind, OutputLog};
 use crate::scheduler::{self, Scheduled, Wake};
 pub use crate::shared::RunMode;
 use crate::shared::Shared;
-use crate::{datatypes, signals};
+use crate::{datatypes, physics_step, signals};
 use mlua::{Function, Lua, MultiValue, Table, Value};
 use serde::Deserialize;
 use sn_dom::DataModel;
@@ -43,6 +43,7 @@ impl LuauRuntime {
         let lua = Lua::new();
         let shared = Shared::new(dm, log, mode);
         datatypes::install(&lua, &shared.db)?;
+        datatypes::install_physics(&lua, &shared)?;
 
         let native = lua.create_table()?;
         let s = shared.clone();
@@ -197,24 +198,25 @@ impl LuauRuntime {
         n
     }
 
-    /// One frame: RunService signals, due tasks, then DOM-event signals.
+    /// One frame: RunService signals around the physics step, due tasks, then DOM-event signals.
     pub fn step(&self, dt: f64) {
         let rs = self.shared.dm.borrow().find_service("RunService");
-        if let Some(rs) = rs {
-            let t = self.shared.time.get();
-            for (name, args) in [
-                ("Stepped", vec![t, dt]),
-                ("PreSimulation", vec![dt]),
-                ("Heartbeat", vec![dt]),
-                ("PostSimulation", vec![dt]),
-                ("RenderStepped", vec![dt]),
-            ] {
-                if signals::has_listeners(&self.shared, rs, name) {
-                    let args: MultiValue = args.into_iter().map(Value::Number).collect();
-                    signals::fire(&self.lua, &self.shared, rs, name, args);
-                }
+        let t = self.shared.time.get();
+        let fire = |name: &str, args: Vec<f64>| {
+            let Some(rs) = rs else { return };
+            if signals::has_listeners(&self.shared, rs, name) {
+                let args: MultiValue = args.into_iter().map(Value::Number).collect();
+                signals::fire(&self.lua, &self.shared, rs, name, args);
             }
+        };
+        fire("Stepped", vec![t, dt]);
+        fire("PreSimulation", vec![dt]);
+        if self.shared.mode.get() == RunMode::Play {
+            physics_step::advance(&self.lua, &self.shared, dt);
         }
+        fire("Heartbeat", vec![dt]);
+        fire("PostSimulation", vec![dt]);
+        fire("RenderStepped", vec![dt]);
         scheduler::step(&self.lua, &self.shared, dt);
         self.pump();
     }

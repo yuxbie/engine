@@ -9,6 +9,7 @@ license.workspace = true
 sn-types.workspace = true
 sn-reflection.workspace = true
 sn-dom.workspace = true
+sn-physics.workspace = true
 mlua.workspace = true
 thiserror.workspace = true
 toml.workspace = true

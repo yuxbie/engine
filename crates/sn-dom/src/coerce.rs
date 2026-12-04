@@ -42,6 +42,8 @@ pub fn coerce(prop: &str, ty: &ValueType, v: Variant) -> Result<Variant, DomErro
             ("Color3", v @ Variant::Color3(_)) => Ok(v),
             ("UDim", v @ Variant::UDim(_)) => Ok(v),
             ("UDim2", v @ Variant::UDim2(_)) => Ok(v),
+            ("PhysicalProperties", v @ Variant::PhysicalProperties(_)) => Ok(v),
+            ("PhysicalProperties", Variant::Nil) => Ok(Variant::PhysicalProperties(None)),
             // Types the engine doesn't model yet are stored verbatim so nothing is lost.
             (
                 "bool" | "int" | "int64" | "BrickColor" | "float" | "double" | "string" | "Content"

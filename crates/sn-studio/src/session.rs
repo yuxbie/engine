@@ -358,4 +358,37 @@ mod tests {
         s.stop();
         assert_eq!(s.dm.borrow().len(), n);
     }
+
+    #[test]
+    fn play_simulates_physics_and_stop_restores_the_scene() {
+        let mut s = EditorSession::new();
+        s.insert("Part");
+        let part = s.primary().unwrap();
+        let start = Variant::CFrame(sn_types::CFrame::from_position(sn_types::Vector3::new(
+            0.0, 50.0, 0.0,
+        )));
+        s.set_property(part, "CFrame", start.clone());
+        s.set_property(part, "Anchored", Variant::Bool(false));
+        s.tick(1.0);
+        assert_eq!(
+            s.dm.borrow().property(part, "CFrame"),
+            Some(start.clone()),
+            "no physics in edit mode"
+        );
+        s.play();
+        for _ in 0..30 {
+            s.tick(1.0 / 60.0);
+        }
+        let fallen =
+            s.dm.borrow()
+                .property(part, "CFrame")
+                .unwrap()
+                .as_cframe()
+                .unwrap()
+                .position
+                .y;
+        assert!(fallen < 45.0, "part fell during play, y = {fallen}");
+        s.stop();
+        assert_eq!(s.dm.borrow().property(part, "CFrame"), Some(start));
+    }
 }
