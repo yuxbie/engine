@@ -1,5 +1,6 @@
 use super::num;
 use super::vector::LVector3;
+use crate::number_format::component;
 use mlua::{
     Lua, MetaMethod, MultiValue, UserData, UserDataFields, UserDataMethods, UserDataRef, Value,
 };
@@ -142,10 +143,13 @@ impl UserData for LCFrame {
         );
         methods.add_meta_method(MetaMethod::ToString, |_, t, ()| {
             let p = t.0.position;
-            Ok(format!(
-                "{}, {}, {}, 1, 0, 0, 0, 1, 0, 0, 0, 1",
-                p.x, p.y, p.z
-            ))
+            let r = t.0.rotation;
+            let parts = [
+                p.x, p.y, p.z, r.x_axis.x, r.y_axis.x, r.z_axis.x, r.x_axis.y, r.y_axis.y,
+                r.z_axis.y, r.x_axis.z, r.y_axis.z, r.z_axis.z,
+            ];
+            let parts: Vec<String> = parts.into_iter().map(component).collect();
+            Ok(parts.join(", "))
         });
     }
 }

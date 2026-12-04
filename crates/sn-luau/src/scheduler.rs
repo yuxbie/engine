@@ -75,7 +75,7 @@ pub fn resume(lua: &Lua, shared: &Rc<Shared>, thread: Thread, args: impl IntoLua
                 _ => {}
             }
         }
-        Err(e) => shared.log(LogKind::Error, e.to_string()),
+        Err(e) => shared.log(LogKind::Error, crate::error_text::roblox_message(&e)),
     }
     let _ = lua;
 }

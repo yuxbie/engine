@@ -15,6 +15,8 @@ struct PlaceFile {
     format: String,
     version: u32,
     api_version: String,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    metadata: BTreeMap<String, String>,
     children: Vec<Node>,
 }
 
@@ -58,6 +60,7 @@ pub fn to_json(dm: &DataModel) -> Result<String, ProjectError> {
         format: FORMAT.into(),
         version: VERSION,
         api_version: dm.db().version.clone(),
+        metadata: dm.all_metadata().clone(),
         children: dm
             .children(dm.root())
             .iter()
@@ -78,6 +81,7 @@ pub fn selection_to_json(dm: &DataModel, ids: &[InstanceId]) -> Result<String, P
         format: MODEL_FORMAT.into(),
         version: VERSION,
         api_version: dm.db().version.clone(),
+        metadata: BTreeMap::new(),
         children: ids.iter().filter_map(|id| to_node(dm, *id)).collect(),
     };
     Ok(serde_json::to_string_pretty(&file)?)
@@ -149,6 +153,9 @@ pub fn from_json(db: Arc<ClassDb>, json: &str) -> Result<(DataModel, Vec<String>
     let mut dm = DataModel::empty(db);
     let root = dm.root();
     let mut warnings = Vec::new();
+    for (k, v) in file.metadata {
+        dm.set_metadata(&k, Some(v));
+    }
     for node in file.children {
         build(&mut dm, node, root, &mut warnings);
     }
@@ -183,6 +190,15 @@ mod tests {
         let f = dm2.find_first_child(ws2, "Floor", false).unwrap();
         assert_eq!(dm2.property(f, "Anchored"), Some(Variant::Bool(true)));
         assert_eq!(to_json(&dm2).unwrap(), json);
+    }
+
+    #[test]
+    fn metadata_survives_a_save_and_load() {
+        let db = sn_reflection::embedded();
+        let mut dm = DataModel::new(db.clone());
+        dm.set_metadata("collision_groups", Some("x".into()));
+        let (back, _) = from_json(db, &to_json(&dm).unwrap()).unwrap();
+        assert_eq!(back.metadata("collision_groups"), Some("x"));
     }
 
     #[test]

@@ -10,6 +10,12 @@ pub struct CollisionGroups {
     version: u64,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
+struct GroupData {
+    names: Vec<String>,
+    non_collidable: Vec<(u32, u32)>,
+}
+
 fn key(a: u32, b: u32) -> (u32, u32) {
     (a.min(b), a.max(b))
 }
@@ -22,6 +28,44 @@ impl CollisionGroups {
             limit: limit.min(32),
             version: 0,
         }
+    }
+
+    /// The table as saved in a place file (`DataModel` metadata).
+    pub fn to_data(&self) -> String {
+        let data = GroupData {
+            names: self
+                .names
+                .iter()
+                .map(|n| n.clone().unwrap_or_default())
+                .collect(),
+            non_collidable: self.non_collidable.iter().copied().collect(),
+        };
+        toml::to_string(&data).expect("group table serialises")
+    }
+
+    /// Restores a table written by [`to_data`]; the default group keeps its configured name.
+    pub fn load_data(&mut self, text: &str) -> Result<(), String> {
+        let data: GroupData = toml::from_str(text).map_err(|e| e.to_string())?;
+        let default = self.names[0].clone();
+        self.names = data
+            .names
+            .into_iter()
+            .take(self.limit)
+            .map(|n| (!n.is_empty()).then_some(n))
+            .collect();
+        if self.names.is_empty() {
+            self.names.push(default);
+        } else {
+            self.names[0] = default;
+        }
+        self.non_collidable = data
+            .non_collidable
+            .into_iter()
+            .filter(|(a, b)| self.name_of(*a).is_some() && self.name_of(*b).is_some())
+            .map(|(a, b)| key(a, b))
+            .collect();
+        self.version += 1;
+        Ok(())
     }
 
     pub fn version(&self) -> u64 {
@@ -134,6 +178,24 @@ impl CollisionGroups {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn table_round_trips_through_place_data() {
+        let mut g = CollisionGroups::new("Default", 32);
+        g.register("Players").unwrap();
+        g.register("Props").unwrap();
+        g.unregister("Players").unwrap();
+        g.register("Enemies").unwrap();
+        g.set_collidable("Props", "Enemies", false).unwrap();
+        let mut back = CollisionGroups::new("Default", 32);
+        back.load_data(&g.to_data()).unwrap();
+        assert_eq!(back.id_of("Props"), g.id_of("Props"));
+        assert_eq!(back.id_of("Enemies"), g.id_of("Enemies"));
+        assert_eq!(back.id_of("Players"), None);
+        let (p, e) = (back.id_of("Props").unwrap(), back.id_of("Enemies").unwrap());
+        assert!(!back.collidable(p, e));
+        assert!(back.collidable(0, p));
+    }
 
     #[test]
     fn register_limit_and_collidable() {

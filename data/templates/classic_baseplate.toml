@@ -1,0 +1,32 @@
+name = "Classic Baseplate"
+description = "Studio's Classic Baseplate: 512x20x512 grey plate, no spawn point, no Lighting children."
+
+[[set]]
+path = "Workspace.Camera"
+[set.props]
+CFrame = [-30.734314, 16.456863, 14.594533, 0.71446794, 0.19519782, -0.67188793, 0.0, 0.9602951, 0.27898628, 0.69966817, -0.19932675, 0.68610007]
+Focus = [-29.390537, 15.8988905, 13.222332, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+
+[[set]]
+path = "Workspace.Terrain"
+[set.props]
+WaterColor = [12, 84, 92]
+
+[[set]]
+path = "Lighting"
+[set.props]
+Ambient = [138, 138, 138]
+Brightness = 2.0
+
+[[instance]]
+parent = "Workspace"
+class = "Part"
+[instance.props]
+Name = "Baseplate"
+Anchored = true
+Locked = true
+Size = [512, 20, 512]
+Position = [0, -10, 0]
+Color = [99, 95, 98]
+TopSurface = "Smooth"
+BottomSurface = "Studs"

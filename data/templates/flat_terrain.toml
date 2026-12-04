@@ -1,0 +1,34 @@
+name = "Flat Terrain"
+description = "Studio's Flat Terrain: Camera and Terrain only, no Baseplate or SpawnLocation (terrain voxels arrive with the terrain editor)."
+
+[[set]]
+path = "Workspace.Camera"
+[set.props]
+CFrame = [58.453537, 31.631641, -219.4025, -0.11296367, 0.26742166, -0.9569352, 0.0, 0.96309996, 0.26914442, 0.9935991, 0.030403541, -0.10879531]
+Focus = [60.367405, 31.093353, -219.1849, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+
+[[set]]
+path = "Workspace.Terrain"
+[set.props]
+WaterColor = [12, 84, 92]
+
+[[set]]
+path = "Lighting"
+[set.props]
+Ambient = [70, 70, 70]
+OutdoorAmbient = [70, 70, 70]
+Brightness = 3.0
+FogColor = [192, 192, 192]
+
+[[instance]]
+parent = "Lighting"
+class = "Sky"
+
+[[instance]]
+parent = "Lighting"
+class = "Atmosphere"
+[instance.props]
+Color = [199, 199, 199]
+Decay = [106, 112, 125]
+Density = 0.3
+Offset = 0.25

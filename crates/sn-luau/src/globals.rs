@@ -85,7 +85,7 @@ pub fn install(lua: &Lua, shared: &Rc<Shared>, prelude: &Table) -> mlua::Result<
     g.set("tick", time)?;
 
     // task library & friends, implemented in Luau.
-    for name in ["task", "wait", "spawn", "delay"] {
+    for name in ["task", "wait", "spawn", "delay", "pcall", "xpcall"] {
         g.set(name, prelude.get::<Value>(name)?)?;
     }
     Ok(())

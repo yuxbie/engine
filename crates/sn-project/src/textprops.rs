@@ -7,9 +7,10 @@
 //! | Color3        | `[r, g, b]` in 0..=255             |
 //! | UDim2         | `[xs, xo, ys, yo]`                 |
 //! | Enum          | the item name, e.g. `"Plastic"`    |
-//! | CFrame        | `[x, y, z]` (position only)        |
+//! | CFrame        | `[x, y, z]` or the 12 numbers `x y z R00 R01 R02 R10 R11 R12 R20 R21 R22` |
 
 use sn_reflection::{ClassDb, ValueCategory};
+use sn_types::glam::{Mat3, Vec3};
 use sn_types::{CFrame, Color3, EnumValue, UDim2, Variant, Vector2, Vector3};
 
 fn nums(v: &toml::Value) -> Option<Vec<f32>> {
@@ -63,8 +64,19 @@ pub fn parse(db: &ClassDb, class: &str, prop: &str, raw: &toml::Value) -> Result
             Variant::UDim2(UDim2::new(n[0], n[1] as i32, n[2], n[3] as i32))
         }
         "CFrame" => {
-            let n = nums(raw).filter(|n| n.len() == 3).ok_or_else(bad)?;
-            Variant::CFrame(CFrame::from_position(Vector3::new(n[0], n[1], n[2])))
+            let n = nums(raw)
+                .filter(|n| n.len() == 3 || n.len() == 12)
+                .ok_or_else(bad)?;
+            let position = Vector3::new(n[0], n[1], n[2]);
+            if n.len() == 3 {
+                Variant::CFrame(CFrame::from_position(position))
+            } else {
+                let col = |i: usize| Vec3::new(n[3 + i], n[6 + i], n[9 + i]);
+                Variant::CFrame(CFrame {
+                    position,
+                    rotation: Mat3::from_cols(col(0), col(1), col(2)),
+                })
+            }
         }
         other => {
             return Err(format!(

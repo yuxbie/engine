@@ -20,7 +20,21 @@ fn rotation_from(deg: Vector3) -> Mat3 {
     )
 }
 
+/// `Workspace.CurrentCamera`: the assigned camera while it is still a Camera in the place,
+/// otherwise the first Camera child of Workspace (what Studio's loader restores).
+fn current_camera(dm: &DataModel, id: InstanceId) -> Option<Variant> {
+    if let Some(Variant::Ref(Some(cam))) = dm.instance(id)?.props.get("CurrentCamera") {
+        if dm.exists(*cam) && dm.is_a(*cam, "Camera") && dm.is_descendant_of(*cam, id) {
+            return Some(Variant::Ref(Some(*cam)));
+        }
+    }
+    Some(Variant::Ref(dm.find_first_child_of_class(id, "Camera")))
+}
+
 pub fn get(dm: &DataModel, id: InstanceId, name: &str) -> Option<Variant> {
+    if name == "CurrentCamera" && dm.is_a(id, "Workspace") {
+        return current_camera(dm, id);
+    }
     if !matches!(name, "Position" | "Orientation" | "Rotation") || !dm.is_a(id, "BasePart") {
         return None;
     }
@@ -58,6 +72,32 @@ pub fn translate_set(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn new_place_has_camera_and_terrain_and_current_camera_points_at_it() {
+        let mut dm = DataModel::new(sn_reflection::embedded());
+        let ws = dm.find_service("Workspace").unwrap();
+        let cam = dm.find_first_child_of_class(ws, "Camera").expect("Camera");
+        assert!(dm.find_first_child_of_class(ws, "Terrain").is_some());
+        assert_eq!(
+            dm.property(ws, "CurrentCamera"),
+            Some(Variant::Ref(Some(cam)))
+        );
+        assert_eq!(dm.property(cam, "FieldOfView"), Some(Variant::Float(70.0)));
+        let other = dm.create("Camera").unwrap();
+        dm.set_parent(other, Some(ws)).unwrap();
+        dm.set_property(ws, "CurrentCamera", Variant::Ref(Some(other)))
+            .unwrap();
+        assert_eq!(
+            dm.property(ws, "CurrentCamera"),
+            Some(Variant::Ref(Some(other)))
+        );
+        dm.destroy(other);
+        assert_eq!(
+            dm.property(ws, "CurrentCamera"),
+            Some(Variant::Ref(Some(cam)))
+        );
+    }
 
     #[test]
     fn position_and_orientation_roundtrip_through_cframe() {

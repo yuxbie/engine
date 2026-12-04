@@ -1,3 +1,4 @@
+use crate::number_format::component;
 use mlua::{Lua, MetaMethod, UserData, UserDataFields, UserDataMethods, UserDataRef};
 use sn_types::Color3;
 
@@ -38,7 +39,12 @@ impl UserData for LColor3 {
             |_, (a, b): (UserDataRef<LColor3>, UserDataRef<LColor3>)| Ok(a.0 == b.0),
         );
         methods.add_meta_method(MetaMethod::ToString, |_, t, ()| {
-            Ok(format!("{}, {}, {}", t.0.r, t.0.g, t.0.b))
+            Ok(format!(
+                "{}, {}, {}",
+                component(t.0.r),
+                component(t.0.g),
+                component(t.0.b)
+            ))
         });
     }
 }

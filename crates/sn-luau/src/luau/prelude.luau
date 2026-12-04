@@ -79,7 +79,52 @@ function methods.Debris.AddItem(self, item, lifetime)
 	end)
 end
 
+---------------------------------------------------------------------------------- pcall / xpcall
+-- Errors raised by Rust callbacks reach Luau with mlua's "runtime error: " prefix and a
+-- traceback; Roblox scripts only ever see the bare message.
+local rawpcall, rawxpcall = pcall, xpcall
+
+local function clean(e)
+	if type(e) == "userdata" then
+		local text = tostring(e)
+		if string.sub(text, 1, 15) ~= "runtime error: " then
+			return e
+		end
+		e = text
+	end
+	if type(e) ~= "string" then
+		return e
+	end
+	if string.sub(e, 1, 15) == "runtime error: " then
+		e = string.sub(e, 16)
+	end
+	local at = string.find(e, "\nstack traceback:", 1, true)
+	if at then
+		e = string.sub(e, 1, at - 1)
+	end
+	return e
+end
+
+local function settle(ok, ...)
+	if ok then
+		return true, ...
+	end
+	return false, clean((...))
+end
+
+local function safe_pcall(f, ...)
+	return settle(rawpcall(f, ...))
+end
+
+local function safe_xpcall(f, handler, ...)
+	return rawxpcall(f, function(e)
+		return handler(clean(e))
+	end, ...)
+end
+
 return {
+	pcall = safe_pcall,
+	xpcall = safe_xpcall,
 	task = task,
 	wait = wait,
 	spawn = legacy_spawn,
