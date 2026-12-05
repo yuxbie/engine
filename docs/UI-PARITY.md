@@ -83,3 +83,14 @@ Done. Checklist, GPU verification and reference notes: `docs/RENDERER.md`.
 ## Phase 4 (remaining UI) - status
 
 Not started in this round. Still open, unchanged from the table above: shared widgets for menu bar / ribbon / tabs / status bar / Output / dock tabs / context menus, Output context filter, Properties reference picker / slider rows / per-row reset / BrickColor, Font, NumberRange, Rect, Ray editors, gizmo soft-snap / free drag / collision-aware drag, Command Bar, Customize Shortcuts, Studio Settings, and the side-by-side screenshot scan. Rows marked partial / not built above are therefore still partial / not built.
+
+## Session update (Phase 1 status)
+
+Phase 1 was **not started** in this session; every row marked partial / open above is still partial / open
+(shared widgets for menus, ribbon and tabs; Output context filter; Properties reference picker, sliders,
+per-row reset and the extra editors; gizmo soft snap and free drag; Command Bar; Customize Shortcuts;
+Studio Settings; side-by-side screenshot scan). The reference's own UI notes (`docs/UI-PARITY.md`,
+`docs/STUDIO-PANELS.md`) were read for this: it additionally has a start page, a template picker, panel
+pop-out buttons and a status bar kept on purpose; the open items are tracked in `docs/GAPS.md` section D.
+Done this session on the viewport side: the Camera instance follows the editor camera (and the reverse),
+and Play draws through the Camera instance.
