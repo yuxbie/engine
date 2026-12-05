@@ -3,6 +3,7 @@
 use super::geometry::SHAPES;
 use super::instances::Batches;
 use super::resources::{QualityBound, Resources};
+use super::stats::{GpuTimer, PASS_POST, PASS_SCENE, PASS_SHADOW};
 use super::targets::Targets;
 use wgpu::*;
 
@@ -12,6 +13,7 @@ pub struct FramePlan<'a> {
     pub targets: &'a Targets,
     pub batches: &'a Batches,
     pub shadows: bool,
+    pub timer: Option<&'a GpuTimer>,
 }
 
 fn bind_geometry<'a>(pass: &mut RenderPass<'a>, res: &'a Resources) {
@@ -41,7 +43,7 @@ fn shadow_pass(enc: &mut CommandEncoder, plan: &FramePlan) {
             }),
             stencil_ops: None,
         }),
-        timestamp_writes: None,
+        timestamp_writes: plan.timer.map(|t| t.writes(PASS_SHADOW)),
         occlusion_query_set: None,
     });
     pass.set_pipeline(&plan.quality.pipelines.shadow);
@@ -86,7 +88,7 @@ fn scene_pass(enc: &mut CommandEncoder, plan: &FramePlan) {
             }),
             stencil_ops: None,
         }),
-        timestamp_writes: None,
+        timestamp_writes: plan.timer.map(|t| t.writes(PASS_SCENE)),
         occlusion_query_set: None,
     });
     pass.set_bind_group(0, &plan.quality.scene_bind, &[]);
@@ -120,7 +122,7 @@ fn post_pass(enc: &mut CommandEncoder, plan: &FramePlan) {
             },
         })],
         depth_stencil_attachment: None,
-        timestamp_writes: None,
+        timestamp_writes: plan.timer.map(|t| t.writes(PASS_POST)),
         occlusion_query_set: None,
     });
     pass.set_pipeline(&plan.quality.pipelines.post);
@@ -137,5 +139,35 @@ pub fn encode(device: &Device, plan: &FramePlan) -> CommandBuffer {
     }
     scene_pass(&mut enc, plan);
     post_pass(&mut enc, plan);
+    if let Some(timer) = plan.timer {
+        timer.resolve(&mut enc, [plan.shadows, true, true]);
+    }
     enc.finish()
+}
+
+/// Draw calls and triangles the plan issues.
+pub fn tally(plan: &FramePlan) -> (u32, u64) {
+    let b = plan.batches;
+    let tris = |shape: usize, n: u64| (plan.res.geometry.ranges[shape].len() as u64 / 3) * n;
+    let mut draws = 2u32;
+    let mut triangles = 0u64;
+    for i in 0..SHAPES.len() {
+        let n = b.opaque[i].len() as u64;
+        if n > 0 {
+            let passes = if plan.shadows { 2 } else { 1 };
+            draws += passes;
+            triangles += tris(i, n) * passes as u64;
+        }
+    }
+    for &(_, shape) in &b.transparent {
+        draws += 1;
+        triangles += tris(shape, 1);
+    }
+    if plan.shadows {
+        for &i in &b.transparent_casters {
+            draws += 1;
+            triangles += tris(b.transparent[i].1, 1);
+        }
+    }
+    (draws, triangles)
 }

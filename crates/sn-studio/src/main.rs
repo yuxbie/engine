@@ -2,16 +2,20 @@
 
 mod actions;
 mod app;
+mod bench;
 mod chrome;
 mod cli;
 mod config;
 mod dialogs;
 mod dock;
 mod gizmo;
+mod gpu_setup;
 mod gpu_viewport;
 mod panels;
 mod parenting;
+mod perf;
 mod scene_texture;
+mod scene_update;
 mod script_editor;
 mod script_links;
 mod session;
@@ -33,6 +37,13 @@ fn main() -> eframe::Result<()> {
     if packed {
         return sn_player::run();
     }
+    if std::env::args().nth(1).as_deref() == Some("bench") {
+        if let Err(e) = bench::run(std::env::args().skip(2)) {
+            eprintln!("sn-studio bench: {e}");
+            std::process::exit(2);
+        }
+        return Ok(());
+    }
     let args = match cli::parse(std::env::args().skip(1)) {
         Ok(a) => a,
         Err(e) => {
@@ -53,6 +64,7 @@ fn main() -> eframe::Result<()> {
             .with_min_inner_size([900.0, 560.0])
             .with_title(WINDOW_TITLE),
         renderer: eframe::Renderer::Wgpu,
+        wgpu_options: gpu_setup::configuration(),
         depth_buffer: 0,
         multisampling: 0,
         ..Default::default()

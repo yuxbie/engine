@@ -4,7 +4,9 @@
 use crate::scene_texture::{scene_key, view_key};
 use egui::{Color32, Painter, Rect};
 use egui_wgpu::RenderState;
-use sn_render::gpu::{default_level, level, max_msaa, GpuRenderer};
+use sn_render::gpu::{
+    default_level, describe_adapter, level, max_msaa, AdapterReport, FrameStats, GpuRenderer,
+};
 use sn_render::{Camera, Scene};
 
 pub struct GpuViewport {
@@ -13,6 +15,7 @@ pub struct GpuViewport {
     texture: Option<egui::TextureId>,
     generation: u64,
     drawn: Option<(u64, u64)>,
+    report: AdapterReport,
 }
 
 impl GpuViewport {
@@ -27,13 +30,23 @@ impl GpuViewport {
             wanted,
             max_msaa(&state.adapter),
         );
+        let report = describe_adapter(&state.adapter.get_info());
         Self {
             state,
             renderer,
             texture: None,
             generation: u64::MAX,
             drawn: None,
+            report,
         }
+    }
+
+    pub fn report(&self) -> &AdapterReport {
+        &self.report
+    }
+
+    pub fn frame_stats(&self) -> &FrameStats {
+        self.renderer.stats()
     }
 
     pub fn quality_name(&self) -> &str {

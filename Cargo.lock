@@ -2731,6 +2731,7 @@ dependencies = [
  "serde_json",
  "sn-dom",
  "sn-luau",
+ "sn-physics",
  "sn-player",
  "sn-project",
  "sn-reflection",

@@ -13,6 +13,7 @@ path = "src/main.rs"
 sn-types.workspace = true
 sn-reflection.workspace = true
 sn-dom.workspace = true
+sn-physics.workspace = true
 sn-luau.workspace = true
 sn-project.workspace = true
 sn-player = { path = "../sn-player" }

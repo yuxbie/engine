@@ -1,0 +1,2 @@
+# Substrings (lower case) of adapter names that are software rasterizers, in addition to the reported device type.
+software_names = ["llvmpipe", "lavapipe", "swiftshader", "softpipe", "(warp)", "basic render"]

@@ -14,6 +14,7 @@ impl StudioApp {
             playing: s.is_playing(),
             has_selection: !s.selection.is_empty(),
             has_clipboard: !s.clipboard.is_empty(),
+            stats_shown: self.viewport.perf.show,
             tool: s.tool,
             open_panels: config::layout()
                 .iter()
@@ -54,6 +55,7 @@ impl StudioApp {
             "edit.anchor" => s.toggle_flag_on_selection("Anchored"),
             "edit.lock" => s.toggle_flag_on_selection("Locked"),
             "view.focus" => s.focus_request = true,
+            "view.stats" => self.viewport.perf.show = !self.viewport.perf.show,
             "test.play" => s.play(),
             "test.stop" => s.stop(),
             "help.about" => self.dialog = Some(Dialog::about()),
