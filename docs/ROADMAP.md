@@ -77,3 +77,38 @@ These were not started; nothing in the code claims otherwise. Order of attack su
 | F  Toolbox, terrain editor, plugin API, type analysis | not started |
 | G  rbxl/rbxm/rbxlx import, Rojo folders, saved Ref properties, TweenService, Sound, DataStore, particles, Lighting effects | not started |
 | H  Client/Server VMs, UDP networking, `.snpak`, Steamworks, screenshot diffs, benchmarks | not started |
+
+## Phase 0 checklist (scan and debts)
+
+| Item | Status |
+|---|---|
+| 0a Reference scan written to `docs/GAPS.md` (Roblox-bound items separated) | done as a module-level survey, not a line-by-line read of 559k lines; GAPS.md says so |
+| 0a Every non-Roblox gap implemented | **not done**: only the items marked done in GAPS.md (this session ran out of its tool budget; the rest is listed as open there) |
+| 0b `Workspace.Camera` in Explorer / Properties, `workspace.CurrentCamera` returns it | done (unit-tested) |
+| 0b Edit mode: editor camera <-> Camera CFrame/Focus both ways; Play: viewport follows the Camera instance | done (unit-tested; Play viewport not looked at in a real window) |
+| 0b `FieldOfView` drives the editor view | not done (editor camera uses the style constant 70 = Studio default) |
+| 0b Templates Baseplate / Classic Baseplate / Flat Terrain / Empty with Camera, Terrain, Lighting children as Studio | done (tested). Flat Terrain has no voxels (no terrain yet); Roblox-hosted textures omitted |
+| 0b File > New template picker | not done (opens the first template) |
+| 0c Simulation tests for BallSocket, Prismatic, Cylindrical, Spring, Rope, Rod | done |
+| 0c `Massless` affects mass | done (tested) |
+| 0c Collision groups saved/loaded in `.snplace` | done (tested, incl. Luau `PhysicsService` after load) |
+| 0c Physics benchmark | done, below |
+| 0d Roblox error text incl. `pcall` / `xpcall` | done (tested); stack block not emitted |
+| 0d `%g` output of Vector3 / Vector2 / CFrame / Color3 / UDim | done (tested) |
+
+### Physics benchmark (`cargo run --release -p sn-physics --example bench`)
+
+2 vCPU sandbox, boxes of 2 studs dropped as a grid on a floor, 300 frames of 1/60 s (four 240 Hz sub-steps per frame):
+
+| boxes | mean ms | p95 ms | max ms |
+|---|---|---|---|
+| 100 | 1.14 | 2.00 | 2.23 |
+| 500 | 9.71 | 13.73 | 15.39 |
+| 1000 | 22.03 | 28.15 | 38.31 |
+| 2000 | 45.81 | 56.33 | 64.51 |
+
+Up to about 500 simultaneously awake dynamic parts the step fits a 60 fps frame on this machine; 1000 does not. Nothing has been optimised yet (no island-level sleeping tuning, no stepping-rate scaling).
+
+## Phase 1 (UI), Phase 2 (M4 player/character/camera) and Phase 3
+
+**Not started in this session.** Their items are unchanged from the tables above and from `docs/UI-PARITY.md`; the engine has no Players/Character/Humanoid/animation/import code yet, so no part of Phase 2 is claimed. The remaining work, split into reference-derived items, is `docs/GAPS.md` (sections C, D, E).
