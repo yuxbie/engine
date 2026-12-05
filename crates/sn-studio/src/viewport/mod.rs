@@ -3,10 +3,12 @@
 mod camera_input;
 mod camera_sync;
 mod outline;
+mod stats_overlay;
 mod transform_tool;
 
 use crate::gizmo::View;
 use crate::gpu_viewport::GpuViewport;
+use crate::perf::Perf;
 use crate::scene_texture::SceneTexture;
 use crate::session::EditorSession;
 use camera_sync::CameraSync;
@@ -23,11 +25,14 @@ pub struct Viewport {
     tool: TransformTool,
     camera_sync: CameraSync,
     game_view: Camera,
+    pub perf: Perf,
 }
 
 impl Viewport {
     pub fn attach_gpu(&mut self, state: egui_wgpu::RenderState) {
-        self.gpu = Some(GpuViewport::new(state));
+        let gpu = GpuViewport::new(state);
+        self.perf.adapter = Some(gpu.report().clone());
+        self.gpu = Some(gpu);
     }
 
     pub fn gpu_mut(&mut self) -> Option<&mut GpuViewport> {
@@ -53,7 +58,14 @@ impl Viewport {
             self.camera.clone()
         };
 
+        let extract_started = std::time::Instant::now();
         let scene = sn_render::extract(&s.dm.borrow());
+        self.perf
+            .extract
+            .push(extract_started.elapsed().as_secs_f32() * 1000.0);
+        self.perf.parts = scene.parts.len();
+        self.perf.selected = s.selection.len();
+        self.perf.gpu_path = self.gpu.is_some();
         match &mut self.gpu {
             Some(gpu) => gpu.paint(&painter, rect, &scene, &camera),
             None => self.scene_texture.paint(&painter, rect, &scene, &camera),
@@ -78,6 +90,12 @@ impl Viewport {
                     None => {}
                 }
             }
+        }
+        if let Some(gpu) = &self.gpu {
+            self.perf.render = Some(gpu.frame_stats().clone());
+        }
+        if self.perf.show {
+            stats_overlay::paint(&painter, rect, &self.perf);
         }
         painter.text(
             rect.left_top() + egui::vec2(8.0, 6.0),

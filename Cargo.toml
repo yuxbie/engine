@@ -43,3 +43,21 @@ opt-level = 1
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# Render, physics and viewport code is hot even in debug builds.
+[profile.dev.package.sn-render]
+opt-level = 2
+[profile.dev.package.sn-physics]
+opt-level = 2
+[profile.dev.package.sn-dom]
+opt-level = 2
+[profile.dev.package.sn-studio]
+opt-level = 2
+[profile.dev.package.rapier3d]
+opt-level = 2
+[profile.dev.package.parry3d]
+opt-level = 2
+[profile.dev.package.nalgebra]
+opt-level = 2
+[profile.dev.package.wgpu-core]
+opt-level = 2

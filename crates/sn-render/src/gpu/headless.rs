@@ -11,6 +11,7 @@ pub struct Headless {
     pub renderer: GpuRenderer,
     pub adapter_name: String,
     pub backend: wgpu::Backend,
+    pub report: super::adapter::AdapterReport,
     device: Arc<wgpu::Device>,
     queue: Arc<wgpu::Queue>,
 }
@@ -43,7 +44,7 @@ impl Headless {
         let (device, queue) = pollster::block_on(adapter.request_device(
             &wgpu::DeviceDescriptor {
                 label: Some("sn-headless"),
-                required_features: wgpu::Features::empty(),
+                required_features: adapter.features() & wgpu::Features::TIMESTAMP_QUERY,
                 required_limits:
                     wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits()),
                 memory_hints: wgpu::MemoryHints::default(),
@@ -55,11 +56,18 @@ impl Headless {
         let renderer = GpuRenderer::new(device.clone(), queue.clone(), level, max_msaa(&adapter));
         Some(Self {
             renderer,
-            adapter_name: info.name,
+            adapter_name: info.name.clone(),
             backend: info.backend,
+            report: super::adapter::describe(&info),
             device,
             queue,
         })
+    }
+
+    /// Renders and waits for the GPU to finish (frame timing).
+    pub fn render_blocking(&mut self, scene: &Scene, camera: &Camera, width: u32, height: u32) {
+        self.renderer.render(scene, camera, width, height);
+        self.device.poll(wgpu::Maintain::Wait);
     }
 
     pub fn render_image(

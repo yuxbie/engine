@@ -265,6 +265,10 @@ shortcut = "F"
 action = "view.focus"
 
 [[menu.item]]
+label = "Render Stats"
+action = "view.stats"
+
+[[menu.item]]
 label = "Show View Selector"
 action = "view.selector"
 disabled = true

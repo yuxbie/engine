@@ -15,6 +15,7 @@ pub struct ActionContext {
     pub playing: bool,
     pub has_selection: bool,
     pub has_clipboard: bool,
+    pub stats_shown: bool,
     pub tool: Tool,
     pub open_panels: HashSet<String>,
 }
@@ -34,6 +35,10 @@ impl ActionContext {
             | "edit.copy" | "edit.group" | "edit.group_folder" | "edit.ungroup" => {
                 on(self.has_selection && !self.playing)
             }
+            "view.stats" => ActionState {
+                enabled: true,
+                checked: self.stats_shown,
+            },
             "edit.paste" | "edit.paste_into" => on(self.has_clipboard && !self.playing),
             "tool.select" | "tool.move" | "tool.scale" | "tool.rotate" | "tool.transform" => {
                 ActionState {
@@ -65,6 +70,7 @@ mod tests {
             playing,
             has_selection: false,
             has_clipboard: false,
+            stats_shown: false,
             tool: Tool::Select,
             open_panels: ["explorer".to_owned()].into(),
         }

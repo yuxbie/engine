@@ -15,7 +15,7 @@ use std::path::PathBuf;
 pub struct StudioApp {
     pub(crate) session: EditorSession,
     pub(crate) panels: Panels,
-    viewport: Viewport,
+    pub(crate) viewport: Viewport,
     pub(crate) dock: DockState<DockTab>,
     pub(crate) layout_saver: LayoutSaver,
     persist_layout: bool,
@@ -24,6 +24,7 @@ pub struct StudioApp {
     pub(crate) quit: bool,
     /// Stops the Play clock (headless screenshots).
     pub(crate) frozen: bool,
+    last_frame: Option<std::time::Instant>,
 }
 
 impl StudioApp {
@@ -44,12 +45,20 @@ impl StudioApp {
             dialog: None,
             quit: false,
             frozen: false,
+            last_frame: None,
         }
     }
 
     /// Switches the viewport from the CPU reference renderer to the wgpu one.
     pub fn attach_gpu(&mut self, state: egui_wgpu::RenderState) {
         self.viewport.attach_gpu(state);
+        if let Some(a) = &self.viewport.perf.adapter {
+            self.session
+                .info(format!("Graphics adapter: {}", a.summary()));
+            if let Some(w) = a.warning() {
+                self.session.log.push(sn_luau::LogKind::Warning, w, 0.0);
+            }
+        }
     }
 
     /// Restores the saved layout and keeps writing changes back; used by the real window only.
@@ -64,9 +73,21 @@ impl StudioApp {
 
     /// One editor frame: chrome, docked panels, dialogs, then the actions they requested.
     pub fn ui(&mut self, ctx: &egui::Context) {
+        let frame_started = std::time::Instant::now();
+        let since_last = self
+            .last_frame
+            .replace(frame_started)
+            .map(|t| frame_started.duration_since(t).as_secs_f32());
         let dt = ctx.input(|i| i.stable_dt) as f64;
         if !self.frozen {
+            let stepped = std::time::Instant::now();
             self.session.tick(dt);
+            if self.session.is_playing() {
+                self.viewport
+                    .perf
+                    .step
+                    .push(stepped.elapsed().as_secs_f32() * 1000.0);
+            }
         }
         self.session.prune();
         if self.session.is_playing() {
@@ -150,6 +171,14 @@ impl StudioApp {
         }
         if self.quit {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        let perf = &mut self.viewport.perf;
+        perf.ui.push(frame_started.elapsed().as_secs_f32() * 1000.0);
+        if let Some(gap) = since_last.filter(|g| *g < 0.25) {
+            perf.frame.push(gap * 1000.0);
+        }
+        if perf.show {
+            ctx.request_repaint_after(std::time::Duration::from_millis(500));
         }
     }
 }
