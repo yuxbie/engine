@@ -45,6 +45,8 @@ pub(crate) struct TrackedJoint {
 
 pub struct PhysicsWorld {
     pub(crate) cfg: Config,
+    /// (DataModel revision, group table version) right after the last sync or write-back; equal means nothing outside moved.
+    synced: Option<(u64, u64)>,
     pipeline: PhysicsPipeline,
     params: IntegrationParameters,
     islands: IslandManager,
@@ -100,6 +102,7 @@ impl PhysicsWorld {
             touching: HashSet::new(),
             no_collide: HashSet::new(),
             accumulator: 0.0,
+            synced: None,
             steps: 0,
         }
     }
@@ -410,14 +413,12 @@ impl PhysicsWorld {
     }
 
     fn write_back(&mut self, dm: &mut DataModel) {
-        let ids: Vec<InstanceId> = self.parts.keys().copied().collect();
         let mut fallen = Vec::new();
         let destroy_height = dm
             .find_service("Workspace")
             .map(|ws| part_state::float_prop(dm, ws, "FallenPartsDestroyHeight", -500.0))
             .unwrap_or(-500.0);
-        for id in ids {
-            let t = self.parts.get_mut(&id).expect("tracked");
+        for (&id, t) in self.parts.iter_mut() {
             let Some(body) = self.bodies.get(t.body) else {
                 continue;
             };
@@ -485,7 +486,9 @@ impl PhysicsWorld {
     /// Advances the simulation by `dt` wall-clock seconds in fixed steps and writes the result
     /// back to the DataModel. Returns the touch events produced.
     pub fn step(&mut self, dm: &mut DataModel, dt: f64) -> Vec<TouchEvent> {
-        self.sync(dm);
+        if self.synced != Some((dm.revision(), self.groups.version())) {
+            self.sync(dm);
+        }
         let h = 1.0 / self.cfg.step_hz;
         self.accumulator = (self.accumulator + dt).min(h * self.cfg.max_substeps_per_frame as f64);
         let gravity = Self::gravity(dm);
@@ -514,6 +517,7 @@ impl PhysicsWorld {
             return Vec::new();
         }
         self.write_back(dm);
+        self.synced = Some((dm.revision(), self.groups.version()));
         self.collect_touches()
     }
 

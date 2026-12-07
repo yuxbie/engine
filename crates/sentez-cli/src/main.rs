@@ -72,7 +72,7 @@ fn run(place: &str, seconds: f64) -> Result<(), String> {
         for l in game.log.since(printed) {
             println!("[{:?}] {}", l.kind, l.text);
         }
-        printed = game.log.len();
+        printed = game.log.total();
     }
     Ok(())
 }

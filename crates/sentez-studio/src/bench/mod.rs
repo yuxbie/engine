@@ -85,7 +85,8 @@ pub fn measure(parts: usize, gpu: &mut Option<Headless>, o: &Options) -> Row {
         extracted = sentez_render::extract(&dm);
     }
     row.extract_ms = ms(t) / 5.0;
-    row.idle_update_ms = crate::scene_update::idle_cost_ms(&dm, &mut extracted);
+    row.idle_update_ms =
+        crate::scene_update::idle_cost_ms(&dm, &mut crate::scene_update::SceneCache::default());
     if let Some(h) = gpu {
         let mut frames = Vec::new();
         let mut gpu_times = Vec::new();

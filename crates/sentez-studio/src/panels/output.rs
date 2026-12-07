@@ -10,6 +10,9 @@ const KINDS: [&str; 5] = ["All Messages", "Output", "Info", "Warnings", "Errors"
 pub struct Output {
     kind: usize,
     filter: String,
+    /// Indices into the log of the lines that pass the filters.
+    view: Vec<usize>,
+    view_key: Option<(u64, usize, String)>,
 }
 
 fn shown(kind: usize, line: LogKind) -> bool {
@@ -57,21 +60,31 @@ impl Output {
         ui.add_space(2.0);
         let needle = self.filter.to_lowercase();
         let font = FontId::monospace(config::theme().metrics.output_font_size);
-        let lines: Vec<_> = s
-            .log
-            .lines()
-            .into_iter()
-            .filter(|l| shown(self.kind, l.kind))
-            .filter(|l| needle.is_empty() || l.text.to_lowercase().contains(&needle))
-            .collect();
+        let key = (s.log.generation(), self.kind, needle);
+        if self.view_key.as_ref() != Some(&key) {
+            let (kind, needle) = (self.kind, &key.2);
+            self.view = s.log.with_lines(|lines| {
+                lines
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, l)| shown(kind, l.kind))
+                    .filter(|(_, l)| needle.is_empty() || l.text.to_lowercase().contains(needle))
+                    .map(|(i, _)| i)
+                    .collect()
+            });
+            self.view_key = Some(key);
+        }
         let mut open_request: Option<(String, usize)> = None;
         let row_h = ui.fonts(|f| f.row_height(&font)) + 1.0;
         ui.spacing_mut().item_spacing.y = 0.0;
         egui::ScrollArea::vertical()
             .stick_to_bottom(true)
             .auto_shrink([false, false])
-            .show_rows(ui, row_h, lines.len(), |ui, range| {
-                for line in &lines[range] {
+            .show_rows(ui, row_h, self.view.len(), |ui, range| {
+                let shown_lines: Vec<_> = s.log.with_lines(|lines| {
+                    self.view[range].iter().map(|&i| lines[i].clone()).collect()
+                });
+                for line in &shown_lines {
                     let link = crate::script_links::parse_location(&line.text);
                     let (rect, resp) = ui.allocate_exact_size(
                         egui::vec2(ui.available_width(), row_h),

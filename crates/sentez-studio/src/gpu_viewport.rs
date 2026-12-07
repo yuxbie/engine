@@ -1,13 +1,14 @@
 //! Shows the wgpu renderer's output in the viewport: the scene is drawn into an offscreen texture
 //! that is registered with egui_wgpu and painted as an image.
 
-use crate::scene_texture::{scene_key, view_key};
+use crate::scene_texture::view_key;
+use crate::scene_update::SceneView;
 use egui::{Color32, Painter, Rect};
 use egui_wgpu::RenderState;
 use sentez_render::gpu::{
     default_level, describe_adapter, level, max_msaa, AdapterReport, FrameStats, GpuRenderer,
 };
-use sentez_render::{Camera, Scene};
+use sentez_render::Camera;
 
 pub struct GpuViewport {
     state: RenderState,
@@ -80,18 +81,18 @@ impl GpuViewport {
         self.generation = self.renderer.generation();
     }
 
-    pub fn paint(&mut self, painter: &Painter, rect: Rect, scene: &Scene, camera: &Camera) {
+    pub fn paint(&mut self, painter: &Painter, rect: Rect, scene: &SceneView, camera: &Camera) {
         let ppp = painter.ctx().pixels_per_point();
         let size = [
             ((rect.width() * ppp).round() as u32).max(1),
             ((rect.height() * ppp).round() as u32).max(1),
         ];
         let key = (
-            scene_key(scene),
+            scene.key,
             view_key(camera, [size[0] as usize, size[1] as usize]),
         );
         if self.drawn != Some(key) || self.texture.is_none() {
-            self.renderer.render(scene, camera, size[0], size[1]);
+            self.renderer.render(scene.scene, camera, size[0], size[1]);
             self.drawn = Some(key);
         }
         if self.texture.is_none() || self.generation != self.renderer.generation() {

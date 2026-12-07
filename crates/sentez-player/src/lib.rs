@@ -43,15 +43,16 @@ impl eframe::App for Player {
                 let scene = sentez_render::extract(&self.game.dm.borrow());
                 sentez_render::egui_paint::paint(&painter, resp.rect, &scene, &self.camera);
                 if self.console {
-                    let lines = self.game.log.lines();
-                    let text = lines
-                        .iter()
-                        .rev()
-                        .take(14)
-                        .rev()
-                        .map(|l| l.text.as_str())
-                        .collect::<Vec<_>>()
-                        .join("\n");
+                    let text = self.game.log.with_lines(|lines| {
+                        lines
+                            .iter()
+                            .rev()
+                            .take(14)
+                            .rev()
+                            .map(|l| l.text.as_str())
+                            .collect::<Vec<_>>()
+                            .join("\n")
+                    });
                     painter.text(
                         resp.rect.left_top() + egui::vec2(8.0, 8.0),
                         egui::Align2::LEFT_TOP,

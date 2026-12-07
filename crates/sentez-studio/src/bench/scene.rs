@@ -23,7 +23,7 @@ pub fn build(parts: usize) -> DataModel {
     let glass = enum_item(&dm, "Material", "Glass");
     let brick = enum_item(&dm, "Material", "Brick");
     let ball = enum_item(&dm, "PartType", "Ball");
-    let mut set = |dm: &mut DataModel, id, name: &str, v: Variant| {
+    let set = |dm: &mut DataModel, id, name: &str, v: Variant| {
         dm.set_property(id, name, v).expect("benchmark property");
     };
     let floor = dm.create("Part").expect("Part");
