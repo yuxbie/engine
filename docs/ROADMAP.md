@@ -1,14 +1,14 @@
 # Roadmap
 
-Legend: ✅ done and tested · 🟡 partial · ⬜ planned. Measured with `sn parity` and `scripts/check.sh`.
+Legend: ✅ done and tested · 🟡 partial · ⬜ planned. Measured with `sentez parity` and `scripts/check.sh`.
 
 | M | Milestone | Status | Notes |
 |---|---|---|---|
-| M0 | Foundations: types, reflection, DOM, undo, Luau core, project format, templates, exe packing, editor skeleton, player, CLI | ✅ | 37/3186 reflected functions implemented (`sn parity`, unchanged since M0) |
+| M0 | Foundations: types, reflection, DOM, undo, Luau core, project format, templates, exe packing, editor skeleton, player, CLI | ✅ | 37/3186 reflected functions implemented (`sentez parity`, unchanged since M0) |
 | UI | Editor chrome ported from the reference layout: menu bar, top row + tabs, ribbon, egui_dock panels (Explorer / Properties / Output), Tabler icons, Studio-dark palette, headless screenshots | 🟡 | see docs/UI-PARITY.md |
-| M1 | wgpu renderer (depth buffer, PBR materials with CC0 pack, shadows, sky/atmosphere, MSAA, transparency, Neon/Glass), egui_wgpu viewport | ✅ | `sn_render::gpu`, see docs/RENDERER.md. Verified on lavapipe (headless + real window); not on a hardware GPU. Not in scope yet: clouds, water, light grid, HSR, occlusion |
+| M1 | wgpu renderer (depth buffer, PBR materials with CC0 pack, shadows, sky/atmosphere, MSAA, transparency, Neon/Glass), egui_wgpu viewport | ✅ | `sentez_render::gpu`, see docs/RENDERER.md. Verified on lavapipe (headless + real window); not on a hardware GPU. Not in scope yet: clouds, water, light grid, HSR, occlusion |
 | M2 | `.rbxl/.rbxm/.rbxlx` import, Rojo-style project folders, path-based Instance refs in `.snplace` | ⬜ | file formats only, no network |
-| M3 | Physics (rapier3d): anchoring, collisions, `Touched`, joints/constraints, `Raycast`, spatial queries, collision groups | ✅ | `crates/sn-physics`, checklist below |
+| M3 | Physics (rapier3d): anchoring, collisions, `Touched`, joints/constraints, `Raycast`, spatial queries, collision groups | ✅ | `crates/sentez-physics`, checklist below |
 | M4 | Players, Character, Humanoid (own controller), Camera, UserInputService/ContextActionService, Animator/Motor6D, own R15/R6 default avatar | ⬜ | CC0 assets, not Roblox's |
 | M5 | Client/Server VMs, RemoteEvent/RemoteFunction, replication filtering; then UDP networking for dedicated servers | ⬜ | |
 | M6 | GUI: ScreenGui/Frame/TextLabel/ImageLabel/Buttons, UILayouts, Billboard/SurfaceGui | ⬜ | |
@@ -54,7 +54,7 @@ Legend: ✅ done and tested · 🟡 partial · ⬜ planned. Measured with `sn pa
 
 ## Phase I (API parity) so far
 
-`sn parity` now reports the percentage (`Roblox API functions implemented: N/3186 (x%)`). Added in this round, each with a Luau test:
+`sentez parity` now reports the percentage (`Roblox API functions implemented: N/3186 (x%)`). Added in this round, each with a Luau test:
 `Instance` (FindFirstDescendant, GetDebugId, GetActor, IsPropertyModified, ResetPropertyToDefault), `Model` (GetBoundingBox, GetExtentsSize, MoveTo, TranslateBy), `HttpService` (JSONEncode/Decode (+Async), UrlEncode, GenerateGUID, GetHttpEnabled; requests fail with Roblox's "Http requests are not enabled" or `HttpError: ConnectFail`, never touching a network), `RunService` (BindToRenderStep, UnbindFromRenderStep, GetPhysicsStepId, IsResimulating, IsRunMode, IsTeamTest), and the physics members listed under Phase C.
 
 | Item | Status |
@@ -96,7 +96,7 @@ These were not started; nothing in the code claims otherwise. Order of attack su
 | 0d Roblox error text incl. `pcall` / `xpcall` | done (tested); stack block not emitted |
 | 0d `%g` output of Vector3 / Vector2 / CFrame / Color3 / UDim | done (tested) |
 
-### Physics benchmark (`cargo run --release -p sn-physics --example bench`)
+### Physics benchmark (`cargo run --release -p sentez-physics --example bench`)
 
 2 vCPU sandbox, boxes of 2 studs dropped as a grid on a floor, 300 frames of 1/60 s (four 240 Hz sub-steps per frame):
 

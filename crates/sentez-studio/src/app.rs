@@ -1,0 +1,190 @@
+use crate::actions::handle_shortcuts;
+use crate::chrome;
+use crate::config;
+use crate::dialogs::Dialog;
+use crate::dock::{self, DockCommand, DockTab, LayoutSaver, Viewer};
+use crate::panels::Panels;
+use crate::session::EditorSession;
+use crate::ui::{dock_style, rgb};
+use crate::ui_state::UiState;
+use crate::viewport::Viewport;
+use egui::{CentralPanel, Frame, Margin, TopBottomPanel};
+use egui_dock::{DockArea, DockState};
+use std::path::PathBuf;
+
+pub struct StudioApp {
+    pub(crate) session: EditorSession,
+    pub(crate) panels: Panels,
+    pub(crate) viewport: Viewport,
+    pub(crate) dock: DockState<DockTab>,
+    pub(crate) layout_saver: LayoutSaver,
+    persist_layout: bool,
+    pub(crate) ui_state: UiState,
+    pub(crate) dialog: Option<Dialog>,
+    pub(crate) quit: bool,
+    /// Stops the Play clock (headless screenshots).
+    pub(crate) frozen: bool,
+    last_frame: Option<std::time::Instant>,
+}
+
+impl StudioApp {
+    pub fn new(open: Option<PathBuf>) -> Self {
+        let mut session = EditorSession::new();
+        if let Some(p) = open {
+            session.open(p);
+        }
+        session.info("Sentez Engine Studio ready");
+        Self {
+            session,
+            panels: Panels::default(),
+            viewport: Viewport::default(),
+            dock: dock::default_state(),
+            layout_saver: LayoutSaver::default(),
+            persist_layout: false,
+            ui_state: UiState::default(),
+            dialog: None,
+            quit: false,
+            frozen: false,
+            last_frame: None,
+        }
+    }
+
+    /// Switches the viewport from the CPU reference renderer to the wgpu one.
+    pub fn attach_gpu(&mut self, state: egui_wgpu::RenderState) {
+        self.viewport.attach_gpu(state);
+        if let Some(a) = &self.viewport.perf.adapter {
+            self.session
+                .info(format!("Graphics adapter: {}", a.summary()));
+            if let Some(w) = a.warning() {
+                self.session.log.push(sentez_luau::LogKind::Warning, w, 0.0);
+            }
+        }
+    }
+
+    /// Restores the saved layout and keeps writing changes back; used by the real window only.
+    pub fn with_persistent_layout(mut self) -> Self {
+        if let Some(state) = dock::persist::load() {
+            self.dock = state;
+        }
+        self.layout_saver.remember(&self.dock);
+        self.persist_layout = true;
+        self
+    }
+
+    /// One editor frame: chrome, docked panels, dialogs, then the actions they requested.
+    pub fn ui(&mut self, ctx: &egui::Context) {
+        let frame_started = std::time::Instant::now();
+        let since_last = self
+            .last_frame
+            .replace(frame_started)
+            .map(|t| frame_started.duration_since(t).as_secs_f32());
+        let dt = ctx.input(|i| i.stable_dt) as f64;
+        if !self.frozen {
+            let stepped = std::time::Instant::now();
+            self.session.tick(dt);
+            if self.session.is_playing() {
+                self.viewport
+                    .perf
+                    .step
+                    .push(stepped.elapsed().as_secs_f32() * 1000.0);
+            }
+        }
+        self.session.prune();
+        if self.session.is_playing() {
+            ctx.request_repaint();
+        }
+        dock::sync_scripts(&mut self.dock, &self.session.open_scripts);
+        let mut triggered: Vec<String> = Vec::new();
+        let mut dock_commands: Vec<DockCommand> = Vec::new();
+        let actions = self.action_context();
+        triggered.extend(handle_shortcuts(ctx, &actions));
+        let state = |id: &str| actions.state(id);
+        let t = config::theme();
+        let (c, m) = (&t.colors, &t.metrics);
+        let margin = |v: [f32; 2]| Margin::symmetric(v[0], v[1]);
+        let title = self.session.title();
+
+        TopBottomPanel::top("menu")
+            .frame(
+                Frame::none()
+                    .fill(rgb(c.menu_bar))
+                    .inner_margin(margin(m.menu_margin)),
+            )
+            .show(ctx, |ui| {
+                triggered.extend(chrome::menu_bar(ui, &state, &title))
+            });
+        TopBottomPanel::top("top_row")
+            .frame(
+                Frame::none()
+                    .fill(rgb(c.panel))
+                    .inner_margin(margin(m.top_row_margin)),
+            )
+            .show(ctx, |ui| {
+                triggered.extend(chrome::top_row(ui, &mut self.ui_state, &state))
+            });
+        TopBottomPanel::top("ribbon")
+            .frame(
+                Frame::none()
+                    .fill(rgb(c.panel))
+                    .inner_margin(margin(m.ribbon_margin)),
+            )
+            .show(ctx, |ui| {
+                let mut controls = chrome::RibbonControls {
+                    pivot: &mut self.session.pivot,
+                    snap: &mut self.session.snap,
+                };
+                triggered.extend(chrome::ribbon(ui, self.ui_state.tab, &state, &mut controls))
+            });
+
+        CentralPanel::default()
+            .frame(Frame::none().fill(rgb(c.bg)))
+            .show(ctx, |ui| {
+                let style = dock_style(ui.style());
+                let mut viewer = Viewer {
+                    session: &mut self.session,
+                    panels: &mut self.panels,
+                    viewport: &mut self.viewport,
+                    commands: &mut dock_commands,
+                };
+                DockArea::new(&mut self.dock)
+                    .style(style)
+                    .show_close_buttons(true)
+                    .show_window_close_buttons(true)
+                    .show_window_collapse_buttons(false)
+                    .window_bounds(ui.ctx().screen_rect())
+                    .show_inside(ui, &mut viewer);
+            });
+        let screen = ctx.screen_rect();
+        for command in dock_commands {
+            dock::apply_command(&mut self.dock, command, screen);
+        }
+        if self.persist_layout {
+            self.layout_saver.tick(ctx, &self.dock);
+        }
+
+        if std::mem::take(&mut self.session.request_save_model) {
+            self.dialog = Some(Dialog::save_model());
+        }
+        self.dialogs(ctx);
+        for id in triggered {
+            self.run_action(&id);
+        }
+        if self.quit {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        let perf = &mut self.viewport.perf;
+        perf.ui.push(frame_started.elapsed().as_secs_f32() * 1000.0);
+        if let Some(gap) = since_last.filter(|g| *g < 0.25) {
+            perf.frame.push(gap * 1000.0);
+        }
+        if perf.show {
+            ctx.request_repaint_after(std::time::Duration::from_millis(500));
+        }
+    }
+}
+
+impl eframe::App for StudioApp {
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.ui(ctx);
+    }
+}

@@ -6,4 +6,4 @@ bash scripts/check-names.sh
 cargo fmt --all -- --check
 cargo check --workspace --all-targets
 cargo test --workspace
-cargo run -q -p sn-cli -- parity | sed -n 1p
+cargo run -q -p sentez-cli -- parity | sed -n 1p

@@ -21,14 +21,14 @@ Roblox asset downloads for the template textures (Baseplate `Texture`, Sky boxes
 
 | Item | Status | Notes |
 |---|---|---|
-| `Workspace.Camera` instance, `CurrentCamera`, editor camera sync (CFrame, Focus), game camera in Play | **done** | `sn-dom/virtual_props.rs`, `sn-studio/viewport/camera_sync.rs`, tested. Edit-mode `FieldOfView` is the Studio default 70 and is not yet driven from the instance |
+| `Workspace.Camera` instance, `CurrentCamera`, editor camera sync (CFrame, Focus), game camera in Play | **done** | `sentez-dom/virtual_props.rs`, `sentez-studio/viewport/camera_sync.rs`, tested. Edit-mode `FieldOfView` is the Studio default 70 and is not yet driven from the instance |
 | `Workspace.Terrain` in every place; Studio's Baseplate / Classic Baseplate / Flat Terrain / Empty templates (sizes, colours, Lighting Sky/Atmosphere/SunRays/Bloom/DepthOfField) | **done** | `data/templates/*.toml`, tested. Flat Terrain has no voxels yet (terrain editor, M8); Baseplate texture and Sky textures are Roblox assets |
 | Remaining default services of a Studio place (Chat, TextChatService, TweenService, AvatarSettings, ProximityPromptService, VoiceChatService, MaterialService, ...) | open | classes exist in the API dump; add to `default_services.toml` as their features land |
 | Path-based Instance references in saved places (`Attachment0`, `Part0`, `CurrentCamera` ...) | **open** | `Ref` properties are skipped by `place.rs`; constraints/welds do not survive Save/Open. M2 |
-| Constraint simulation tests: BallSocket, Prismatic, Cylindrical, Spring, Rope, Rod | **done** | `sn-physics/tests/constraints.rs`; Cylindrical was mapped to Prismatic and now has its own joint |
-| `Massless` | **done** | `sn-physics/src/massless.rs`, tested |
+| Constraint simulation tests: BallSocket, Prismatic, Cylindrical, Spring, Rope, Rod | **done** | `sentez-physics/tests/constraints.rs`; Cylindrical was mapped to Prismatic and now has its own joint |
+| `Massless` | **done** | `sentez-physics/src/massless.rs`, tested |
 | Collision groups saved in `.snplace` and loaded into Play | **done** | `DataModel::metadata("collision_groups")`, tested |
-| Physics frame-time benchmark | **done** | `cargo run --release -p sn-physics --example bench`, numbers in ROADMAP |
+| Physics frame-time benchmark | **done** | `cargo run --release -p sentez-physics --example bench`, numbers in ROADMAP |
 | Roblox error text (`Script:LINE: msg`, no `runtime error:` / traceback, also inside `pcall`/`xpcall`) | **done** | `error_text.rs`, prelude `pcall`, tested. The Output "Stack Begin / Stack End" block is not produced |
 | `%g` printing of Vector3 / Vector2 / CFrame (all 12 numbers) / Color3 / UDim | **done** | `number_format.rs`, tested. Script numbers use the Luau VM's own formatting |
 | Mesh parts, unions, EditableMesh/EditableImage, SurfaceAppearance | open | renderer draws MeshPart as a block |

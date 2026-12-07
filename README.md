@@ -5,11 +5,11 @@ Rust + egui, with **no dependency on Roblox** (no servers, no accounts, no CDN, 
 Games export as a single standalone executable you can ship on Steam, itch.io or anywhere else.
 
 ```sh
-cargo run --release -p sn-studio            # the editor
-cargo run -p sn-cli -- run examples/hello-world/game.snplace 3   # run a game headless
-cargo run -p sn-cli -- parity               # how much of the Roblox API exists
+cargo run --release -p sentez-studio            # the editor
+cargo run -p sentez-cli -- run examples/hello-world/game.snplace 3   # run a game headless
+cargo run -p sentez-cli -- parity               # how much of the Roblox API exists
 scripts/shots.sh                            # headless editor screenshots in shots/
-cargo build --release -p sn-player          # the executable that ships with your game
+cargo build --release -p sentez-player          # the executable that ships with your game
 ```
 
 Start with **[docs/PLAN.md](docs/PLAN.md)** (plan + analysis of the reference projects),

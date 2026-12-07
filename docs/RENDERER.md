@@ -1,12 +1,12 @@
 # Renderer (M1)
 
-Two backends consume the same contract (`sn_render::Scene` + `sn_render::Camera`):
+Two backends consume the same contract (`sentez_render::Scene` + `sentez_render::Camera`):
 
-* `sn_render::depth` — CPU reference renderer. Deterministic, used for headless editor screenshots and as the
+* `sentez_render::depth` — CPU reference renderer. Deterministic, used for headless editor screenshots and as the
   comparison baseline in tests.
-* `sn_render::gpu` (feature `gpu`) — the wgpu renderer used by the Studio viewport.
+* `sentez_render::gpu` (feature `gpu`) — the wgpu renderer used by the Studio viewport.
 
-## Module map (`crates/sn-render/src/gpu/`)
+## Module map (`crates/sentez-render/src/gpu/`)
 
 | File | Responsibility |
 |---|---|
@@ -50,7 +50,7 @@ Bind group 0 (single group): globals, material table, shadow depth + comparison 
 
 ## Quality levels
 
-`Low` (no MSAA, 1024 shadow map, no PCF, no bloom), `Medium`, `High` (default), `Ultra` (4096 map, 16x anisotropy). `SN_RENDER_QUALITY`
+`Low` (no MSAA, 1024 shadow map, no PCF, no bloom), `Medium`, `High` (default), `Ultra` (4096 map, 16x anisotropy). `SENTEZ_RENDER_QUALITY`
 selects one in the Studio; Studio Settings changes it live. MSAA is 1 or 4 only: 2x is not guaranteed for `Rgba16Float` by WebGPU
 (lavapipe rejects it), so requests are clamped to what `get_texture_format_features` reports.
 
@@ -69,13 +69,13 @@ Present mode is wgpu's `AutoVsync` (Fifo-class): the editor repaints on demand, 
 | Attempt | Result |
 |---|---|
 | `apt-get install mesa-vulkan-drivers libvulkan1 vulkan-tools` (sudo works in the sandbox) + `VK_ICD_FILENAMES=.../lvp_icd.x86_64.json` | works: `vulkaninfo --summary` lists `llvmpipe (LLVM 15.0.6)`, Vulkan 1.3 |
-| Headless wgpu on lavapipe (`Headless::new`) | works; `crates/sn-render/tests/gpu_render.rs` renders PBR, shadow, transparency/Glass/Neon/ForceField, MSAA, night and resize/quality-switch scenes |
-| Real eframe window (`sn-studio`) under Xvfb with lavapipe | works; `shots/gpu-window-lavapipe.png` is the full editor with the wgpu viewport |
+| Headless wgpu on lavapipe (`Headless::new`) | works; `crates/sentez-render/tests/gpu_render.rs` renders PBR, shadow, transparency/Glass/Neon/ForceField, MSAA, night and resize/quality-switch scenes |
+| Real eframe window (`sentez-studio`) under Xvfb with lavapipe | works; `shots/gpu-window-lavapipe.png` is the full editor with the wgpu viewport |
 | Naga WGSL validation of all three shader modules | unit tests in `shaders.rs` |
 | A real hardware GPU (NVIDIA / AMD / Intel / Apple) | **not available here, not verified**; the code uses only core WebGPU features |
 
 Screenshots: `shots/gpu-*.png` (GPU) next to `shots/cpu-*.png` (CPU reference) for the same scenes. Regenerate with
-`SN_SHOTS_DIR=shots cargo test -p sn-render --features gpu --test gpu_render` (add `VK_ICD_FILENAMES` and `XDG_RUNTIME_DIR=/tmp`
+`SENTEZ_SHOTS_DIR=shots cargo test -p sentez-render --features gpu --test gpu_render` (add `VK_ICD_FILENAMES` and `XDG_RUNTIME_DIR=/tmp`
 on the sandbox).
 
 ## Phase 5 checklist

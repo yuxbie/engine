@@ -2,8 +2,8 @@
 # Regenerates the editor screenshots in shots/ with the headless renderer (no window, no GPU).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-cargo build -q -p sn-studio
-studio=target/debug/sn-studio
+cargo build -q -p sentez-studio
+studio=target/debug/sentez-studio
 place=examples/hello-world/game.snplace
 mkdir -p shots
 $studio $place --screenshot shots/01-editor-home.png --play 2 --expand Workspace --select SpinningCube

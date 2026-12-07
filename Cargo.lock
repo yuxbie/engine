@@ -2420,6 +2420,149 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
+name = "sentez-cli"
+version = "0.1.0"
+dependencies = [
+ "sentez-dom",
+ "sentez-luau",
+ "sentez-project",
+ "sentez-reflection",
+ "sentez-runtime",
+]
+
+[[package]]
+name = "sentez-dom"
+version = "0.1.0"
+dependencies = [
+ "sentez-reflection",
+ "sentez-types",
+ "serde",
+ "thiserror 1.0.69",
+ "toml",
+]
+
+[[package]]
+name = "sentez-luau"
+version = "0.1.0"
+dependencies = [
+ "mlua",
+ "sentez-dom",
+ "sentez-physics",
+ "sentez-reflection",
+ "sentez-types",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "toml",
+]
+
+[[package]]
+name = "sentez-physics"
+version = "0.1.0"
+dependencies = [
+ "rapier3d",
+ "sentez-dom",
+ "sentez-reflection",
+ "sentez-types",
+ "serde",
+ "toml",
+]
+
+[[package]]
+name = "sentez-player"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "sentez-luau",
+ "sentez-render",
+ "sentez-runtime",
+ "sentez-types",
+]
+
+[[package]]
+name = "sentez-project"
+version = "0.1.0"
+dependencies = [
+ "sentez-dom",
+ "sentez-reflection",
+ "sentez-types",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "toml",
+]
+
+[[package]]
+name = "sentez-reflection"
+version = "0.1.0"
+dependencies = [
+ "sentez-types",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+]
+
+[[package]]
+name = "sentez-render"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "egui",
+ "image",
+ "naga",
+ "png 0.17.16",
+ "pollster",
+ "sentez-dom",
+ "sentez-reflection",
+ "sentez-types",
+ "serde",
+ "toml",
+ "wgpu",
+]
+
+[[package]]
+name = "sentez-runtime"
+version = "0.1.0"
+dependencies = [
+ "sentez-dom",
+ "sentez-luau",
+ "sentez-project",
+ "sentez-reflection",
+]
+
+[[package]]
+name = "sentez-studio"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "egui-wgpu",
+ "egui_dock",
+ "png 0.17.16",
+ "sentez-dom",
+ "sentez-luau",
+ "sentez-physics",
+ "sentez-player",
+ "sentez-project",
+ "sentez-reflection",
+ "sentez-render",
+ "sentez-types",
+ "serde",
+ "serde_json",
+ "toml",
+ "wgpu",
+]
+
+[[package]]
+name = "sentez-types"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "serde",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.229"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2603,149 +2746,6 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dd538fb6910ac1099850255cf94a94df6551fbdd602454387d0adb2d1ca6dead"
 dependencies = [
- "serde",
-]
-
-[[package]]
-name = "sn-cli"
-version = "0.1.0"
-dependencies = [
- "sn-dom",
- "sn-luau",
- "sn-project",
- "sn-reflection",
- "sn-runtime",
-]
-
-[[package]]
-name = "sn-dom"
-version = "0.1.0"
-dependencies = [
- "serde",
- "sn-reflection",
- "sn-types",
- "thiserror 1.0.69",
- "toml",
-]
-
-[[package]]
-name = "sn-luau"
-version = "0.1.0"
-dependencies = [
- "mlua",
- "serde",
- "serde_json",
- "sn-dom",
- "sn-physics",
- "sn-reflection",
- "sn-types",
- "thiserror 1.0.69",
- "toml",
-]
-
-[[package]]
-name = "sn-physics"
-version = "0.1.0"
-dependencies = [
- "rapier3d",
- "serde",
- "sn-dom",
- "sn-reflection",
- "sn-types",
- "toml",
-]
-
-[[package]]
-name = "sn-player"
-version = "0.1.0"
-dependencies = [
- "eframe",
- "egui",
- "sn-luau",
- "sn-render",
- "sn-runtime",
- "sn-types",
-]
-
-[[package]]
-name = "sn-project"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "sn-dom",
- "sn-reflection",
- "sn-types",
- "thiserror 1.0.69",
- "toml",
-]
-
-[[package]]
-name = "sn-reflection"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "sn-types",
- "thiserror 1.0.69",
-]
-
-[[package]]
-name = "sn-render"
-version = "0.1.0"
-dependencies = [
- "bytemuck",
- "egui",
- "image",
- "naga",
- "png 0.17.16",
- "pollster",
- "serde",
- "sn-dom",
- "sn-reflection",
- "sn-types",
- "toml",
- "wgpu",
-]
-
-[[package]]
-name = "sn-runtime"
-version = "0.1.0"
-dependencies = [
- "sn-dom",
- "sn-luau",
- "sn-project",
- "sn-reflection",
-]
-
-[[package]]
-name = "sn-studio"
-version = "0.1.0"
-dependencies = [
- "eframe",
- "egui",
- "egui-wgpu",
- "egui_dock",
- "png 0.17.16",
- "serde",
- "serde_json",
- "sn-dom",
- "sn-luau",
- "sn-physics",
- "sn-player",
- "sn-project",
- "sn-reflection",
- "sn-render",
- "sn-types",
- "toml",
- "wgpu",
-]
-
-[[package]]
-name = "sn-types"
-version = "0.1.0"
-dependencies = [
- "glam",
  "serde",
 ]
 

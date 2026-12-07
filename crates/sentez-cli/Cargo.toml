@@ -1,0 +1,17 @@
+[package]
+name = "sentez-cli"
+description = "`sentez`: command line for humans, CI and AI agents (parity report, headless run, build)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "sentez"
+path = "src/main.rs"
+
+[dependencies]
+sentez-reflection.workspace = true
+sentez-dom.workspace = true
+sentez-luau.workspace = true
+sentez-project.workspace = true
+sentez-runtime.workspace = true

@@ -27,14 +27,14 @@ png = "0.17"
 rapier3d = { version = "0.22", features = ["enhanced-determinism"] }
 
 # Internal crates
-sn-types = { path = "crates/sn-types" }
-sn-reflection = { path = "crates/sn-reflection" }
-sn-dom = { path = "crates/sn-dom" }
-sn-physics = { path = "crates/sn-physics" }
-sn-luau = { path = "crates/sn-luau" }
-sn-project = { path = "crates/sn-project" }
-sn-render = { path = "crates/sn-render" }
-sn-runtime = { path = "crates/sn-runtime" }
+sentez-types = { path = "crates/sentez-types" }
+sentez-reflection = { path = "crates/sentez-reflection" }
+sentez-dom = { path = "crates/sentez-dom" }
+sentez-physics = { path = "crates/sentez-physics" }
+sentez-luau = { path = "crates/sentez-luau" }
+sentez-project = { path = "crates/sentez-project" }
+sentez-render = { path = "crates/sentez-render" }
+sentez-runtime = { path = "crates/sentez-runtime" }
 
 [profile.dev]
 opt-level = 1
@@ -45,13 +45,13 @@ codegen-units = 1
 strip = true
 
 # Render, physics and viewport code is hot even in debug builds.
-[profile.dev.package.sn-render]
+[profile.dev.package.sentez-render]
 opt-level = 2
-[profile.dev.package.sn-physics]
+[profile.dev.package.sentez-physics]
 opt-level = 2
-[profile.dev.package.sn-dom]
+[profile.dev.package.sentez-dom]
 opt-level = 2
-[profile.dev.package.sn-studio]
+[profile.dev.package.sentez-studio]
 opt-level = 2
 [profile.dev.package.rapier3d]
 opt-level = 2

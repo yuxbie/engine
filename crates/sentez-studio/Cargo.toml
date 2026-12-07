@@ -1,0 +1,29 @@
+[package]
+name = "sentez-studio"
+description = "Sentez Engine Studio: the egui editor."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "sentez-studio"
+path = "src/main.rs"
+
+[dependencies]
+sentez-types.workspace = true
+sentez-reflection.workspace = true
+sentez-dom.workspace = true
+sentez-physics.workspace = true
+sentez-luau.workspace = true
+sentez-project.workspace = true
+sentez-player = { path = "../sentez-player" }
+sentez-render = { workspace = true, features = ["egui", "egui-gpu"] }
+eframe.workspace = true
+egui.workspace = true
+egui_dock.workspace = true
+egui-wgpu.workspace = true
+wgpu.workspace = true
+png.workspace = true
+serde.workspace = true
+toml.workspace = true
+serde_json.workspace = true
