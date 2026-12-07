@@ -32,6 +32,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::arc_with_non_send_sync)] // mlua's CallbackError type requires an Arc
     fn callback_errors_show_their_cause() {
         let e = Error::CallbackError {
             traceback: "x".into(),

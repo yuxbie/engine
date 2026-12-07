@@ -33,8 +33,9 @@ pub fn line_starts(chars: &[char]) -> Vec<usize> {
 pub fn visible_lines(a: &Analysis, folded: &BTreeSet<usize>, total: usize) -> Vec<usize> {
     let mut hidden = vec![false; total];
     for r in a.folds.iter().filter(|r| folded.contains(&r.start_line)) {
-        for l in r.start_line + 1..=r.end_line.min(total.saturating_sub(1)) {
-            hidden[l] = true;
+        let (first, last) = (r.start_line + 1, r.end_line.min(total.saturating_sub(1)));
+        if first <= last {
+            hidden[first..=last].fill(true);
         }
     }
     (0..total).filter(|l| !hidden[*l]).collect()

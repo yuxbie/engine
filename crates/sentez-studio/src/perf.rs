@@ -149,13 +149,15 @@ mod tests {
 
     #[test]
     fn software_adapter_produces_a_warning_line() {
-        let mut p = Perf::default();
-        p.adapter = Some(AdapterReport {
-            name: "llvmpipe".into(),
-            backend: "Vulkan",
-            kind: "Software",
-            software: true,
-        });
+        let p = Perf {
+            adapter: Some(AdapterReport {
+                name: "llvmpipe".into(),
+                backend: "Vulkan",
+                kind: "Software",
+                software: true,
+            }),
+            ..Perf::default()
+        };
         assert!(p
             .lines()
             .iter()

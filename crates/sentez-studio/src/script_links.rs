@@ -13,8 +13,7 @@ pub fn parse_location(text: &str) -> Option<(String, usize)> {
             .take_while(|c| c.is_ascii_digit())
             .collect();
         let after = colon + 1 + digits.len();
-        if !digits.is_empty()
-            && text[after..].starts_with(|c: char| c == ':' || c == ' ' || c == ')')
+        if !digits.is_empty() && text[after..].starts_with([':', ' ', ')'])
             || (!digits.is_empty() && after == text.len())
         {
             let path_start = text[..colon]

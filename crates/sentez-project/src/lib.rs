@@ -2,7 +2,7 @@
 //!
 //! * `place`     — the `.snplace` JSON format (stable key order, git-friendly).
 //! * `textprops` — human-writable property values (`Size = [4,1,2]`) used by templates and,
-//!                 later, Rojo-style folder projects.
+//!   later, Rojo-style folder projects.
 //! * `templates` — "New place" templates from `data/templates/*.toml`.
 //! * `pack`      — appending a place to a player executable: the "export to .exe" step.
 

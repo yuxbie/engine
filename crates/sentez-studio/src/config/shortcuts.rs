@@ -7,7 +7,7 @@ pub struct ShortcutSpec {
 }
 
 #[derive(Deserialize)]
-struct Shortcuts {
+pub(crate) struct Shortcuts {
     shortcut: Vec<ShortcutSpec>,
 }
 

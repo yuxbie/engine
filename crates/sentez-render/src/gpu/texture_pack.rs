@@ -59,7 +59,7 @@ pub fn decode_layers() -> Layers {
             None => [128u8, 128].repeat(n),
         };
         let mut sum = [0.0f64; 3];
-        for px in color.chunks_exact(4) {
+        for px in color.as_chunks::<4>().0 {
             for c in 0..3 {
                 sum[c] += srgb_to_linear(px[c]) as f64;
             }

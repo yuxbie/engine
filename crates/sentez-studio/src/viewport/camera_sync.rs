@@ -103,9 +103,11 @@ mod tests {
 
     #[test]
     fn cframe_round_trips_through_the_editor_camera() {
-        let mut cam = Camera::default();
-        cam.yaw = 1.1;
-        cam.pitch = -0.4;
+        let cam = Camera {
+            yaw: 1.1,
+            pitch: -0.4,
+            ..Camera::default()
+        };
         let mut back = Camera::default();
         apply_cframe(&mut back, cframe_of(&cam));
         assert!(close(back.forward(), cam.forward()));

@@ -161,7 +161,7 @@ fn find_bar(ui: &mut Ui, st: &mut EditorState) {
                 } else {
                     format!("{} matches", found.len())
                 });
-                if ui.toggle_value(&mut st.find.replace, "Replace").clicked() {}
+                ui.toggle_value(&mut st.find.replace, "Replace").clicked();
                 if widgets::icon_button(ui, "x", 22.0, "Close (Esc)").clicked()
                     || (r.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape)))
                 {

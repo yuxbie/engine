@@ -50,21 +50,6 @@ impl GpuViewport {
         self.renderer.stats()
     }
 
-    pub fn quality_name(&self) -> &str {
-        &self.renderer.level().name
-    }
-
-    pub fn set_quality(&mut self, name: &str) -> bool {
-        match level(name) {
-            Some(l) => {
-                self.renderer.set_quality(l);
-                self.drawn = None;
-                true
-            }
-            None => false,
-        }
-    }
-
     fn register(&mut self) {
         let Some(view) = self.renderer.output_view() else {
             return;

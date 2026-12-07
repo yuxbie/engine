@@ -151,8 +151,8 @@ pub fn tally(plan: &FramePlan) -> (u32, u64) {
     let tris = |shape: usize, n: u64| (plan.res.geometry.ranges[shape].len() as u64 / 3) * n;
     let mut draws = 2u32;
     let mut triangles = 0u64;
-    for i in 0..SHAPES.len() {
-        let n = b.opaque[i].len() as u64;
+    for (i, opaque) in b.opaque.iter().enumerate() {
+        let n = opaque.len() as u64;
         if n > 0 {
             let passes = if plan.shadows { 2 } else { 1 };
             draws += passes;

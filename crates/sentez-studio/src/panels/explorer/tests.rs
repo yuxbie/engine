@@ -67,5 +67,5 @@ fn insert_popup_inserts_the_picked_class_into_its_parent() {
         vec![TreeAction::InsertPopup(ws, egui::pos2(10.0, 10.0))],
     );
     let popup = explorer.insert.as_ref().unwrap();
-    assert_eq!(popup.parent_class, "Workspace");
+    assert_eq!(popup.parent, ws);
 }
