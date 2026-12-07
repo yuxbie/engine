@@ -14,7 +14,7 @@ fn is_edit(lua: &Lua, this: &InstanceRef, _: MultiValue) -> R {
     ret(lua, this.shared.mode.get() == RunMode::Edit)
 }
 fn is_studio(lua: &Lua, _: &InstanceRef, _: MultiValue) -> R {
-    ret(lua, cfg!(feature = "studio"))
+    ret(lua, false)
 }
 // Single-process games are both client and server (see docs/ARCHITECTURE.md, "Networking").
 fn yes(lua: &Lua, _: &InstanceRef, _: MultiValue) -> R {

@@ -8,7 +8,6 @@ use sentez_types::InstanceId;
 /// The searchable class list that opens from the Explorer's "+" button.
 pub struct InsertPopup {
     pub parent: InstanceId,
-    pub parent_class: String,
     pub pos: Pos2,
     query: String,
     fresh: bool,
@@ -45,7 +44,6 @@ impl InsertPopup {
     pub fn new(db: &ClassDb, parent: InstanceId, parent_class: &str, pos: Pos2) -> Self {
         Self {
             parent,
-            parent_class: parent_class.to_owned(),
             pos,
             query: String::new(),
             fresh: true,

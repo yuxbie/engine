@@ -11,7 +11,7 @@ mod vector;
 
 pub use cframe::LCFrame;
 pub use color3::LColor3;
-pub use enums::{LEnumItem, LEnumTable};
+pub use enums::LEnumItem;
 pub use physics::{
     install as install_physics, LOverlapParams, LPhysicalProperties, LRaycastParams, LRaycastResult,
 };

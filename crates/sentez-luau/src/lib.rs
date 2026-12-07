@@ -3,10 +3,10 @@
 //! Layout (add new engine API in the matching place, never in `runtime.rs`):
 //!
 //! * `api/`        — engine members implemented in Rust, one file per service/class, each
-//!                   exposing `register(&mut Registry)`. Reflection decides what *exists*;
-//!                   the registry decides what is *implemented*.
+//!   exposing `register(&mut Registry)`. Reflection decides what *exists*;
+//!   the registry decides what is *implemented*.
 //! * `luau/`       — engine members implemented in Luau (`prelude.luau`: task library,
-//!                   WaitForChild, TweenService...). Preferred for anything that yields.
+//!   WaitForChild, TweenService...). Preferred for anything that yields.
 //! * `datatypes/`  — Vector3, CFrame, Color3, UDim2, Enum... as Luau userdata.
 //! * `instance.rs` — the `Instance` userdata: reflection-driven `__index` / `__newindex`.
 //! * `signals.rs`  — `RBXScriptSignal` / `RBXScriptConnection` and the event hub.

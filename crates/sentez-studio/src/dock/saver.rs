@@ -19,10 +19,8 @@ impl LayoutSaver {
         let Some(now) = persist::serialize(state) else {
             return;
         };
-        if now != self.last {
-            if persist::save(&now).is_ok() {
-                self.last = now;
-            }
+        if now != self.last && persist::save(&now).is_ok() {
+            self.last = now;
         }
     }
 }

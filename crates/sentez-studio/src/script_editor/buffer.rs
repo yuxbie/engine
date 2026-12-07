@@ -127,11 +127,7 @@ impl Buffer {
                 seen += 1;
             }
         }
-        if seen == line {
-            self.chars.len()
-        } else {
-            self.chars.len()
-        }
+        self.chars.len()
     }
 
     pub fn normalize(&mut self) {
@@ -233,9 +229,8 @@ impl Buffer {
                     caret: 1,
                 };
             } else if let Some(close) = closer(ch) {
-                let boundary = next.map_or(true, |n| {
-                    n.is_whitespace() || ")]}".contains(n) || n == ',' || n == ';'
-                });
+                let boundary = next
+                    .is_none_or(|n| n.is_whitespace() || ")]}".contains(n) || n == ',' || n == ';');
                 let word_before = prev.is_some_and(|p| is_word(p) || p == ch);
                 if boundary && !(is_quote && word_before) {
                     return Edit {

@@ -121,7 +121,7 @@ pub fn value(ui: &mut Ui, rect: Rect, row: &Row) -> Option<Edit> {
             let inset = Rect::from_min_max(rect.min + Vec2::new(6.0, 0.0), rect.max);
             checkbox(ui, inset, state, enabled)
                 .clicked()
-                .then(|| Edit::Whole(Variant::Bool(mixed || !*b)))
+                .then_some(Edit::Whole(Variant::Bool(mixed || !*b)))
         }
         (Variant::Int(i), _) => {
             let text = if mixed { String::new() } else { i.to_string() };
@@ -232,7 +232,7 @@ pub fn component(ui: &mut Ui, rect: Rect, row: &Row, index: usize) -> Option<Edi
         CellEvent::Scrub(dx) => {
             let step = scrub_step(row.first(), index);
             let d = scrub_amount(ui, id, dx, step, step >= 0.5);
-            (d != 0.0).then(|| Edit::Component(index, current + d))
+            (d != 0.0).then_some(Edit::Component(index, current + d))
         }
         CellEvent::Idle => None,
     }

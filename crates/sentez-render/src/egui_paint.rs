@@ -17,14 +17,16 @@ pub fn paint(painter: &Painter, rect: Rect, scene: &Scene, camera: &Camera) {
         uv: egui::epaint::WHITE_UV,
         color,
     };
-    let mut mesh = egui::Mesh::default();
-    mesh.vertices = vec![
-        v(rect.left_top(), top),
-        v(rect.right_top(), top),
-        v(rect.right_bottom(), bottom),
-        v(rect.left_bottom(), bottom),
-    ];
-    mesh.indices = vec![0, 1, 2, 0, 2, 3];
+    let mesh = egui::Mesh {
+        vertices: vec![
+            v(rect.left_top(), top),
+            v(rect.right_top(), top),
+            v(rect.right_bottom(), bottom),
+            v(rect.left_bottom(), bottom),
+        ],
+        indices: vec![0, 1, 2, 0, 2, 3],
+        ..Default::default()
+    };
     painter.add(Shape::mesh(mesh));
 
     let size = Vec2::new(rect.width().max(1.0), rect.height().max(1.0));

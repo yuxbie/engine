@@ -24,6 +24,8 @@ mod script_types;
 mod shortcuts;
 mod syntax;
 mod theme;
+#[cfg(test)]
+mod validate;
 
 pub use class_icons::class_icon;
 pub use explorer::explorer;

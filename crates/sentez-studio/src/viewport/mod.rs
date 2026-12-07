@@ -37,10 +37,6 @@ impl Viewport {
         self.gpu = Some(gpu);
     }
 
-    pub fn gpu_mut(&mut self) -> Option<&mut GpuViewport> {
-        self.gpu.as_mut()
-    }
-
     pub fn show(&mut self, ui: &mut egui::Ui, s: &mut EditorSession) {
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         let rect = resp.rect;

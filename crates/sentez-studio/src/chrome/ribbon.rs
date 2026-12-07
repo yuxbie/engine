@@ -22,9 +22,7 @@ pub fn ribbon(
     controls: &mut RibbonControls,
 ) -> Option<String> {
     let mut clicked = None;
-    let Some(tab) = config::ribbon().tab.get(tab) else {
-        return None;
-    };
+    let tab = config::ribbon().tab.get(tab)?;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing = Vec2::new(config::theme().metrics.ribbon_spacing, 0.0);
         for item in &tab.item {

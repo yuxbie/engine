@@ -36,9 +36,6 @@ impl Scheduler {
     pub fn clear(&mut self) {
         self.queue.clear();
     }
-    pub fn pending(&self) -> usize {
-        self.queue.len()
-    }
     fn take_due(&mut self, now: f64) -> Vec<Scheduled> {
         let (mut due, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut self.queue)
             .into_iter()
