@@ -1,4 +1,4 @@
-# Menu bar. `action` ids are handled in crates/sn-studio/src/actions/; `disabled` marks not-yet-built items (shown greyed, as Studio does).
+# Menu bar. `action` ids are handled in crates/sentez-studio/src/actions/; `disabled` marks not-yet-built items (shown greyed, as Studio does).
 
 [[menu]]
 name = "File"

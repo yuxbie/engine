@@ -1,0 +1,12 @@
+[package]
+name = "sentez-runtime"
+description = "Headless game loop: load a place, run its Luau scripts, step. Shared by the player, CLI and tests."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sentez-reflection.workspace = true
+sentez-dom.workspace = true
+sentez-luau.workspace = true
+sentez-project.workspace = true

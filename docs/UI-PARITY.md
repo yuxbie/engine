@@ -33,7 +33,7 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 | Float window back into the dock | done: "Dock" in the tab context menu (unit-tested) |
 | Resize panels and floating windows | done (separators, window edges) |
 | Close panel + reopen from the Window menu | done (unit-tested, including closing a floating panel) |
-| Save / restore the layout, persistent | done: auto-saved on change to `<config dir>/sentez-engine/layout.json` (`SN_STUDIO_CONFIG_DIR` overrides), Window > Save Layout / Restore Saved Layout / Reset Layout; corrupt or viewport-less files are rejected (unit-tested) |
+| Save / restore the layout, persistent | done: auto-saved on change to `<config dir>/sentez-engine/layout.json` (`SENTEZ_STUDIO_CONFIG_DIR` overrides), Window > Save Layout / Restore Saved Layout / Reset Layout; corrupt or viewport-less files are rejected (unit-tested) |
 | Real-window drag feel, overlay hit-testing | done in code, **not verified in a real window** (headless sandbox) |
 
 ## Phase 2 checklist: Explorer (`panels/explorer/`)
@@ -47,7 +47,7 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 | Multi-select: Ctrl toggle, Shift range, Ctrl+Shift extend | done (unit-tested) |
 | Rename: F2 and double-click (double-click opens scripts) | done (session rename unit-tested; text editing UI not driven headlessly) |
 | Context menu: Cut / Copy / Paste Into / Duplicate / Delete / Group / Group as Folder / Ungroup / Insert Object / Rename / Save as... | done; Edit-menu Cut/Copy/Paste/Paste Into/Group/Ungroup are now enabled with their shortcuts |
-| Save as... writes a `.snmodel` file of the selection (`sn_project::place::selection_to_json`) | done (round-trip unit-tested) |
+| Save as... writes a `.snmodel` file of the selection (`sentez_project::place::selection_to_json`) | done (round-trip unit-tested) |
 | Search box with clear button, ancestors of matches kept | done (unit-tested) |
 | Row icons, open/close arrows, selection and hover colours, name-sorted siblings, services in Studio order | done (data in `explorer.toml` / theme) |
 | Keyboard: Up/Down/Left/Right/Home/End, Shift extend, F2 | done (navigation unit-tested) |
@@ -71,7 +71,7 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 | Signature help (API methods, local functions, library functions, active parameter) | done (unit-tested) |
 | Hover documentation / type info (members, locals, globals, classes) | done (unit-tested). The API dump carries types and parameters but no prose docs, so hover shows signatures and types only |
 | Own lightweight analyser (scopes, locals, receiver type inference through `local x = ...` chains) | done; it is not a full Luau type checker |
-| Diagnostics: Luau parse errors (real Luau front end, `sn_luau::check_syntax`) as red squiggles + gutter dot; Luau-style warnings "Unknown global 'x'" and "Variable 'x' is never used; prefix with '_' to silence" | done (unit-tested) |
+| Diagnostics: Luau parse errors (real Luau front end, `sentez_luau::check_syntax`) as red squiggles + gutter dot; Luau-style warnings "Unknown global 'x'" and "Variable 'x' is never used; prefix with '_' to silence" | done (unit-tested) |
 | Clickable Output error lines (`Path.Script:12: ...`) open the script at that line | done (parser + open unit-tested; the click itself not driven) |
 | Edits reach the instance immediately and are undoable (Ctrl+Z / Ctrl+Y inside the editor use the session history) | done (unit-tested: typing -> Source -> undo; typing runs within 600 ms merge into one undo step) |
 | Real-window typing feel, IME, mouse selection feel | done in code, **not verified in a real window** |
