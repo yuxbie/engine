@@ -22,7 +22,7 @@ pub struct DrawPart {
     pub reflectance: f32,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Scene {
     pub parts: Vec<DrawPart>,
     /// Direction light travels (from the sun toward the world).

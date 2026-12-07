@@ -1,6 +1,7 @@
 //! Shows the depth-buffered reference render in the viewport. While the camera or scene is
 //! changing it draws a cheap draft, then refines to full quality on the next idle frame.
 
+use crate::scene_update::SceneView;
 use egui::{Color32, ColorImage, Painter, Rect, TextureHandle, TextureOptions};
 use sentez_render::depth::{render, Quality};
 use sentez_render::{style, Camera, Scene};
@@ -17,7 +18,22 @@ pub struct SceneTexture {
 
 pub(crate) fn scene_key(scene: &Scene) -> u64 {
     let mut h = DefaultHasher::new();
-    format!("{:?}", scene.parts).hash(&mut h);
+    for p in &scene.parts {
+        p.id.0.hash(&mut h);
+        let c = &p.cframe;
+        for v in [c.position.x, c.position.y, c.position.z]
+            .into_iter()
+            .chain(c.rotation.to_cols_array())
+            .chain([
+                p.size.x, p.size.y, p.size.z, p.color.r, p.color.g, p.color.b,
+            ])
+            .chain([p.transparency, p.reflectance])
+        {
+            v.to_bits().hash(&mut h);
+        }
+        (p.shape as u8).hash(&mut h);
+        p.material.hash(&mut h);
+    }
     scene.light_dir.to_array().map(f32::to_bits).hash(&mut h);
     scene.daylight.to_bits().hash(&mut h);
     h.finish()
@@ -39,7 +55,7 @@ pub(crate) fn view_key(camera: &Camera, size: [usize; 2]) -> u64 {
 }
 
 impl SceneTexture {
-    pub fn paint(&mut self, painter: &Painter, rect: Rect, scene: &Scene, camera: &Camera) {
+    pub fn paint(&mut self, painter: &Painter, rect: Rect, scene: &SceneView, camera: &Camera) {
         let ctx = painter.ctx();
         let draft_scale = style().render.draft_scale;
         let pixels = |scale: f32| {
@@ -50,7 +66,7 @@ impl SceneTexture {
             ]
         };
         let view = view_key(camera, pixels(1.0));
-        let scene_now = scene_key(scene);
+        let scene_now = scene.key;
         let changing = self.view_key.is_some_and(|k| k != view)
             || self.last_scene_key.is_some_and(|k| k != scene_now);
         self.view_key = Some(view);
@@ -62,7 +78,7 @@ impl SceneTexture {
         };
         let key = (scene_now, view_key(camera, size), changing);
         if self.drawn_key != Some(key) || self.handle.is_none() {
-            let image = render(scene, camera, size[0], size[1], quality);
+            let image = render(scene.scene, camera, size[0], size[1], quality);
             let color =
                 ColorImage::from_rgba_unmultiplied([image.width, image.height], &image.rgba);
             match &mut self.handle {

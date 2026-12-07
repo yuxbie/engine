@@ -7,7 +7,15 @@ use crate::services::default_services;
 use sentez_reflection::{ClassDb, MemberKind};
 use sentez_types::{InstanceId, Variant};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+
+/// Process-wide so two models that diverge from one clone never share a revision.
+static REVISION: AtomicU64 = AtomicU64::new(1);
+
+fn next_revision() -> u64 {
+    REVISION.fetch_add(1, Ordering::Relaxed)
+}
 
 type Result<T> = std::result::Result<T, DomError>;
 
@@ -19,6 +27,7 @@ pub struct DataModel {
     next_id: u64,
     root: InstanceId,
     events: Vec<DomEvent>,
+    revision: u64,
     recording: Option<Vec<Op>>,
     metadata: std::collections::BTreeMap<String, String>,
 }
@@ -38,9 +47,29 @@ impl DataModel {
             next_id: 2,
             root,
             events: Vec::new(),
+            revision: next_revision(),
             recording: None,
             metadata: Default::default(),
         }
+    }
+
+    /// Changes on every tree or property mutation; lets observers skip work while it is unchanged.
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+
+    /// Runs `f` without moving the revision, for writes observers of the revision do not care about
+    /// (the editor camera mirrored into `Workspace.Camera`). Events are still queued.
+    pub fn untracked<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> R {
+        let before = self.revision;
+        let out = f(self);
+        self.revision = before;
+        out
+    }
+
+    fn push_event(&mut self, event: DomEvent) {
+        self.revision = next_revision();
+        self.events.push(event);
     }
 
     /// Place-level data that is not an Instance (collision group table...); saved with the place.
@@ -49,6 +78,7 @@ impl DataModel {
     }
 
     pub fn set_metadata(&mut self, key: &str, value: Option<String>) {
+        self.revision = next_revision();
         match value {
             Some(v) => self.metadata.insert(key.to_owned(), v),
             None => self.metadata.remove(key),
@@ -225,7 +255,7 @@ impl DataModel {
             if let Some(oi) = self.instances.get_mut(&o) {
                 oi.children.retain(|c| *c != id);
             }
-            self.events.push(DomEvent::ChildRemoved {
+            self.push_event(DomEvent::ChildRemoved {
                 parent: o,
                 child: id,
             });
@@ -237,16 +267,16 @@ impl DataModel {
                 .expect("checked")
                 .children
                 .push(id);
-            self.events.push(DomEvent::ChildAdded {
+            self.push_event(DomEvent::ChildAdded {
                 parent: p,
                 child: id,
             });
         }
-        self.events.push(DomEvent::AncestryChanged {
+        self.push_event(DomEvent::AncestryChanged {
             id,
             new_parent: parent,
         });
-        self.events.push(DomEvent::PropertyChanged {
+        self.push_event(DomEvent::PropertyChanged {
             id,
             name: "Parent".into(),
         });
@@ -261,7 +291,7 @@ impl DataModel {
         let mut subtree = self.descendants(id);
         subtree.push(id);
         for n in subtree.iter() {
-            self.events.push(DomEvent::Destroying { id: *n });
+            self.push_event(DomEvent::Destroying { id: *n });
         }
         let _ = self.set_parent_raw(id, None);
         for n in subtree {
@@ -447,7 +477,7 @@ impl DataModel {
             return Ok(());
         }
         inst.props.insert(name.to_owned(), value);
-        self.events.push(DomEvent::PropertyChanged {
+        self.push_event(DomEvent::PropertyChanged {
             id,
             name: name.to_owned(),
         });
@@ -469,7 +499,7 @@ impl DataModel {
             None => inst.attributes.remove(name).is_some(),
         };
         if changed {
-            self.events.push(DomEvent::AttributeChanged {
+            self.push_event(DomEvent::AttributeChanged {
                 id,
                 name: name.to_owned(),
             });
@@ -576,6 +606,28 @@ impl DataModel {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn revision_moves_on_mutation_and_not_on_reads_or_untracked_writes() {
+        let mut dm = dm();
+        let ws = dm.find_service("Workspace").unwrap();
+        let r0 = dm.revision();
+        let _ = dm.property(ws, "Name");
+        assert_eq!(dm.revision(), r0);
+        let part = dm.create("Part").unwrap();
+        dm.set_parent(part, Some(ws)).unwrap();
+        let r1 = dm.revision();
+        assert_ne!(r1, r0);
+        dm.untracked(|d| {
+            d.set_property(part, "Name", sentez_types::Variant::String("x".into()))
+                .unwrap()
+        });
+        assert_eq!(dm.revision(), r1);
+        let copy = dm.clone();
+        dm.set_property(part, "Name", sentez_types::Variant::String("y".into()))
+            .unwrap();
+        assert_ne!(dm.revision(), copy.revision());
+    }
+
     use super::*;
     use crate::History;
 

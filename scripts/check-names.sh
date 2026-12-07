@@ -14,7 +14,9 @@ if grep -rIiE --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules
   echo "retired names found" >&2
   exit 1
 fi
-if grep -rIE --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude=api-dump.json \
+# .github/workflows is skipped until the pending copies in docs/pending-workflows are installed
+# (the push token has no `workflow` scope); the pending copies themselves are checked.
+if grep -rIE --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=workflows --exclude=api-dump.json \
   --exclude=check-names.sh "$old_f" . ; then
   echo "old sn prefix found (use sentez-, sentez_, SENTEZ_, sentez)" >&2
   exit 1

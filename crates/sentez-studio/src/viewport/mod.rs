@@ -1,7 +1,7 @@
 //! The 3D view: Studio-style camera, selection, transform gizmos, drawn through `sentez-render`.
 
 mod camera_input;
-mod camera_sync;
+pub(crate) mod camera_sync;
 mod outline;
 mod stats_overlay;
 mod transform_tool;
@@ -10,6 +10,7 @@ use crate::gizmo::View;
 use crate::gpu_viewport::GpuViewport;
 use crate::perf::Perf;
 use crate::scene_texture::SceneTexture;
+use crate::scene_update::SceneCache;
 use crate::session::EditorSession;
 use camera_sync::CameraSync;
 use egui::{Color32, Sense};
@@ -21,6 +22,7 @@ use transform_tool::TransformTool;
 pub struct Viewport {
     pub camera: Camera,
     scene_texture: SceneTexture,
+    scene_cache: SceneCache,
     gpu: Option<GpuViewport>,
     tool: TransformTool,
     camera_sync: CameraSync,
@@ -59,23 +61,27 @@ impl Viewport {
         };
 
         let extract_started = std::time::Instant::now();
-        let scene = sentez_render::extract(&s.dm.borrow());
-        self.perf
-            .extract
-            .push(extract_started.elapsed().as_secs_f32() * 1000.0);
+        if self.scene_cache.refresh(&s.dm.borrow()) {
+            self.perf
+                .extract
+                .push(extract_started.elapsed().as_secs_f32() * 1000.0);
+        }
+        let scene = self.scene_cache.scene();
         self.perf.parts = scene.parts.len();
         self.perf.selected = s.selection.len();
         self.perf.gpu_path = self.gpu.is_some();
         match &mut self.gpu {
-            Some(gpu) => gpu.paint(&painter, rect, &scene, &camera),
-            None => self.scene_texture.paint(&painter, rect, &scene, &camera),
+            Some(gpu) => gpu.paint(&painter, rect, &self.scene_cache.view(), &camera),
+            None => self
+                .scene_texture
+                .paint(&painter, rect, &self.scene_cache.view(), &camera),
         }
 
         let view = View {
             camera: &camera,
             rect,
         };
-        outline::paint(&painter, &view, &scene, &s.selection);
+        outline::paint(&painter, &view, self.scene_cache.scene(), &s.selection);
         let over_gizmo = self.tool.show(ui, &resp, &painter, &view, s);
 
         if resp.clicked_by(egui::PointerButton::Primary) && !over_gizmo {
@@ -84,7 +90,7 @@ impl Viewport {
                 let local = p - rect.min;
                 let ray = camera.ray(Vec2::new(local.x, local.y), size);
                 let additive = ui.input(|i| i.modifiers.command || i.modifiers.shift);
-                match pick(&scene, ray) {
+                match pick(self.scene_cache.scene(), ray) {
                     Some((id, _)) => s.select(id, additive),
                     None if !additive => s.clear_selection(),
                     None => {}
