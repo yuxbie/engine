@@ -9,6 +9,9 @@ layout and numeric constants are taken.
 
 Status: **done** · **partial** · **open** · **n/a** (Roblox-bound, out of scope by rule).
 
+Baseline: the pin in `docs/REFERENCE.md` (**rustudio v0.10.4**, `3a245105`). The original survey
+below predates any recorded pin, so its exact commit is indeterminate; §F is today's scan.
+
 ## A. Roblox-bound (out of scope: Roblox dependency)
 
 Account sign-in and avatar (`account_*`, `rustudio-account`), Open/Save/Publish to Roblox
@@ -63,3 +66,36 @@ Asset Manager, Collision Groups editor, Game Settings (`game_settings_ui.rs`), S
 Script Performance, Find All / Replace All, Selection Sets / Tags editor, Attributes editor, Align tool,
 Constraint tool, Terrain editor, Material picker, Pivot editor, Style editor, Device Simulator / Controller
 Emulator, MicroProfiler, Activity History, Object Browser, Task Scheduler: all **open**.
+
+## F. Scan against rustudio v0.10.4 (2026-12-10)
+
+Baseline: pin in `docs/REFERENCE.md` (`3a245105`, tag **v0.10.4**). The earlier survey above had no
+recorded commit, so its baseline is **indeterminate**; this section is the "last scan" as of today.
+Sources read: `docs/ENGINE-GAPS.md` (rounds 12–19, measured against Studio 0.749 with a fidelity
+corpus), `docs/MECHANICS.md`, `docs/PROFILING.md`, `docs/STUDIO-PANELS.md`, `docs/UI-PARITY.md`,
+plus `git log` from the pin and the 40 commits now on the reference `main` (v0.10.5-in-progress).
+
+New items found (engine-side, non-Roblox). Nothing here is implemented yet.
+
+| Item | Status | Notes / why it matters |
+|---|---|---|
+| `Content` datatype (`Content.none/fromUri/fromAssetId/fromObject`, `SourceType`) and every `*Content` property reading as one | open | Real games pass `Content` where we expect a string; reference is ahead here |
+| `EditableMesh` / `EditableImage` (vertices, UVs, triangles, `ReadPixelsBuffer`) behaving instead of returning empty | open | Replaces our MeshPart/Union-as-block path for procedurally built meshes |
+| Terrain voxels: `FillBlock`/`FillBall`/`FillCylinder`/`FillWedge`/`FillRegion`/`Clear`/`ReplaceMaterial`, `SetMaterialColor`/`GetMaterialColor`, `WriteVoxels`/`ReadVoxels` | open | Terrain is still visual-only; reference has editable, collidable voxels |
+| Raycasts against terrain (material + normal on hit) | open | `WorldRoot:Raycast` ignores terrain today |
+| `CFrame` lowercase aliases (`toAxisAngle`, `lerp`, `toEulerAngles*`, `toOrientation`), `Color3.lerp` | open | Roblox's real method list; cheap parity win |
+| `UserSettings():IsUserFeatureEnabled` answering Studio's values | open | Every PlayerModule variant queries it; wrong answers change camera/controller behaviour |
+| Attachment under `Bone`: `Bone.TransformedWorldCFrame`, attachment parenting parity | open | Needed once skinned meshes exist (M4-adjacent) |
+| `Workspace.AuthorityMode` + `RunService:BindToSimulation` / `BindToAnimation`, fixed 60 Hz simulation | open | Only relevant with M5 server authority; recorded, not scheduled |
+| `DataModel:BindToClose` | open | Cheap; reference added it this week |
+| Input: `InputBinding.UIButton`, `TouchTap` on GuiObjects, `UserInputService` device flags under Test > Device Simulator | open | M4/M6 dependent; the device-table idea is worth copying as data |
+| Mesh/union BVH and convex-hull rolling contact | open | We draw unions as blocks; physics uses blocks |
+| Streaming binary `PropTemplate` / copy-on-write `PropMap` for instance property storage | open | A DOM-level performance idea; measure before adopting |
+| Signal map / queue key interning, LIFO signal dispatch, parent-lock checks | open | Luau hot-path work; ours is unoptimised |
+| `Ema`-free GPU frame budget: three-cascade light cells, "Wayland refresh pacing" | open | Overlaps Phase 2 of this task (idle CPU/GPU, vsync) |
+| Studio panels still missing here that the reference has: Object Browser, MicroProfiler, Activity History, Script Analysis, Find All/Replace All, Tag/Attribute editors, Collision Groups editor, Device Simulator, Animation Editor, Rig Builder | open | Same list as §E; reference confirms the order of value |
+| In-app theme customiser + colour picker addon pattern | open | Nice-to-have; the reference ships it as data-driven addons |
+| Mode-dependent rendering quality auto-selection (mobile/low-power GPU caps, graphics slider) | open | We have static quality levels; the reference caps per device budget |
+
+Roblox-bound commits in the same 40 (account, cloud, Team Create, Android/iOS/web shells, Roblox
+asset caching, plugin marketplace, MCP bridges) stay out of scope per §A.
