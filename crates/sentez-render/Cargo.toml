@@ -30,3 +30,7 @@ egui-gpu = ["gpu", "egui"]
 [[test]]
 name = "gpu_render"
 required-features = ["gpu"]
+
+[[test]]
+name = "perf_budget"
+required-features = ["gpu"]

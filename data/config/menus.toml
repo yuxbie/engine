@@ -76,7 +76,6 @@ separator = true
 label = "Studio Settings"
 shortcut = "Alt+S"
 action = "file.settings"
-disabled = true
 
 [[menu.item]]
 label = "Customize Shortcuts"

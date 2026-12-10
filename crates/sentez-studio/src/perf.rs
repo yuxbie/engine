@@ -32,6 +32,9 @@ pub struct Perf {
     pub render: Option<FrameStats>,
     pub gpu_path: bool,
     pub shadow_cached: bool,
+    pub outline: bool,
+    pub playing: bool,
+    pub cull: sentez_render::cull::CullStats,
 }
 
 pub struct Line {
@@ -97,7 +100,14 @@ impl Perf {
                     r.record_ms
                 )));
                 out.push(line(format!(
-                    "Shadow map: {}   outline: {} selected",
+                    "Cull {} of {} ({} offscreen, {} small)",
+                    r.cull.culled(),
+                    r.cull.input,
+                    r.cull.offscreen,
+                    r.cull.small
+                )));
+                out.push(line(format!(
+                    "Shadow map: {}   outline: {}",
                     if !r.shadow_drawn {
                         "off"
                     } else if self.shadow_cached {
@@ -105,7 +115,11 @@ impl Perf {
                     } else {
                         "redrawn"
                     },
-                    self.selected
+                    if self.outline {
+                        format!("{} selected", self.selected)
+                    } else {
+                        "skipped (no selection)".to_string()
+                    }
                 )));
             }
             _ => out.push(Line {

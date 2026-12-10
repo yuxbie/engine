@@ -291,3 +291,35 @@ fn no_collision_constraint_lets_parts_pass_through_each_other() {
     assert!(pos(&dm, brick).y < -5.0);
     assert!(!w.can_collide_with(floor, brick));
 }
+
+#[test]
+fn a_settled_world_stops_stepping_until_something_moves() {
+    let mut dm = dm();
+    let mut w = PhysicsWorld::new();
+    part(&mut dm, Vector3::ZERO, Vector3::new(40.0, 2.0, 40.0), true);
+    let brick = part(
+        &mut dm,
+        Vector3::new(0.0, 4.0, 0.0),
+        Vector3::new(4.0, 4.0, 4.0),
+        false,
+    );
+    // Long enough for the box to land and rapier to put it to sleep.
+    run(&mut w, &mut dm, 10.0);
+    assert!(w.all_asleep(), "box should be asleep after settling");
+    let before = w.steps_taken();
+    let idle = w.idle_frames();
+    for _ in 0..10 {
+        assert!(w.step(&mut dm, 1.0 / 60.0).is_empty());
+    }
+    assert_eq!(w.steps_taken(), before, "no physics steps while asleep");
+    assert_eq!(w.idle_frames(), idle + 10);
+    // Moving the body wakes it and stepping resumes.
+    let lifted = Vector3::new(0.0, 20.0, 0.0);
+    dm.set_property(brick, "CFrame", Variant::CFrame(CFrame::from_position(lifted)))
+        .unwrap();
+    for _ in 0..30 {
+        w.step(&mut dm, 1.0 / 60.0);
+    }
+    assert!(w.steps_taken() > before, "play resumes after an outside edit");
+    assert!(pos(&dm, brick).y < 20.0, "the moved box falls again");
+}

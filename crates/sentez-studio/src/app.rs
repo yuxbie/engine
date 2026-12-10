@@ -5,6 +5,7 @@ use crate::dialogs::Dialog;
 use crate::dock::{self, DockCommand, DockTab, LayoutSaver, Viewer};
 use crate::panels::Panels;
 use crate::session::EditorSession;
+use crate::settings::RenderSettings;
 use crate::ui::{dock_style, rgb};
 use crate::ui_state::UiState;
 use crate::viewport::Viewport;
@@ -21,9 +22,13 @@ pub struct StudioApp {
     persist_layout: bool,
     pub(crate) ui_state: UiState,
     pub(crate) dialog: Option<Dialog>,
+    /// Settings being edited (open dialog) and the last applied copy.
+    pub(crate) settings: Option<RenderSettings>,
+    pub(crate) applied_settings: RenderSettings,
     pub(crate) quit: bool,
     /// Stops the Play clock (headless screenshots).
     pub(crate) frozen: bool,
+    fps_limit: Option<std::time::Duration>,
     last_frame: Option<std::time::Instant>,
 }
 
@@ -43,8 +48,11 @@ impl StudioApp {
             persist_layout: false,
             ui_state: UiState::default(),
             dialog: None,
+            settings: None,
+            applied_settings: RenderSettings::load(),
             quit: false,
             frozen: false,
+            fps_limit: crate::settings::RenderSettings::load().frame_interval(),
             last_frame: None,
         }
     }
@@ -90,8 +98,15 @@ impl StudioApp {
             }
         }
         self.session.prune();
+        // Idle costs nothing: Play, the Stats overlay and live pointers ask for repaints; a still
+        // frame renders once and then waits for input.
         if self.session.is_playing() {
             ctx.request_repaint();
+            if let Some(gpu) = self.viewport.gpu_mut() {
+                gpu.invalidate();
+            }
+        } else if let Some(limit) = self.fps_limit {
+            ctx.request_repaint_after(limit);
         }
         dock::sync_scripts(&mut self.dock, &self.session.open_scripts);
         let mut triggered: Vec<String> = Vec::new();
@@ -166,6 +181,7 @@ impl StudioApp {
             self.dialog = Some(Dialog::save_model());
         }
         self.dialogs(ctx);
+        self.settings_dialog(ctx);
         for id in triggered {
             self.run_action(&id);
         }

@@ -5,8 +5,9 @@ use crate::scene_texture::view_key;
 use crate::scene_update::SceneView;
 use egui::{Color32, Painter, Rect};
 use egui_wgpu::RenderState;
+use crate::settings::RenderSettings;
 use sentez_render::gpu::{
-    default_level, describe_adapter, level, max_msaa, AdapterReport, FrameStats, GpuRenderer,
+    default_level, describe_adapter, max_msaa, AdapterReport, FrameStats, GpuRenderer,
 };
 use sentez_render::Camera;
 
@@ -15,23 +16,28 @@ pub struct GpuViewport {
     renderer: GpuRenderer,
     texture: Option<egui::TextureId>,
     generation: u64,
-    drawn: Option<(u64, u64)>,
+    drawn: Option<(u64, u64, u64, u64)>,
     report: AdapterReport,
+    /// Render scale below 1.0 while the user is dragging the camera (dynamic resolution).
+    drag_scale: f32,
+    dynamic: bool,
+    base_scale: f32,
+    last_frame: Option<std::time::Instant>,
+    drawn_scale: f32,
 }
 
 impl GpuViewport {
     pub fn new(state: RenderState) -> Self {
-        let wanted = std::env::var("SENTEZ_RENDER_QUALITY")
-            .ok()
-            .and_then(|n| level(&n))
-            .unwrap_or_else(default_level);
-        let renderer = GpuRenderer::new(
+        let report = describe_adapter(&state.adapter.get_info());
+        let settings = RenderSettings::load();
+        let wanted = settings.level(default_level(), report.software);
+        let mut renderer = GpuRenderer::new(
             state.device.clone(),
             state.queue.clone(),
-            wanted,
+            &wanted,
             max_msaa(&state.adapter),
         );
-        let report = describe_adapter(&state.adapter.get_info());
+        renderer.set_scale(settings.render_scale);
         Self {
             state,
             renderer,
@@ -39,6 +45,27 @@ impl GpuViewport {
             generation: u64::MAX,
             drawn: None,
             report,
+            drag_scale: settings.render_scale,
+            dynamic: settings.dynamic_resolution,
+            base_scale: settings.render_scale,
+            last_frame: None,
+            drawn_scale: settings.render_scale,
+        }
+    }
+
+    /// Applies quality / MSAA / shadow / scale changes from the Settings dialog, live.
+    pub fn apply(&mut self, settings: &RenderSettings) {
+        let level = settings.level(default_level(), self.report.software);
+        if &level != self.renderer.level() {
+            self.renderer.set_quality(&level);
+            self.drawn = None;
+        }
+        self.base_scale = settings.render_scale;
+        self.dynamic = settings.dynamic_resolution;
+        if !self.dynamic {
+            self.drag_scale = self.base_scale;
+            self.renderer.set_scale(self.base_scale);
+            self.drawn = None;
         }
     }
 
@@ -66,19 +93,62 @@ impl GpuViewport {
         self.generation = self.renderer.generation();
     }
 
-    pub fn paint(&mut self, painter: &Painter, rect: Rect, scene: &SceneView, camera: &Camera) {
+    /// Dynamic resolution: 0.6x while the camera moves, then back to the base scale.
+    fn update_scale(&mut self, dragging: bool, ctx: &egui::Context) {
+        let now = std::time::Instant::now();
+        let since = self
+            .last_frame
+            .replace(now)
+            .map(|t| now.duration_since(t).as_secs_f32())
+            .unwrap_or(0.016);
+        let target = if dragging && self.dynamic {
+            self.base_scale * 0.6
+        } else {
+            self.base_scale
+        };
+        let step = if dragging { 1.0 } else { (since / 0.15).min(0.5) };
+        let next = self.drag_scale + (target - self.drag_scale) * step;
+        if (next - self.renderer.scale()).abs() > 0.01 || (next - self.drag_scale).abs() > 0.05 {
+            self.renderer.set_scale(next);
+        }
+        self.drag_scale = next;
+        if dragging || (next - self.base_scale).abs() > 0.001 {
+            ctx.request_repaint();
+        }
+    }
+
+    /// Resolves so the next paint draws even if nothing changed (Play mode, animation).
+    pub fn invalidate(&mut self) {
+        self.drawn = None;
+    }
+
+    pub fn paint(
+        &mut self,
+        painter: &Painter,
+        rect: Rect,
+        scene: &SceneView,
+        camera: &Camera,
+        selection: &[sentez_types::InstanceId],
+    ) {
         let ppp = painter.ctx().pixels_per_point();
         let size = [
             ((rect.width() * ppp).round() as u32).max(1),
             ((rect.height() * ppp).round() as u32).max(1),
         ];
+        let dragging = painter.ctx().input(|i| i.pointer.any_down()) && painter.ctx().is_using_pointer();
+        self.update_scale(dragging, painter.ctx());
         let key = (
             scene.key,
             view_key(camera, [size[0] as usize, size[1] as usize]),
+            selection.len() as u64,
+            selection.first().map(|i| i.0).unwrap_or(0),
         );
-        if self.drawn != Some(key) || self.texture.is_none() {
-            self.renderer.render(scene.scene, camera, size[0], size[1]);
+        let scale = self.renderer.scale();
+        if self.drawn != Some(key) || self.texture.is_none() || scale != self.drawn_scale {
+            self.renderer
+                .render_selection(scene.scene, camera, size[0], size[1], selection);
             self.drawn = Some(key);
+            self.drawn_scale = scale;
         }
         if self.texture.is_none() || self.generation != self.renderer.generation() {
             self.register();

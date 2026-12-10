@@ -43,6 +43,7 @@ pub struct Explorer {
     last_primary: Option<InstanceId>,
     offset: f32,
     view_height: f32,
+    rows: flatten::RowCache,
     db: Arc<ClassDb>,
 }
 
@@ -61,6 +62,7 @@ impl Default for Explorer {
             last_primary: None,
             offset: 0.0,
             view_height: 0.0,
+            rows: flatten::RowCache::default(),
             db: sentez_reflection::embedded(),
         }
     }
@@ -120,7 +122,10 @@ impl Explorer {
         self.search_box(ui);
         ui.add_space(2.0);
         self.reveal_external_selection(s);
-        let rows: Vec<Row> = flatten::rows(&s.dm.borrow(), &self.expanded, &self.filter);
+        let rows: Vec<Row> = self
+            .rows
+            .get(&s.dm.borrow(), &self.expanded, &self.filter)
+            .to_vec();
         let order: Vec<InstanceId> = rows.iter().map(|r| r.id).collect();
         let panel = ui.available_rect_before_wrap();
         if let Some(p) = ui.input(|i| {

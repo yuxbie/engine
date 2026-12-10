@@ -3,6 +3,37 @@ use sentez_dom::DataModel;
 use sentez_types::InstanceId;
 use std::collections::HashSet;
 
+/// Cached flattening: Studio-size places cost a full tree walk per frame, real places do not.
+#[derive(Default)]
+pub struct RowCache {
+    revision: Option<u64>,
+    filter: String,
+    expanded: HashSet<InstanceId>,
+    rows: Vec<Row>,
+}
+
+impl RowCache {
+    /// Rebuilds only when the model, the search text or the expanded set changed.
+    pub fn get(
+        &mut self,
+        dm: &DataModel,
+        expanded: &HashSet<InstanceId>,
+        filter: &str,
+    ) -> &[Row] {
+        let stale = self.revision != Some(dm.revision())
+            || self.filter != filter
+            || self.expanded != *expanded;
+        if stale {
+            self.rows = rows(dm, expanded, filter);
+            self.revision = Some(dm.revision());
+            self.filter.clear();
+            self.filter.push_str(filter);
+            self.expanded = expanded.clone();
+        }
+        &self.rows
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Row {
     pub id: InstanceId,
@@ -114,6 +145,25 @@ mod tests {
         let names: Vec<&str> = found.iter().map(|r| dm.name(r.id)).collect();
         assert_eq!(names, ["Workspace", "Baseplate"]);
         assert_eq!(found[1].parent, Some(found[0].id));
+    }
+
+    #[test]
+    fn row_cache_rebuilds_only_on_change() {
+        let mut s = EditorSession::new();
+        let ws = workspace(&s);
+        let mut expanded = HashSet::new();
+        expanded.insert(ws);
+        let mut cache = RowCache::default();
+        let n = cache.get(&s.dm.borrow(), &expanded, "").len();
+        assert_eq!(cache.get(&s.dm.borrow(), &expanded, "").len(), n);
+        assert!(cache.revision == Some(s.dm.borrow().revision()));
+        let id = s.insert_into("Folder", ws).unwrap();
+        s.rename(id, "zzz");
+        assert!(cache.get(&s.dm.borrow(), &expanded, "").len() > n);
+        let filtered = cache.get(&s.dm.borrow(), &expanded, "zzz").len();
+        assert_eq!(filtered, 2);
+        expanded.clear();
+        assert_eq!(cache.get(&s.dm.borrow(), &expanded, "").len(), n + 1);
     }
 
     #[test]

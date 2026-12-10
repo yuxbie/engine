@@ -9,13 +9,14 @@ const SKY: &str = include_str!("shaders/sky.wgsl");
 const LIGHTING: &str = include_str!("shaders/lighting.wgsl");
 const PART: &str = include_str!("shaders/part.wgsl");
 const POST: &str = include_str!("shaders/post.wgsl");
+const OUTLINE: &str = include_str!("shaders/outline.wgsl");
 
 pub fn shadow_source() -> String {
     [GLOBALS, INSTANCE, SHADOW].join("\n")
 }
 
 pub fn scene_source() -> String {
-    [GLOBALS, INSTANCE, ATMOSPHERE, BINDINGS, SKY, LIGHTING, PART].join("\n")
+    [GLOBALS, INSTANCE, ATMOSPHERE, BINDINGS, SKY, LIGHTING, PART, OUTLINE].join("\n")
 }
 
 pub fn post_source() -> String {

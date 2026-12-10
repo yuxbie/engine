@@ -85,6 +85,8 @@ pub struct Pipelines {
     pub shadow: RenderPipeline,
     pub opaque: RenderPipeline,
     pub transparent: RenderPipeline,
+    /// Selection silhouette: same geometry, depth-tested, no depth write, alpha blended.
+    pub outline: RenderPipeline,
     pub sky: RenderPipeline,
     pub post: RenderPipeline,
 }
@@ -195,6 +197,36 @@ impl Pipelines {
                 cache: None,
             })
         };
+        let outline_targets = hdr_target(Some(premultiplied));
+        let outline_bufs = buffers();
+        let outline = device.create_render_pipeline(&RenderPipelineDescriptor {
+            label: Some("outline"),
+            layout: Some(&scene_layout),
+            vertex: VertexState {
+                module: &scene_mod,
+                entry_point: "vs_part",
+                compilation_options: Default::default(),
+                buffers: &outline_bufs,
+            },
+            fragment: Some(FragmentState {
+                module: &scene_mod,
+                entry_point: "fs_outline",
+                compilation_options: Default::default(),
+                targets: &outline_targets,
+            }),
+            primitive: PrimitiveState {
+                cull_mode: Some(Face::Back),
+                ..Default::default()
+            },
+            depth_stencil: Some(depth_state(
+                false,
+                CompareFunction::GreaterEqual,
+                DepthBiasState::default(),
+            )),
+            multisample: msaa,
+            multiview: None,
+            cache: None,
+        });
         let sky_targets = hdr_target(None);
         let sky = device.create_render_pipeline(&RenderPipelineDescriptor {
             label: Some("sky"),
@@ -278,6 +310,7 @@ impl Pipelines {
             shadow,
             opaque: part("opaque", None, true),
             transparent: part("transparent", Some(premultiplied), false),
+            outline,
             sky,
             post,
         }

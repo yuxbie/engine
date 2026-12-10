@@ -3,11 +3,21 @@
 
 use super::frame::{encode, tally, FramePlan};
 use super::globals::{build as build_globals, FrameInputs};
-use super::instances::build as build_batches;
+use super::instances::build_selected as build_batches_selected;
 use super::resources::{QualityBound, Resources};
 use super::settings::{config, default_level, QualityLevel};
+
+fn outline_color() -> [f32; 3] {
+    let c = crate::style::style().selection.outline;
+    [c[0] as f32 / 255.0, c[1] as f32 / 255.0, c[2] as f32 / 255.0]
+}
+
+fn camera_fov() -> f32 {
+    crate::style::style().camera.fov_degrees
+}
 use super::shadow_fit::fit;
 use super::stats::{FrameStats, GpuTimer};
+use crate::cull::{self, Frustum};
 use super::targets::Targets;
 use crate::camera::Camera;
 use crate::scene::Scene;
@@ -24,6 +34,47 @@ pub struct GpuRenderer {
     generation: u64,
     timer: Option<GpuTimer>,
     stats: FrameStats,
+    /// Signature of the last shadow map: scene content, sun direction, quality and framing.
+    shadow_signature: u64,
+    /// Bumped whenever `render` submits work, so the UI knows when to repaint.
+    frame_serial: u64,
+    scale: f32,
+}
+
+/// Everything that makes the shadow map valid for reuse.
+fn shadow_signature(
+    scene: &Scene,
+    to_sun: Vec3,
+    level: &QualityLevel,
+    light_matrix: Mat4,
+    bounds: &[(Vec3, f32)],
+) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    scene.parts.len().hash(&mut h);
+    for p in &scene.parts {
+        p.id.0.hash(&mut h);
+        let c = p.cframe.position;
+        let s = p.size;
+        for v in [c.x, c.y, c.z, s.x, s.y, s.z, p.transparency, p.reflectance] {
+            v.to_bits().hash(&mut h);
+        }
+        p.material.hash(&mut h);
+    }
+    for v in to_sun.to_array() {
+        v.to_bits().hash(&mut h);
+    }
+    level.shadow_map.hash(&mut h);
+    level.pcf_radius.to_bits().hash(&mut h);
+    for v in light_matrix.to_cols_array() {
+        v.to_bits().hash(&mut h);
+    }
+    for (c, r) in bounds {
+        for v in [c.x, c.y, c.z, *r] {
+            v.to_bits().hash(&mut h);
+        }
+    }
+    h.finish()
 }
 
 /// Highest MSAA sample count (1 or 4; 2 is not guaranteed by WebGPU) for the HDR colour format.
@@ -58,6 +109,9 @@ impl GpuRenderer {
             quality,
             targets: None,
             generation: 0,
+            shadow_signature: u64::MAX,
+            frame_serial: 0,
+            scale: 1.0,
         }
     }
 
@@ -95,6 +149,20 @@ impl GpuRenderer {
         self.generation
     }
 
+    /// Bumps on every submitted frame.
+    pub fn frame_serial(&self) -> u64 {
+        self.frame_serial
+    }
+
+    /// Render scale below 1.0 renders fewer pixels than the viewport shows (dynamic resolution).
+    pub fn set_scale(&mut self, scale: f32) {
+        self.scale = scale.clamp(0.35, 1.0);
+    }
+
+    pub fn scale(&self) -> f32 {
+        self.scale
+    }
+
     pub fn output_texture(&self) -> Option<&wgpu::Texture> {
         self.targets.as_ref().map(|t| &t.output)
     }
@@ -122,13 +190,32 @@ impl GpuRenderer {
     }
 
     pub fn render(&mut self, scene: &Scene, camera: &Camera, width: u32, height: u32) {
+        self.render_selection(scene, camera, width, height, &[]);
+    }
+
+    /// `selection` non-empty adds the silhouette pass for those parts; empty skips it entirely.
+    pub fn render_selection(
+        &mut self,
+        scene: &Scene,
+        camera: &Camera,
+        width: u32,
+        height: u32,
+        selection: &[sentez_types::InstanceId],
+    ) {
         let started = std::time::Instant::now();
         if let Some(t) = &mut self.timer {
             t.poll(&self.device);
         }
-        let size = (width.max(1), height.max(1));
+        let size = (
+            ((width as f32 * self.scale).round() as u32).max(1),
+            ((height as f32 * self.scale).round() as u32).max(1),
+        );
         self.ensure_targets(size);
-        let batches = build_batches(scene, camera.eye);
+        let aspect = size.0 as f32 / size.1 as f32;
+        let frustum = Frustum::for_camera(camera, aspect);
+        let proj_scale = (size.1 as f32 * 0.5) / (camera_fov().to_radians() * 0.5).tan();
+        let (visible, cull_stats) = cull::visible(&scene.parts, &frustum, camera.eye, proj_scale);
+        let batches = build_batches_selected(scene, camera.eye, Some(&visible), selection);
         self.res
             .ensure_instances(&self.device, batches.instances.len());
         if !batches.instances.is_empty() {
@@ -140,7 +227,7 @@ impl GpuRenderer {
         }
         let to_sun = (-scene.light_dir).normalize();
         let distance = config().atmosphere.shadow_distance;
-        let shadows = to_sun.y > 0.02 && !scene.parts.is_empty();
+        let shadows = to_sun.y > 0.02 && !batches.instances.is_empty();
         let (light_matrix, texel_world) = if shadows {
             let focus: Vec3 = camera.eye + camera.forward() * (distance * 0.4);
             let f = fit(
@@ -154,6 +241,19 @@ impl GpuRenderer {
         } else {
             (Mat4::IDENTITY, 1.0)
         };
+        let signature = if shadows {
+            shadow_signature(
+                scene,
+                to_sun,
+                &self.quality.level,
+                light_matrix,
+                &batches.bounds,
+            )
+        } else {
+            u64::MAX
+        };
+        let draw_shadows = shadows && signature != self.shadow_signature;
+        self.shadow_signature = signature;
         let globals = build_globals(&FrameInputs {
             scene,
             camera,
@@ -162,6 +262,7 @@ impl GpuRenderer {
             light_matrix,
             texel_world,
             shadows,
+            outline: (!selection.is_empty()).then_some(outline_color()),
         });
         self.queue
             .write_buffer(&self.res.globals, 0, bytemuck::bytes_of(&globals));
@@ -174,6 +275,8 @@ impl GpuRenderer {
             targets,
             batches: &batches,
             shadows,
+            draw_shadows,
+            outline: !selection.is_empty(),
             timer: self.timer.as_ref().filter(|t| t.armed()),
         };
         let timed = plan.timer.is_some();
@@ -185,6 +288,7 @@ impl GpuRenderer {
                 t.after_submit();
             }
         }
+        self.frame_serial += 1;
         self.stats = FrameStats {
             draw_calls,
             instances: batches.instances.len() as u32,
@@ -192,6 +296,8 @@ impl GpuRenderer {
             build_ms,
             record_ms: recording.elapsed().as_secs_f32() * 1000.0,
             shadow_drawn: shadows,
+            shadow_cached: shadows && !draw_shadows,
+            cull: cull_stats,
             gpu: self.timer.as_ref().and_then(|t| t.last()),
         };
     }

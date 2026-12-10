@@ -25,6 +25,8 @@ pub struct Globals {
     pub shadow2: [f32; 4],
     pub post: [f32; 4],
     pub viewport: [f32; 4],
+    /// Selection outline colour (linear rgb, alpha = strength).
+    pub sel_color: [f32; 4],
 }
 
 fn linear(c: [u8; 3]) -> Vec3 {
@@ -68,6 +70,8 @@ pub struct FrameInputs<'a> {
     pub light_matrix: Mat4,
     pub texel_world: f32,
     pub shadows: bool,
+    /// Outline colour in sRGB 0..=1; `None` leaves the field at zero.
+    pub outline: Option<[f32; 3]>,
 }
 
 pub fn view_proj(camera: &Camera, aspect: f32) -> Mat4 {
@@ -117,6 +121,13 @@ pub fn build(f: &FrameInputs) -> Globals {
             if f.level.bloom { 1.0 } else { 0.0 },
         ],
         viewport: [w, h, 1.0 / w, 1.0 / h],
+        sel_color: match f.outline {
+            Some(c) => {
+                let k = |v: f32| v.clamp(0.0, 1.0).powf(2.2);
+                [k(c[0]), k(c[1]), k(c[2]), 0.55]
+            }
+            None => [0.0; 4],
+        },
     }
 }
 

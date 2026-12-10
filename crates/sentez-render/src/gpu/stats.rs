@@ -33,6 +33,10 @@ pub struct FrameStats {
     pub build_ms: f32,
     pub record_ms: f32,
     pub shadow_drawn: bool,
+    /// True when the shadow map was reused from the previous frame.
+    pub shadow_cached: bool,
+    /// Frustum / small-part culling result for this frame.
+    pub cull: crate::cull::CullStats,
     pub gpu: Option<PassMillis>,
 }
 
