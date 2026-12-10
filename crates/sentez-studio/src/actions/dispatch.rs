@@ -58,6 +58,7 @@ impl StudioApp {
             "view.stats" => self.viewport.perf.show = !self.viewport.perf.show,
             "test.play" => s.play(),
             "test.stop" => s.stop(),
+            "file.settings" => self.open_settings(),
             "help.about" => self.dialog = Some(Dialog::about()),
             "tool.select" => s.tool = Tool::Select,
             "tool.move" => s.tool = Tool::Move,

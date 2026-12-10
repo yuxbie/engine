@@ -31,6 +31,16 @@ pub struct Viewport {
 }
 
 impl Viewport {
+    pub fn apply_render_settings(&mut self, settings: &crate::settings::RenderSettings) {
+        if let Some(gpu) = &mut self.gpu {
+            gpu.apply(settings);
+        }
+    }
+
+    pub fn gpu_mut(&mut self) -> Option<&mut GpuViewport> {
+        self.gpu.as_mut()
+    }
+
     pub fn attach_gpu(&mut self, state: egui_wgpu::RenderState) {
         let gpu = GpuViewport::new(state);
         self.perf.adapter = Some(gpu.report().clone());
@@ -64,20 +74,29 @@ impl Viewport {
         }
         let scene = self.scene_cache.scene();
         self.perf.parts = scene.parts.len();
+        self.perf.playing = playing;
         self.perf.selected = s.selection.len();
         self.perf.gpu_path = self.gpu.is_some();
+        let outline = !s.selection.is_empty();
         match &mut self.gpu {
-            Some(gpu) => gpu.paint(&painter, rect, &self.scene_cache.view(), &camera),
+            Some(gpu) => gpu.paint(
+                &painter,
+                rect,
+                &self.scene_cache.view(),
+                &camera,
+                &s.selection,
+            ),
             None => self
                 .scene_texture
                 .paint(&painter, rect, &self.scene_cache.view(), &camera),
         }
-
         let view = View {
             camera: &camera,
             rect,
         };
-        outline::paint(&painter, &view, self.scene_cache.scene(), &s.selection);
+        if outline {
+            outline::paint(&painter, &view, self.scene_cache.scene(), &s.selection);
+        }
         let over_gizmo = self.tool.show(ui, &resp, &painter, &view, s);
 
         if resp.clicked_by(egui::PointerButton::Primary) && !over_gizmo {
@@ -94,8 +113,12 @@ impl Viewport {
             }
         }
         if let Some(gpu) = &self.gpu {
-            self.perf.render = Some(gpu.frame_stats().clone());
+            let stats = gpu.frame_stats().clone();
+            self.perf.shadow_cached = stats.shadow_cached;
+            self.perf.cull = stats.cull;
+            self.perf.render = Some(stats);
         }
+        self.perf.outline = outline;
         if self.perf.show {
             stats_overlay::paint(&painter, rect, &self.perf);
         }

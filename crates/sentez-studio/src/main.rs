@@ -20,6 +20,8 @@ mod script_editor;
 mod script_links;
 mod session;
 mod session_flags;
+mod settings;
+mod settings_ui;
 mod snapshot;
 mod tree_ops;
 mod ui;
@@ -64,7 +66,7 @@ fn main() -> eframe::Result<()> {
             .with_min_inner_size([900.0, 560.0])
             .with_title(WINDOW_TITLE),
         renderer: eframe::Renderer::Wgpu,
-        wgpu_options: gpu_setup::configuration(),
+        wgpu_options: gpu_setup::configuration(&settings::RenderSettings::load()),
         depth_buffer: 0,
         multisampling: 0,
         ..Default::default()

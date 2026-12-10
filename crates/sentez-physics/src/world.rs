@@ -66,6 +66,8 @@ pub struct PhysicsWorld {
     no_collide: HashSet<(InstanceId, InstanceId)>,
     accumulator: f64,
     steps: u64,
+    /// Frames skipped because every dynamic part was asleep and nothing moved outside.
+    idle_frames: u64,
 }
 
 impl Default for PhysicsWorld {
@@ -104,6 +106,7 @@ impl PhysicsWorld {
             accumulator: 0.0,
             synced: None,
             steps: 0,
+            idle_frames: 0,
         }
     }
 
@@ -489,6 +492,12 @@ impl PhysicsWorld {
         if self.synced != Some((dm.revision(), self.groups.version())) {
             self.sync(dm);
         }
+        if self.all_asleep() {
+            // Nothing can move: drop the backlog so a later disturbance resumes cleanly.
+            self.accumulator = 0.0;
+            self.idle_frames += 1;
+            return Vec::new();
+        }
         let h = 1.0 / self.cfg.step_hz;
         self.accumulator = (self.accumulator + dt).min(h * self.cfg.max_substeps_per_frame as f64);
         let gravity = Self::gravity(dm);
@@ -646,6 +655,27 @@ impl PhysicsWorld {
 
     pub fn no_collision_pairs(&self) -> Vec<(InstanceId, InstanceId)> {
         self.no_collide.iter().copied().collect()
+    }
+
+    /// True when there is at least one dynamic body and every one of them is sleeping.
+    pub fn all_asleep(&self) -> bool {
+        let mut dynamic = 0;
+        for t in self.parts.values() {
+            if t.state.anchored {
+                continue;
+            }
+            dynamic += 1;
+            let awake = self.bodies.get(t.body).is_some_and(|b| !b.is_sleeping());
+            if awake {
+                return false;
+            }
+        }
+        dynamic > 0
+    }
+
+    /// Frames `step` skipped because the world was asleep.
+    pub fn idle_frames(&self) -> u64 {
+        self.idle_frames
     }
 
     pub fn awake_parts(&self) -> usize {

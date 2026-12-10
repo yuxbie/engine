@@ -13,6 +13,10 @@ pub struct FramePlan<'a> {
     pub targets: &'a Targets,
     pub batches: &'a Batches,
     pub shadows: bool,
+    /// False when the shadow map from the previous frame is still valid.
+    pub draw_shadows: bool,
+    /// Selection outline; only when something is selected.
+    pub outline: bool,
     pub timer: Option<&'a GpuTimer>,
 }
 
@@ -108,6 +112,17 @@ fn scene_pass(enc: &mut CommandEncoder, plan: &FramePlan) {
             );
         }
     }
+    if plan.outline && !plan.batches.selected.is_empty() {
+        pass.set_pipeline(&plan.quality.pipelines.outline);
+        bind_geometry(&mut pass, plan.res);
+        for &(instance, shape) in &plan.batches.selected {
+            pass.draw_indexed(
+                plan.res.geometry.ranges[shape].clone(),
+                0,
+                instance..instance + 1,
+            );
+        }
+    }
 }
 
 fn post_pass(enc: &mut CommandEncoder, plan: &FramePlan) {
@@ -134,13 +149,13 @@ pub fn encode(device: &Device, plan: &FramePlan) -> CommandBuffer {
     let mut enc = device.create_command_encoder(&CommandEncoderDescriptor {
         label: Some("viewport-frame"),
     });
-    if plan.shadows {
+    if plan.shadows && plan.draw_shadows {
         shadow_pass(&mut enc, plan);
     }
     scene_pass(&mut enc, plan);
     post_pass(&mut enc, plan);
     if let Some(timer) = plan.timer {
-        timer.resolve(&mut enc, [plan.shadows, true, true]);
+        timer.resolve(&mut enc, [plan.shadows && plan.draw_shadows, true, true]);
     }
     enc.finish()
 }
@@ -149,12 +164,14 @@ pub fn encode(device: &Device, plan: &FramePlan) -> CommandBuffer {
 pub fn tally(plan: &FramePlan) -> (u32, u64) {
     let b = plan.batches;
     let tris = |shape: usize, n: u64| (plan.res.geometry.ranges[shape].len() as u64 / 3) * n;
+    // Full-screen triangle for the sky, full-screen triangle for post.
     let mut draws = 2u32;
+    draws += plan.batches.selected.len() as u32;
     let mut triangles = 0u64;
     for (i, opaque) in b.opaque.iter().enumerate() {
         let n = opaque.len() as u64;
         if n > 0 {
-            let passes = if plan.shadows { 2 } else { 1 };
+            let passes = if plan.shadows && plan.draw_shadows { 2 } else { 1 };
             draws += passes;
             triangles += tris(i, n) * passes as u64;
         }
@@ -163,7 +180,7 @@ pub fn tally(plan: &FramePlan) -> (u32, u64) {
         draws += 1;
         triangles += tris(shape, 1);
     }
-    if plan.shadows {
+    if plan.shadows && plan.draw_shadows {
         for &i in &b.transparent_casters {
             draws += 1;
             triangles += tris(b.transparent[i].1, 1);
