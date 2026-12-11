@@ -78,7 +78,7 @@ fn a_frame_of_ten_thousand_parts_renders_on_whatever_adapter_exists() {
     let ms = started.elapsed().as_secs_f32() * 1000.0 / 3.0;
     let stats = h.renderer.stats().clone();
     assert!(stats.cull.culled() > 0, "the grid extends past the view");
-    assert_eq!(stats.shadow_cached, false, "first frames draw the shadow map");
+    assert!(!stats.shadow_cached, "first frames draw the shadow map");
     h.render_blocking(&scene, &camera, 1280, 720);
     assert!(
         h.renderer.stats().shadow_cached,
