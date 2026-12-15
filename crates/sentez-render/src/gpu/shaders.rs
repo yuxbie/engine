@@ -54,6 +54,26 @@ mod tests {
     }
 
     #[test]
+    fn no_function_returns_an_array() {
+        for (name, source) in [
+            ("shadow", shadow_source()),
+            ("scene", scene_source()),
+            ("post", post_source()),
+        ] {
+            let module = naga::front::wgsl::parse_str(&source).unwrap();
+            for f in module.functions.iter().map(|(_, f)| f) {
+                if let Some(r) = &f.result {
+                    assert!(
+                        !matches!(module.types[r.ty].inner, naga::TypeInner::Array { .. }),
+                        "{name}: {:?} returns an array, which the DX12 HLSL path rejects",
+                        f.name
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn entry_points_exist() {
         let scene = naga::front::wgsl::parse_str(&scene_source()).unwrap();
         let names: Vec<&str> = scene.entry_points.iter().map(|e| e.name.as_str()).collect();
