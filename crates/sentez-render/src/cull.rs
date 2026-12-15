@@ -115,7 +115,11 @@ pub fn visible(
             continue;
         }
         let distance = (center - eye).length();
-        if too_small(radius, distance, screen_height(radius, distance, proj_scale)) {
+        if too_small(
+            radius,
+            distance,
+            screen_height(radius, distance, proj_scale),
+        ) {
             stats.small += 1;
             continue;
         }

@@ -71,6 +71,8 @@ fn a_frame_of_ten_thousand_parts_renders_on_whatever_adapter_exists() {
     let scene = sentez_render::extract(&dm);
     let camera = sentez_render::Camera::default();
     h.render_blocking(&scene, &camera, 1280, 720);
+    let first = h.renderer.stats().clone();
+    assert!(!first.shadow_cached, "the first frame draws the shadow map");
     let started = std::time::Instant::now();
     for _ in 0..3 {
         h.render_blocking(&scene, &camera, 1280, 720);
@@ -78,13 +80,16 @@ fn a_frame_of_ten_thousand_parts_renders_on_whatever_adapter_exists() {
     let ms = started.elapsed().as_secs_f32() * 1000.0 / 3.0;
     let stats = h.renderer.stats().clone();
     assert!(stats.cull.culled() > 0, "the grid extends past the view");
-    assert!(!stats.shadow_cached, "first frames draw the shadow map");
     h.render_blocking(&scene, &camera, 1280, 720);
     assert!(
         h.renderer.stats().shadow_cached,
         "an unchanged scene reuses its shadow map"
     );
-    assert!(ms < 5_000.0, "10k-part frame took {ms:.1} ms ({})", h.adapter_name);
+    assert!(
+        ms < 5_000.0,
+        "10k-part frame took {ms:.1} ms ({})",
+        h.adapter_name
+    );
     eprintln!(
         "10k parts: {:.1} ms, {} draws, {} instances, culled {}",
         ms,

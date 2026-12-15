@@ -14,12 +14,7 @@ pub struct RowCache {
 
 impl RowCache {
     /// Rebuilds only when the model, the search text or the expanded set changed.
-    pub fn get(
-        &mut self,
-        dm: &DataModel,
-        expanded: &HashSet<InstanceId>,
-        filter: &str,
-    ) -> &[Row] {
+    pub fn get(&mut self, dm: &DataModel, expanded: &HashSet<InstanceId>, filter: &str) -> &[Row] {
         let stale = self.revision != Some(dm.revision())
             || self.filter != filter
             || self.expanded != *expanded;
@@ -155,6 +150,7 @@ mod tests {
         expanded.insert(ws);
         let mut cache = RowCache::default();
         let n = cache.get(&s.dm.borrow(), &expanded, "").len();
+        let collapsed = rows(&s.dm.borrow(), &HashSet::new(), "").len();
         assert_eq!(cache.get(&s.dm.borrow(), &expanded, "").len(), n);
         assert!(cache.revision == Some(s.dm.borrow().revision()));
         let id = s.insert_into("Folder", ws).unwrap();
@@ -163,6 +159,8 @@ mod tests {
         let filtered = cache.get(&s.dm.borrow(), &expanded, "zzz").len();
         assert_eq!(filtered, 2);
         expanded.clear();
+        assert_eq!(cache.get(&s.dm.borrow(), &expanded, "").len(), collapsed);
+        expanded.insert(ws);
         assert_eq!(cache.get(&s.dm.borrow(), &expanded, "").len(), n + 1);
     }
 

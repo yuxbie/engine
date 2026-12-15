@@ -80,7 +80,11 @@ impl RenderSettings {
     }
 
     /// The quality level with this session's shadow-map and MSAA choices applied.
-    pub fn level(&self, base: &sentez_render::gpu::QualityLevel, software: bool) -> sentez_render::gpu::QualityLevel {
+    pub fn level(
+        &self,
+        base: &sentez_render::gpu::QualityLevel,
+        software: bool,
+    ) -> sentez_render::gpu::QualityLevel {
         let mut level = base.clone();
         level.name = self.level_name(software).to_string();
         match self.shadow_map.as_str() {
@@ -110,7 +114,8 @@ impl RenderSettings {
     }
 
     pub fn frame_interval(&self) -> Option<std::time::Duration> {
-        (self.max_fps > 0).then(|| std::time::Duration::from_secs_f32(1.0 / self.max_fps as f32))
+        (self.max_fps > 0)
+            .then(|| std::time::Duration::from_nanos(1_000_000_000 / u64::from(self.max_fps)))
     }
 }
 
@@ -183,7 +188,18 @@ mod tests {
             max_fps: 30,
             ..RenderSettings::default()
         };
-        assert_eq!(s.frame_interval(), Some(std::time::Duration::from_millis(33)));
+        assert_eq!(
+            s.frame_interval(),
+            Some(std::time::Duration::from_nanos(33_333_333))
+        );
+        let s = RenderSettings {
+            max_fps: 60,
+            ..RenderSettings::default()
+        };
+        assert_eq!(
+            s.frame_interval(),
+            Some(std::time::Duration::from_nanos(16_666_666))
+        );
         assert_eq!(RenderSettings::default().frame_interval(), None);
     }
 
