@@ -315,11 +315,18 @@ fn a_settled_world_stops_stepping_until_something_moves() {
     assert_eq!(w.idle_frames(), idle + 10);
     // Moving the body wakes it and stepping resumes.
     let lifted = Vector3::new(0.0, 20.0, 0.0);
-    dm.set_property(brick, "CFrame", Variant::CFrame(CFrame::from_position(lifted)))
-        .unwrap();
+    dm.set_property(
+        brick,
+        "CFrame",
+        Variant::CFrame(CFrame::from_position(lifted)),
+    )
+    .unwrap();
     for _ in 0..30 {
         w.step(&mut dm, 1.0 / 60.0);
     }
-    assert!(w.steps_taken() > before, "play resumes after an outside edit");
+    assert!(
+        w.steps_taken() > before,
+        "play resumes after an outside edit"
+    );
     assert!(pos(&dm, brick).y < 20.0, "the moved box falls again");
 }

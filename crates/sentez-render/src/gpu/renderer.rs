@@ -9,7 +9,11 @@ use super::settings::{config, default_level, QualityLevel};
 
 fn outline_color() -> [f32; 3] {
     let c = crate::style::style().selection.outline;
-    [c[0] as f32 / 255.0, c[1] as f32 / 255.0, c[2] as f32 / 255.0]
+    [
+        c[0] as f32 / 255.0,
+        c[1] as f32 / 255.0,
+        c[2] as f32 / 255.0,
+    ]
 }
 
 fn camera_fov() -> f32 {
@@ -17,9 +21,9 @@ fn camera_fov() -> f32 {
 }
 use super::shadow_fit::fit;
 use super::stats::{FrameStats, GpuTimer};
-use crate::cull::{self, Frustum};
 use super::targets::Targets;
 use crate::camera::Camera;
+use crate::cull::{self, Frustum};
 use crate::scene::Scene;
 use sentez_types::glam::{Mat4, Vec3};
 use std::sync::Arc;

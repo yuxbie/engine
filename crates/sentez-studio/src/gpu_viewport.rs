@@ -3,9 +3,9 @@
 
 use crate::scene_texture::view_key;
 use crate::scene_update::SceneView;
+use crate::settings::RenderSettings;
 use egui::{Color32, Painter, Rect};
 use egui_wgpu::RenderState;
-use crate::settings::RenderSettings;
 use sentez_render::gpu::{
     default_level, describe_adapter, max_msaa, AdapterReport, FrameStats, GpuRenderer,
 };
@@ -106,7 +106,11 @@ impl GpuViewport {
         } else {
             self.base_scale
         };
-        let step = if dragging { 1.0 } else { (since / 0.15).min(0.5) };
+        let step = if dragging {
+            1.0
+        } else {
+            (since / 0.15).min(0.5)
+        };
         let next = self.drag_scale + (target - self.drag_scale) * step;
         if (next - self.renderer.scale()).abs() > 0.01 || (next - self.drag_scale).abs() > 0.05 {
             self.renderer.set_scale(next);
@@ -135,7 +139,8 @@ impl GpuViewport {
             ((rect.width() * ppp).round() as u32).max(1),
             ((rect.height() * ppp).round() as u32).max(1),
         ];
-        let dragging = painter.ctx().input(|i| i.pointer.any_down()) && painter.ctx().is_using_pointer();
+        let dragging =
+            painter.ctx().input(|i| i.pointer.any_down()) && painter.ctx().is_using_pointer();
         self.update_scale(dragging, painter.ctx());
         let key = (
             scene.key,

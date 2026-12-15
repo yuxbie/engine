@@ -16,7 +16,10 @@ pub fn shadow_source() -> String {
 }
 
 pub fn scene_source() -> String {
-    [GLOBALS, INSTANCE, ATMOSPHERE, BINDINGS, SKY, LIGHTING, PART, OUTLINE].join("\n")
+    [
+        GLOBALS, INSTANCE, ATMOSPHERE, BINDINGS, SKY, LIGHTING, PART, OUTLINE,
+    ]
+    .join("\n")
 }
 
 pub fn post_source() -> String {

@@ -27,7 +27,9 @@ impl StudioApp {
                     );
                 }
             }
-            Err(e) => self.session.error(format!("Could not save render settings: {e}")),
+            Err(e) => self
+                .session
+                .error(format!("Could not save render settings: {e}")),
         }
         self.applied_settings = s.clone();
         self.viewport.apply_render_settings(&s);
@@ -57,8 +59,7 @@ impl StudioApp {
                 });
                 ui.horizontal(|ui| {
                     ui.label(&labels.shadow_map.label);
-                    changed |=
-                        combo(ui, "shadow", &mut s.shadow_map, &labels.shadow_map.choices);
+                    changed |= combo(ui, "shadow", &mut s.shadow_map, &labels.shadow_map.choices);
                 });
                 ui.horizontal(|ui| {
                     ui.label(&labels.render_scale.label);
@@ -81,8 +82,12 @@ impl StudioApp {
                 ui.horizontal(|ui| {
                     ui.label(&labels.max_fps.label);
                     let current = s.max_fps.to_string();
-                    let choices: Vec<String> =
-                        labels.max_fps.choices.iter().map(|v| v.to_string()).collect();
+                    let choices: Vec<String> = labels
+                        .max_fps
+                        .choices
+                        .iter()
+                        .map(|v| v.to_string())
+                        .collect();
                     let mut picked = current.clone();
                     if combo(ui, "fps", &mut picked, &choices) {
                         s.max_fps = picked.parse().unwrap_or(0);

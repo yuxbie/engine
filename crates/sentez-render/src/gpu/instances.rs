@@ -36,12 +36,7 @@ pub struct Batches {
 
 /// Slot the part will occupy in its shape group once all opaque parts are collected.
 fn opaque_slots(opaque: &[Vec<Instance>; 4], shape: usize) -> usize {
-    opaque
-        .iter()
-        .take(shape)
-        .map(|g| g.len())
-        .sum::<usize>()
-        + opaque[shape].len()
+    opaque.iter().take(shape).map(|g| g.len()).sum::<usize>() + opaque[shape].len()
 }
 
 fn srgb_to_linear(c: f32) -> f32 {
@@ -68,11 +63,7 @@ fn instance_of(part: &DrawPart, material: u32) -> Instance {
 }
 
 /// Builds the instance buffer. With `visible` only those part indices are considered (culling).
-pub fn build_visible(
-    scene: &Scene,
-    eye: Vec3,
-    visible: Option<&[usize]>,
-) -> Batches {
+pub fn build_visible(scene: &Scene, eye: Vec3, visible: Option<&[usize]>) -> Batches {
     build_selected(scene, eye, visible, &[])
 }
 

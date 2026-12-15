@@ -171,7 +171,11 @@ pub fn tally(plan: &FramePlan) -> (u32, u64) {
     for (i, opaque) in b.opaque.iter().enumerate() {
         let n = opaque.len() as u64;
         if n > 0 {
-            let passes = if plan.shadows && plan.draw_shadows { 2 } else { 1 };
+            let passes = if plan.shadows && plan.draw_shadows {
+                2
+            } else {
+                1
+            };
             draws += passes;
             triangles += tris(i, n) * passes as u64;
         }
