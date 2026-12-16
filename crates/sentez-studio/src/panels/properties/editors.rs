@@ -3,11 +3,13 @@
 use super::collect::Row;
 use super::{components, format};
 use crate::config;
+use crate::session::EditorSession;
 use crate::ui::rgb;
 use crate::ui::widgets::{
-    cell, checkbox, dropdown, property_text, swatch_picker, CellEvent, CheckState,
+    bitset_editor, brick_color_editor, cell, checkbox, color_sequence_editor, dropdown,
+    number_sequence_editor, number_slider, property_text, swatch_picker, CellEvent, CheckState,
 };
-use egui::{Color32, Id, Rect, Ui, Vec2};
+use egui::{Color32, Id, Rect, Sense, Ui, Vec2};
 use sentez_reflection::ValueCategory;
 use sentez_types::{Color3, EnumValue, Variant};
 
@@ -16,6 +18,7 @@ use sentez_types::{Color3, EnumValue, Variant};
 pub enum Edit {
     Whole(Variant),
     Component(usize, f64),
+    Reset,
 }
 
 fn scrub_step(v: &Variant, index: usize) -> f64 {
@@ -107,10 +110,54 @@ fn compound_cell(ui: &mut Ui, id: Id, rect: Rect, row: &Row, text_rect: Rect) ->
 }
 
 /// The editor for a whole row.
-pub fn value(ui: &mut Ui, rect: Rect, row: &Row) -> Option<Edit> {
+pub fn value(
+    ui: &mut Ui,
+    rect: Rect,
+    row: &Row,
+    session: &EditorSession,
+    reference_request: &mut bool,
+) -> Option<Edit> {
     let id = ui.id().with(("prop", &row.name));
     let mixed = row.mixed();
     let enabled = !row.read_only;
+    if row.ty.name == "BrickColor" {
+        if let Variant::Int(color) = row.first() {
+            return brick_color_editor(ui, id, rect, *color, mixed, enabled)
+                .map(|value| Edit::Whole(Variant::Int(value)));
+        }
+    }
+    if row.ty.name == "Font" {
+        if let Variant::String(current) = row.first() {
+            let fonts = &config::property_editors().font;
+            let items: Vec<String> = fonts.iter().map(|font| font.name.clone()).collect();
+            let selected = fonts.iter().position(|font| font.value == *current);
+            let shown = if mixed { "" } else { current.as_str() };
+            return dropdown(
+                ui,
+                id,
+                rect,
+                shown,
+                &items,
+                selected.filter(|_| !mixed),
+                enabled,
+            )
+            .map(|index| Edit::Whole(Variant::String(fonts[index].value.clone())));
+        }
+    }
+    if let Some(spec) = config::properties_layout().slider(&row.name) {
+        if let Some(current) = row.first().as_f64() {
+            return number_slider(
+                ui, id, rect, current, spec.min, spec.max, spec.step, mixed, enabled,
+            )
+            .map(|value| {
+                if matches!(row.first(), Variant::Int(_)) {
+                    Edit::Whole(Variant::Int(value.round() as i64))
+                } else {
+                    Edit::Whole(Variant::Float(value))
+                }
+            });
+        }
+    }
     match (row.first(), row.ty.category) {
         (Variant::Bool(b), _) => {
             let state = if mixed {
@@ -185,14 +232,61 @@ pub fn value(ui: &mut Ui, rect: Rect, row: &Row) -> Option<Edit> {
             picked.or_else(|| compound_cell(ui, id, rect, row, text_rect))
         }
         (Variant::Enum(e), ValueCategory::Enum) => enum_dropdown(ui, id, rect, row, e),
+        (Variant::NumberSequence(sequence), _) => {
+            number_sequence_editor(ui, id, rect, sequence, enabled)
+                .map(|value| Edit::Whole(Variant::NumberSequence(value)))
+        }
+        (Variant::ColorSequence(sequence), _) => {
+            color_sequence_editor(ui, id, rect, sequence, enabled)
+                .map(|value| Edit::Whole(Variant::ColorSequence(value)))
+        }
+        (Variant::Faces(faces), _) => bitset_editor(
+            ui,
+            id,
+            rect,
+            &sentez_types::Faces::NAMES,
+            faces.0,
+            mixed,
+            enabled,
+        )
+        .map(|bits| Edit::Whole(Variant::Faces(sentez_types::Faces(bits)))),
+        (Variant::Axes(axes), _) => bitset_editor(
+            ui,
+            id,
+            rect,
+            &sentez_types::Axes::NAMES,
+            axes.0,
+            mixed,
+            enabled,
+        )
+        .map(|bits| Edit::Whole(Variant::Axes(sentez_types::Axes(bits)))),
         (v, _) if components::labels(v).is_some() => compound_cell(ui, id, rect, row, rect),
         (Variant::Ref(r), _) => {
             let name = match r {
                 Some(_) if mixed => String::new(),
-                Some(id) => format!("{id}"),
+                Some(id) => {
+                    let dm = session.dm.borrow();
+                    if dm.exists(*id) {
+                        format!("{} ({})", dm.name(*id), dm.class(*id).unwrap_or("Instance"))
+                    } else {
+                        format!("{id} (destroyed)")
+                    }
+                }
                 None => "nil".into(),
             };
-            property_text(ui, rect, &name, ink(true));
+            let response = ui.interact(
+                rect,
+                id.with("reference"),
+                if enabled {
+                    Sense::click()
+                } else {
+                    Sense::hover()
+                },
+            );
+            property_text(ui, rect, &name, ink(!enabled));
+            if response.clicked() {
+                *reference_request = true;
+            }
             None
         }
         (other, _) => {

@@ -1,0 +1,344 @@
+# Studio property choices. Values are serialized into the reflected property, never fetched.
+[[font]]
+name = "Arial"
+value = "Arial"
+[[font]]
+name = "Arial Bold"
+value = "ArialBold"
+[[font]]
+name = "Source Sans"
+value = "SourceSans"
+[[font]]
+name = "Source Sans Bold"
+value = "SourceSansBold"
+[[font]]
+name = "Source Sans Italic"
+value = "SourceSansItalic"
+[[font]]
+name = "Gotham"
+value = "GothamSSm"
+[[font]]
+name = "Gotham Medium"
+value = "GothamSSmMedium"
+[[font]]
+name = "Gotham Bold"
+value = "GothamSSmBold"
+[[font]]
+name = "Roboto"
+value = "Roboto"
+[[font]]
+name = "Roboto Mono"
+value = "RobotoMono"
+[[font]]
+name = "Roboto Condensed"
+value = "RobotoCondensed"
+[[font]]
+name = "Highway"
+value = "Highway"
+[[font]]
+name = "Fantasy"
+value = "Fantasy"
+[[font]]
+name = "SciFi"
+value = "SciFi"
+[[font]]
+name = "Cartoon"
+value = "Cartoon"
+[[font]]
+name = "Code"
+value = "Code"
+[[font]]
+name = "Jura"
+value = "Jura"
+[[font]]
+name = "Ubuntu"
+value = "Ubuntu"
+
+[[brick_color]]
+name = "White"
+number = 1
+rgb = [242, 243, 243]
+[[brick_color]]
+name = "Grey"
+number = 2
+rgb = [161, 165, 162]
+[[brick_color]]
+name = "Light yellow"
+number = 3
+rgb = [249, 233, 153]
+[[brick_color]]
+name = "Brick yellow"
+number = 5
+rgb = [215, 197, 154]
+[[brick_color]]
+name = "Light green (Mint)"
+number = 6
+rgb = [194, 218, 184]
+[[brick_color]]
+name = "Light reddish violet"
+number = 9
+rgb = [232, 186, 200]
+[[brick_color]]
+name = "Pastel Blue"
+number = 11
+rgb = [128, 187, 219]
+[[brick_color]]
+name = "Light orange brown"
+number = 12
+rgb = [203, 132, 66]
+[[brick_color]]
+name = "Nougat"
+number = 18
+rgb = [204, 142, 105]
+[[brick_color]]
+name = "Bright red"
+number = 21
+rgb = [196, 40, 28]
+[[brick_color]]
+name = "Med. reddish violet"
+number = 22
+rgb = [196, 112, 160]
+[[brick_color]]
+name = "Bright blue"
+number = 23
+rgb = [13, 105, 172]
+[[brick_color]]
+name = "Bright yellow"
+number = 24
+rgb = [245, 205, 48]
+[[brick_color]]
+name = "Earth orange"
+number = 25
+rgb = [98, 71, 50]
+[[brick_color]]
+name = "Black"
+number = 26
+rgb = [27, 42, 53]
+[[brick_color]]
+name = "Dark grey"
+number = 27
+rgb = [109, 110, 108]
+[[brick_color]]
+name = "Dark green"
+number = 28
+rgb = [40, 127, 71]
+[[brick_color]]
+name = "Medium green"
+number = 29
+rgb = [161, 196, 140]
+[[brick_color]]
+name = "Lig. Yellowich orange"
+number = 36
+rgb = [243, 207, 155]
+[[brick_color]]
+name = "Bright green"
+number = 37
+rgb = [75, 151, 75]
+[[brick_color]]
+name = "Dark orange"
+number = 38
+rgb = [160, 95, 53]
+[[brick_color]]
+name = "Light bluish violet"
+number = 39
+rgb = [193, 202, 222]
+[[brick_color]]
+name = "Tr. Red"
+number = 41
+rgb = [205, 84, 75]
+[[brick_color]]
+name = "Tr. Lg blue"
+number = 42
+rgb = [193, 223, 240]
+[[brick_color]]
+name = "Tr. Blue"
+number = 43
+rgb = [123, 182, 232]
+[[brick_color]]
+name = "Tr. Yellow"
+number = 44
+rgb = [247, 241, 141]
+[[brick_color]]
+name = "Light blue"
+number = 45
+rgb = [180, 210, 228]
+[[brick_color]]
+name = "Tr. Flu. Reddish orange"
+number = 47
+rgb = [217, 133, 108]
+[[brick_color]]
+name = "Tr. Green"
+number = 48
+rgb = [132, 182, 141]
+[[brick_color]]
+name = "Tr. Flu. Green"
+number = 49
+rgb = [248, 241, 132]
+[[brick_color]]
+name = "Phosph. White"
+number = 50
+rgb = [236, 232, 222]
+[[brick_color]]
+name = "Light red"
+number = 51
+rgb = [238, 196, 182]
+[[brick_color]]
+name = "Medium red"
+number = 52
+rgb = [218, 134, 122]
+[[brick_color]]
+name = "Medium blue"
+number = 53
+rgb = [110, 153, 202]
+[[brick_color]]
+name = "Light grey"
+number = 54
+rgb = [199, 193, 183]
+[[brick_color]]
+name = "Bright violet"
+number = 55
+rgb = [107, 50, 124]
+[[brick_color]]
+name = "Br. yellowish orange"
+number = 56
+rgb = [226, 155, 64]
+[[brick_color]]
+name = "Bright orange"
+number = 57
+rgb = [218, 133, 65]
+[[brick_color]]
+name = "Bright bluish green"
+number = 58
+rgb = [0, 143, 156]
+[[brick_color]]
+name = "Earth yellow"
+number = 59
+rgb = [104, 92, 67]
+[[brick_color]]
+name = "Bright bluish violet"
+number = 60
+rgb = [67, 84, 147]
+[[brick_color]]
+name = "Medium bluish violet"
+number = 62
+rgb = [104, 116, 172]
+[[brick_color]]
+name = "Med. yellowish orange"
+number = 64
+rgb = [199, 172, 120]
+[[brick_color]]
+name = "Med. bluish green"
+number = 65
+rgb = [112, 149, 120]
+[[brick_color]]
+name = "Pastel blue-green"
+number = 66
+rgb = [164, 189, 192]
+[[brick_color]]
+name = "Dark stone grey"
+number = 199
+rgb = [99, 95, 98]
+[[brick_color]]
+name = "Medium stone grey"
+number = 194
+rgb = [163, 162, 165]
+[[brick_color]]
+name = "Institutional white"
+number = 1001
+rgb = [248, 248, 248]
+[[brick_color]]
+name = "Really red"
+number = 1004
+rgb = [255, 0, 0]
+[[brick_color]]
+name = "Really blue"
+number = 1010
+rgb = [0, 0, 255]
+[[brick_color]]
+name = "New Yeller"
+number = 1009
+rgb = [255, 255, 0]
+[[brick_color]]
+name = "Lime green"
+number = 1021
+rgb = [0, 255, 0]
+[[brick_color]]
+name = "Hot pink"
+number = 1032
+rgb = [255, 0, 191]
+[[brick_color]]
+name = "Deep orange"
+number = 1017
+rgb = [255, 175, 0]
+[[brick_color]]
+name = "Toothpaste"
+number = 1019
+rgb = [0, 255, 255]
+[[brick_color]]
+name = "Really black"
+number = 1003
+rgb = [17, 17, 17]
+[[brick_color]]
+name = "Reddish brown"
+number = 105
+rgb = [105, 64, 40]
+[[brick_color]]
+name = "Dark taupe"
+number = 102
+rgb = [90, 76, 66]
+[[brick_color]]
+name = "Camo"
+number = 130
+rgb = [58, 125, 21]
+[[brick_color]]
+name = "Sea green"
+number = 290
+rgb = [52, 142, 64]
+[[brick_color]]
+name = "Shamrock"
+number = 325
+rgb = [91, 154, 76]
+[[brick_color]]
+name = "Persimmon"
+number = 1006
+rgb = [255, 89, 89]
+[[brick_color]]
+name = "CGA brown"
+number = 301
+rgb = [170, 85, 0]
+[[brick_color]]
+name = "Magenta"
+number = 1013
+rgb = [170, 0, 170]
+[[brick_color]]
+name = "Royal purple"
+number = 104
+rgb = [98, 37, 209]
+[[brick_color]]
+name = "Alder"
+number = 1020
+rgb = [255, 102, 204]
+[[brick_color]]
+name = "Mint"
+number = 1024
+rgb = [177, 229, 166]
+[[brick_color]]
+name = "Pastel yellow"
+number = 107
+rgb = [253, 234, 141]
+[[brick_color]]
+name = "Sand red"
+number = 147
+rgb = [190, 104, 98]
+[[brick_color]]
+name = "Sand blue"
+number = 135
+rgb = [116, 134, 157]
+[[brick_color]]
+name = "Sand green"
+number = 151
+rgb = [120, 144, 130]
+[[brick_color]]
+name = "Fossil"
+number = 108
+rgb = [159, 161, 172]

@@ -1,6 +1,6 @@
 //! State shared by every Lua callback. One `Rc<Shared>` per runtime.
 
-use crate::log::{LogKind, OutputLog};
+use crate::log::{LogContext, LogKind, OutputLog};
 use crate::scheduler::Scheduler;
 use crate::signals::SignalHub;
 use mlua::Value;
@@ -61,6 +61,11 @@ impl Shared {
     }
 
     pub fn log(&self, kind: LogKind, text: impl Into<String>) {
-        self.log.push(kind, text, self.time.get());
+        let context = match self.mode.get() {
+            RunMode::Play => LogContext::Server,
+            RunMode::Edit => LogContext::Studio,
+        };
+        self.log
+            .push_with_context(kind, text, self.time.get(), context);
     }
 }

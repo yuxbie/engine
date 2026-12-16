@@ -12,7 +12,15 @@ use std::rc::Rc;
 
 pub fn variant_to_lua(lua: &Lua, shared: &Rc<Shared>, v: &Variant) -> mlua::Result<Value> {
     Ok(match v {
-        Variant::Nil | Variant::Unsupported(_) => Value::Nil,
+        Variant::Nil
+        | Variant::Unsupported(_)
+        | Variant::NumberRange(_)
+        | Variant::NumberSequence(_)
+        | Variant::ColorSequence(_)
+        | Variant::Rect(_)
+        | Variant::Ray(_)
+        | Variant::Faces(_)
+        | Variant::Axes(_) => Value::Nil,
         Variant::Bool(b) => Value::Boolean(*b),
         Variant::Int(i) => Value::Number(*i as f64),
         Variant::Float(f) => Value::Number(*f),

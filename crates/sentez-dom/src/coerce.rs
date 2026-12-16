@@ -44,10 +44,22 @@ pub fn coerce(prop: &str, ty: &ValueType, v: Variant) -> Result<Variant, DomErro
             ("UDim2", v @ Variant::UDim2(_)) => Ok(v),
             ("PhysicalProperties", v @ Variant::PhysicalProperties(_)) => Ok(v),
             ("PhysicalProperties", Variant::Nil) => Ok(Variant::PhysicalProperties(None)),
+            ("NumberRange", v @ Variant::NumberRange(_)) => Ok(v),
+            ("NumberSequence", v @ Variant::NumberSequence(_)) => Ok(v),
+            ("ColorSequence", v @ Variant::ColorSequence(_)) => Ok(v),
+            ("Rect", v @ Variant::Rect(_)) => Ok(v),
+            ("Ray", v @ Variant::Ray(_)) => Ok(v),
+            ("Faces", v @ Variant::Faces(_)) => Ok(v),
+            ("Axes", v @ Variant::Axes(_)) => Ok(v),
+            ("Font" | "ProtectedString" | "SharedString", Variant::String(s)) => {
+                Ok(Variant::String(s))
+            }
             // Types the engine doesn't model yet are stored verbatim so nothing is lost.
             (
                 "bool" | "int" | "int64" | "BrickColor" | "float" | "double" | "string" | "Content"
-                | "ContentId" | "Vector2" | "Vector3" | "CFrame" | "Color3" | "UDim" | "UDim2",
+                | "ContentId" | "Vector2" | "Vector3" | "CFrame" | "Color3" | "UDim" | "UDim2"
+                | "NumberRange" | "NumberSequence" | "ColorSequence" | "Rect" | "Ray" | "Faces"
+                | "Axes" | "Font" | "ProtectedString" | "SharedString",
                 other,
             ) => Err(mismatch(prop, ty, &other)),
             (_, other) => Ok(other),

@@ -4,14 +4,20 @@ mod collect;
 mod components;
 mod editors;
 mod format;
+mod reference;
+
+pub(crate) use reference::Candidate;
 
 use crate::config;
 use crate::session::EditorSession;
-use crate::ui::widgets::{column_splitter, icon_button, property_row, section_header};
+use crate::ui::widgets::{
+    column_splitter, icon_button, property_row, reference_picker, section_header, ReferenceChoice,
+};
 use collect::Row;
 use editors::Edit;
 use egui::{Rect, Ui};
-use sentez_types::InstanceId;
+use reference::ReferenceTarget;
+use sentez_types::{InstanceId, Variant};
 use std::collections::HashSet;
 
 pub struct Properties {
@@ -21,6 +27,7 @@ pub struct Properties {
     selected_row: Option<String>,
     split: f32,
     seeded: bool,
+    reference: Option<ReferenceTarget>,
 }
 
 impl Default for Properties {
@@ -32,6 +39,7 @@ impl Default for Properties {
             selected_row: None,
             split: config::properties_layout().name_column_fraction,
             seeded: false,
+            reference: None,
         }
     }
 }
@@ -46,6 +54,9 @@ fn apply(s: &mut EditorSession, ids: &[InstanceId], name: &str, edit: Edit) {
                 Edit::Component(i, x) => dm
                     .property(id, name)
                     .and_then(|cur| components::set(&cur, *i, *x)),
+                Edit::Reset => dm
+                    .class(id)
+                    .and_then(|class| dm.db().default_value(class, name)),
             };
             if let Some(v) = value {
                 if let Err(e) = dm.set_property(id, name, v) {
@@ -127,17 +138,46 @@ impl Properties {
                         continue;
                     }
                     for row in rows {
-                        self.row(ui, row, &mut edits);
+                        self.row(ui, row, &mut edits, s);
                     }
                 }
             });
+        if self.reference.is_some() {
+            let target = self.reference.as_mut().expect("checked above");
+            let candidates = reference::candidates(s, &target.expected_class, &target.query);
+            let mut open = true;
+            let choice = reference_picker(
+                ui.ctx(),
+                &mut open,
+                &target.expected_class,
+                &mut target.query,
+                &candidates,
+            );
+            let property = target.property.clone();
+            if let Some(choice) = choice {
+                let reference = match choice {
+                    ReferenceChoice::Clear => None,
+                    ReferenceChoice::Set(id) => Some(id),
+                };
+                edits.push((property, Edit::Whole(Variant::Ref(reference))));
+                self.reference = None;
+            } else if !open {
+                self.reference = None;
+            }
+        }
         column_splitter(ui, ui.id().with("props_split"), body, &mut self.split);
         for (name, edit) in edits {
             apply(s, &ids, &name, edit);
         }
     }
 
-    fn row(&mut self, ui: &mut Ui, row: &Row, edits: &mut Vec<(String, Edit)>) {
+    fn row(
+        &mut self,
+        ui: &mut Ui,
+        row: &Row,
+        edits: &mut Vec<(String, Edit)>,
+        session: &EditorSession,
+    ) {
         let compound = components::labels(row.first()).is_some();
         let open = compound && self.expanded.contains(&row.name);
         let rect = self.row_frame(
@@ -148,17 +188,24 @@ impl Properties {
             row.read_only,
             &row.ty.name,
         );
-        if let Some(r) = rect {
+        if let Some((r, reset)) = rect {
+            if reset {
+                edits.push((row.name.clone(), Edit::Reset));
+            }
             let (_, value_rect) = self.columns(r);
-            if let Some(e) = editors::value(ui, value_rect, row) {
+            let mut reference_request = false;
+            if let Some(e) = editors::value(ui, value_rect, row, session, &mut reference_request) {
                 edits.push((row.name.clone(), e));
+            }
+            if reference_request {
+                self.reference = Some(ReferenceTarget::new(&row.name, &row.ty.name));
             }
         }
         if open {
             let labels = components::labels(row.first()).unwrap_or(&[]);
             for (i, label) in labels.iter().enumerate() {
                 let key = format!("{}.{label}", row.name);
-                if let Some(r) = self.row_frame(ui, &key, 1, None, row.read_only, label) {
+                if let Some((r, _)) = self.row_frame(ui, &key, 1, None, row.read_only, label) {
                     let (_, value_rect) = self.columns(r);
                     if let Some(e) = editors::component(ui, value_rect, row, i) {
                         edits.push((row.name.clone(), e));
@@ -187,10 +234,11 @@ impl Properties {
         compound: Option<bool>,
         read_only: bool,
         tip: &str,
-    ) -> Option<Rect> {
+    ) -> Option<(Rect, bool)> {
         let selected = self.selected_row.as_deref() == Some(key);
+        let can_reset = depth == 0 && !read_only;
         let row = property_row(
-            ui, key, depth, self.split, selected, compound, read_only, tip,
+            ui, key, depth, self.split, selected, compound, read_only, can_reset, tip,
         );
         let on_name = row
             .response
@@ -206,6 +254,33 @@ impl Properties {
                 }
             }
         }
-        Some(row.rect)
+        Some((row.rect, row.reset_clicked))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reset_uses_each_instances_reflection_default() {
+        let mut session = EditorSession::new();
+        session.insert("Part");
+        let part = session.primary().expect("insert selects the new Part");
+        session
+            .dm
+            .borrow_mut()
+            .set_property(part, "Transparency", Variant::Float(0.75))
+            .unwrap();
+        apply(&mut session, &[part], "Transparency", Edit::Reset);
+        assert_eq!(
+            session.dm.borrow().property(part, "Transparency"),
+            Some(Variant::Float(0.0))
+        );
+        assert!(session.history.undo(&mut session.dm.borrow_mut()));
+        assert_eq!(
+            session.dm.borrow().property(part, "Transparency"),
+            Some(Variant::Float(0.75))
+        );
     }
 }
