@@ -3,7 +3,7 @@
 
 mod explorer;
 mod output;
-mod properties;
+pub(crate) mod properties;
 
 pub use explorer::Explorer;
 use output::Output;

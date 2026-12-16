@@ -2,7 +2,10 @@
 //! and the zero value used when a property has no recorded default.
 
 use crate::model::{ValueCategory, ValueType};
-use sentez_types::{CFrame, Color3, EnumValue, UDim, UDim2, Variant, Vector2, Vector3};
+use sentez_types::{
+    Axes, CFrame, Color3, ColorSequence, ColorSequenceKeypoint, EnumValue, Faces, NumberRange,
+    NumberSequence, NumberSequenceKeypoint, Ray, Rect, UDim, UDim2, Variant, Vector2, Vector3,
+};
 use serde_json::Value;
 
 fn f(v: &Value) -> f32 {
@@ -15,6 +18,14 @@ fn vec3(v: &Value) -> Vector3 {
 
 fn udim(v: &Value) -> UDim {
     UDim::new(f(&v[0]), v[1].as_i64().unwrap_or(0) as i32)
+}
+
+fn vec2(v: &Value) -> Vector2 {
+    Vector2::new(f(&v[0]), f(&v[1]))
+}
+
+fn names(v: &Value) -> Option<Vec<&str>> {
+    v.as_array()?.iter().map(Value::as_str).collect()
 }
 
 /// `ty` is the declared property type; needed to name `Enum` defaults.
@@ -44,6 +55,38 @@ pub fn convert(raw: &Value, ty: &ValueType) -> Option<Variant> {
         }),
         "Enum" => Variant::Enum(EnumValue::new(ty.name.clone(), v.as_i64()? as i32)),
         "PhysicalProperties" => Variant::PhysicalProperties(None),
+        "NumberRange" => Variant::NumberRange(NumberRange::new(f(&v[0]), f(&v[1]))),
+        "NumberSequence" => {
+            let keypoints = v["keypoints"]
+                .as_array()?
+                .iter()
+                .map(|p| {
+                    Some(NumberSequenceKeypoint {
+                        time: f(&p["time"]),
+                        value: f(&p["value"]),
+                        envelope: f(&p["envelope"]),
+                    })
+                })
+                .collect::<Option<Vec<_>>>()?;
+            Variant::NumberSequence(NumberSequence { keypoints }.normalized())
+        }
+        "ColorSequence" => {
+            let keypoints = v["keypoints"]
+                .as_array()?
+                .iter()
+                .map(|p| {
+                    Some(ColorSequenceKeypoint {
+                        time: f(&p["time"]),
+                        color: Color3::new(f(&p["color"][0]), f(&p["color"][1]), f(&p["color"][2])),
+                    })
+                })
+                .collect::<Option<Vec<_>>>()?;
+            Variant::ColorSequence(ColorSequence { keypoints }.normalized())
+        }
+        "Rect" => Variant::Rect(Rect::new(vec2(&v[0]), vec2(&v[1]))),
+        "Ray" => Variant::Ray(Ray::new(vec3(&v["origin"]), vec3(&v["direction"]))),
+        "Faces" => Variant::Faces(Faces::from_names(names(v)?)),
+        "Axes" => Variant::Axes(Axes::from_names(names(v)?)),
         "CFrame" => {
             let o = &v["orientation"];
             let col =
@@ -77,7 +120,36 @@ pub fn zero_value(ty: &ValueType) -> Variant {
             "UDim" => Variant::UDim(UDim::default()),
             "UDim2" => Variant::UDim2(UDim2::default()),
             "PhysicalProperties" => Variant::PhysicalProperties(None),
+            "NumberRange" => Variant::NumberRange(NumberRange::default()),
+            "NumberSequence" => Variant::NumberSequence(NumberSequence::default()),
+            "ColorSequence" => Variant::ColorSequence(ColorSequence::default()),
+            "Rect" => Variant::Rect(Rect::default()),
+            "Ray" => Variant::Ray(Ray::default()),
+            "Faces" => Variant::Faces(Faces::default()),
+            "Axes" => Variant::Axes(Axes::default()),
             other => Variant::Unsupported(other.to_owned()),
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn editor_datatypes_read_reflection_defaults() {
+        let ty = ValueType {
+            name: "NumberSequence".into(),
+            category: ValueCategory::DataType,
+        };
+        let raw = serde_json::json!({"NumberSequence": {"keypoints": [
+            {"time": 0.0, "value": 0.25, "envelope": 0.0},
+            {"time": 1.0, "value": 0.75, "envelope": 0.0}
+        ]}});
+        let Some(Variant::NumberSequence(sequence)) = convert(&raw, &ty) else {
+            panic!("NumberSequence default was not converted");
+        };
+        assert_eq!(sequence.keypoints.len(), 2);
+        assert_eq!(sequence.keypoints[1].value, 0.75);
     }
 }

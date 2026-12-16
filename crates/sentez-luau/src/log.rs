@@ -10,12 +10,20 @@ pub enum LogKind {
     Error,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LogContext {
+    Server,
+    Client,
+    Studio,
+}
+
 #[derive(Clone, Debug)]
 pub struct LogLine {
     pub kind: LogKind,
     pub text: String,
     /// Seconds since the runtime started.
     pub time: f64,
+    pub context: LogContext,
 }
 
 /// Oldest lines are dropped beyond this many, so a chatty script cannot grow memory without bound.
@@ -36,6 +44,16 @@ pub struct OutputLog(Rc<RefCell<Inner>>);
 
 impl OutputLog {
     pub fn push(&self, kind: LogKind, text: impl Into<String>, time: f64) {
+        self.push_with_context(kind, text, time, LogContext::Studio);
+    }
+
+    pub fn push_with_context(
+        &self,
+        kind: LogKind,
+        text: impl Into<String>,
+        time: f64,
+        context: LogContext,
+    ) {
         let mut inner = self.0.borrow_mut();
         if inner.lines.len() >= MAX_LINES {
             inner.lines.pop_front();
@@ -45,6 +63,7 @@ impl OutputLog {
             kind,
             text: text.into(),
             time,
+            context,
         });
         inner.generation += 1;
     }
@@ -103,6 +122,19 @@ mod tests {
         let tail = log.since(MAX_LINES + 3);
         assert_eq!(tail.len(), 2);
         assert_eq!(tail[0].text, (MAX_LINES + 3).to_string());
+    }
+
+    #[test]
+    fn contexts_are_recorded_per_line() {
+        let log = OutputLog::default();
+        log.push_with_context(LogKind::Print, "server", 0.0, LogContext::Server);
+        log.push_with_context(LogKind::Print, "client", 0.0, LogContext::Client);
+        log.push(LogKind::Info, "studio", 0.0);
+        let contexts: Vec<LogContext> = log.lines().into_iter().map(|line| line.context).collect();
+        assert_eq!(
+            contexts,
+            [LogContext::Server, LogContext::Client, LogContext::Studio]
+        );
     }
 
     #[test]

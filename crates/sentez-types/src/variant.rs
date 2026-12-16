@@ -1,4 +1,7 @@
-use crate::{CFrame, Color3, EnumValue, InstanceId, PhysicalProps, UDim, UDim2, Vector2, Vector3};
+use crate::{
+    Axes, CFrame, Color3, ColorSequence, EnumValue, Faces, InstanceId, NumberRange, NumberSequence,
+    PhysicalProps, Ray, Rect, UDim, UDim2, Vector2, Vector3,
+};
 use serde::{Deserialize, Serialize};
 
 /// Dynamically typed property / attribute value.
@@ -24,6 +27,13 @@ pub enum Variant {
     Ref(Option<InstanceId>),
     /// `None` is Roblox's `Default` (use the material's values).
     PhysicalProperties(Option<PhysicalProps>),
+    NumberRange(NumberRange),
+    NumberSequence(NumberSequence),
+    ColorSequence(ColorSequence),
+    Rect(Rect),
+    Ray(Ray),
+    Faces(Faces),
+    Axes(Axes),
     Unsupported(String),
 }
 
@@ -45,6 +55,13 @@ impl Variant {
             Variant::Enum(_) => "EnumItem",
             Variant::Ref(_) => "Instance",
             Variant::PhysicalProperties(_) => "PhysicalProperties",
+            Variant::NumberRange(_) => "NumberRange",
+            Variant::NumberSequence(_) => "NumberSequence",
+            Variant::ColorSequence(_) => "ColorSequence",
+            Variant::Rect(_) => "Rect",
+            Variant::Ray(_) => "Ray",
+            Variant::Faces(_) => "Faces",
+            Variant::Axes(_) => "Axes",
             Variant::Unsupported(t) => t,
         }
     }

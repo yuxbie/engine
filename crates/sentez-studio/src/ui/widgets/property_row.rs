@@ -16,6 +16,7 @@ pub struct PropertyRowResponse {
     pub rect: Rect,
     pub name_rect: Rect,
     pub response: Response,
+    pub reset_clicked: bool,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -27,6 +28,7 @@ pub fn property_row(
     selected: bool,
     compound: Option<bool>,
     read_only: bool,
+    can_reset: bool,
     tip: &str,
 ) -> PropertyRowResponse {
     let t = config::theme();
@@ -51,7 +53,29 @@ pub fn property_row(
     );
     let x = rect.min.x + rect.width() * split;
     let name_rect = Rect::from_min_max(rect.min, egui::pos2(x, rect.max.y));
-    let indent = 10.0 + depth as f32 * 14.0;
+    let indent = 22.0 + depth as f32 * 14.0;
+    let reset_rect = Rect::from_center_size(
+        egui::pos2(rect.min.x + 10.0, rect.center().y),
+        Vec2::splat(13.0),
+    );
+    let reset = can_reset.then(|| {
+        ui.interact(
+            reset_rect,
+            egui::Id::new(("property_reset", key)),
+            Sense::click(),
+        )
+    });
+    if let Some(reset) = &reset {
+        if ui.rect_contains_pointer(rect) {
+            icons::paint(
+                ui.painter(),
+                reset_rect,
+                "rotate-clockwise-2",
+                rgb(if reset.hovered() { c.text } else { c.text_dim }),
+            );
+        }
+        reset.clone().on_hover_text("Reset property to default");
+    }
     if let Some(open) = compound {
         icons::paint(
             ui.painter(),
@@ -90,5 +114,6 @@ pub fn property_row(
         rect,
         name_rect,
         response,
+        reset_clicked: reset.as_ref().is_some_and(Response::clicked),
     }
 }

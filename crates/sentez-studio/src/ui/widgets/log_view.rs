@@ -1,7 +1,7 @@
 use crate::config;
 use crate::ui::rgb;
 use egui::{Align2, FontId, Sense, Ui};
-use sentez_luau::{LogKind, LogLine};
+use sentez_luau::{LogContext, LogKind, LogLine};
 
 pub fn log_lines(
     ui: &mut Ui,
@@ -50,10 +50,15 @@ pub fn log_lines(
             font.clone(),
             rgb(c.output_time),
         );
+        let context = match line.context {
+            LogContext::Server => "Server",
+            LogContext::Client => "Client",
+            LogContext::Studio => "Studio",
+        };
         painter.text(
             rect.left_center() + egui::vec2(16.0 + stamp_w, 0.0),
             Align2::LEFT_CENTER,
-            &line.text,
+            format!("{context:<7} {}", line.text),
             font.clone(),
             rgb(color),
         );

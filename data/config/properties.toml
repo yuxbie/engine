@@ -9,3 +9,44 @@ name_column_fraction = 0.42
 Position = "Transform"
 Orientation = "Transform"
 Size = "Transform"
+
+[[slider]]
+property = "Transparency"
+min = 0.0
+max = 1.0
+step = 0.01
+[[slider]]
+property = "Reflectance"
+min = 0.0
+max = 1.0
+step = 0.01
+[[slider]]
+property = "FieldOfView"
+min = 1.0
+max = 120.0
+step = 1.0
+[[slider]]
+property = "ClockTime"
+min = 0.0
+max = 24.0
+step = 0.1
+[[slider]]
+property = "GeographicLatitude"
+min = -90.0
+max = 90.0
+step = 0.1
+[[slider]]
+property = "Brightness"
+min = 0.0
+max = 10.0
+step = 0.1
+[[slider]]
+property = "Volume"
+min = 0.0
+max = 10.0
+step = 0.1
+[[slider]]
+property = "PlaybackSpeed"
+min = 0.0
+max = 20.0
+step = 0.05

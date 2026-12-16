@@ -8,18 +8,26 @@ pub use glam;
 
 pub mod cframe;
 pub mod color3;
+pub mod direction;
 pub mod enum_value;
 pub mod instance_id;
 pub mod physical_properties;
+pub mod sequences;
+pub mod spatial;
 pub mod udim;
 pub mod variant;
 pub mod vector;
 
 pub use cframe::CFrame;
 pub use color3::Color3;
+pub use direction::{Axes, Faces};
 pub use enum_value::EnumValue;
 pub use instance_id::InstanceId;
 pub use physical_properties::PhysicalProps;
+pub use sequences::{
+    ColorSequence, ColorSequenceKeypoint, NumberRange, NumberSequence, NumberSequenceKeypoint,
+};
+pub use spatial::{Ray, Rect};
 pub use udim::{UDim, UDim2};
 pub use variant::Variant;
 pub use vector::{Vector2, Vector3};
