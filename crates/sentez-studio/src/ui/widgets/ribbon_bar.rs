@@ -1,8 +1,7 @@
-use super::ribbon_button::{ribbon_button, ButtonSpec};
-use super::snap_widget::{snap_widget, RibbonControls};
-use super::StateFn;
+use super::{ribbon_button, snap_widget, ButtonSpec, RibbonControls};
 use crate::config;
 use crate::ui::rgb;
+use crate::ui::widgets::ActionStateFn;
 use egui::{Sense, Ui, Vec2};
 
 fn divider(ui: &mut Ui) {
@@ -14,11 +13,10 @@ fn divider(ui: &mut Ui) {
     ui.add_space(4.0);
 }
 
-/// The buttons of ribbon tab `tab`; returns the clicked action.
 pub fn ribbon(
     ui: &mut Ui,
     tab: usize,
-    state: StateFn,
+    state: ActionStateFn,
     controls: &mut RibbonControls,
 ) -> Option<String> {
     let mut clicked = None;

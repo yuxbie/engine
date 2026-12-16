@@ -3,8 +3,8 @@ use super::flatten::Row;
 use super::Explorer;
 use crate::config;
 use crate::session::EditorSession;
-use crate::ui::rgb;
-use egui::{Align2, FontId, Id, LayerId, Order, Rect, Stroke, Ui};
+use crate::ui::widgets::{drag_label, drop_marker};
+use egui::{Rect, Ui};
 use sentez_types::InstanceId;
 use std::time::Instant;
 
@@ -43,7 +43,6 @@ impl Explorer {
         let Some(dragged) = self.drag.clone() else {
             return;
         };
-        let c = &config::theme().colors;
         let (pos, released, escape) = ui.input(|i| {
             (
                 i.pointer.interact_pos(),
@@ -63,19 +62,7 @@ impl Explorer {
         ui.ctx().request_repaint();
         let target = self.drop_target(s, rows, rects, pos.y, pos.x);
         if let Some((parent, row, z, rect)) = target {
-            let accent = rgb(c.accent);
-            let painter = ui.painter();
-            match z {
-                Zone::Into => {
-                    painter.rect_stroke(rect.shrink(0.5), 2.0, Stroke::new(1.5_f32, accent));
-                }
-                Zone::Above => {
-                    painter.hline(rect.x_range(), rect.min.y, Stroke::new(2.0_f32, accent));
-                }
-                Zone::Below => {
-                    painter.hline(rect.x_range(), rect.max.y, Stroke::new(2.0_f32, accent));
-                }
-            }
+            drop_marker(ui, rect, z);
             let hovering_collapsed = z == Zone::Into
                 && rows
                     .iter()
@@ -104,19 +91,12 @@ impl Explorer {
         } else if pos.y > view.max.y - edge {
             ui.scroll_with_delta(egui::vec2(0.0, -8.0));
         }
-        let layer = LayerId::new(Order::Tooltip, Id::new("explorer_drag_label"));
         let label = if dragged.len() == 1 {
             s.dm.borrow().name(dragged[0]).to_owned()
         } else {
             format!("{} items", dragged.len())
         };
-        ui.ctx().layer_painter(layer).text(
-            pos + egui::vec2(14.0, 10.0),
-            Align2::LEFT_TOP,
-            label,
-            FontId::proportional(config::theme().metrics.explorer_font_size),
-            rgb(if target.is_some() { c.text } else { c.text_dim }),
-        );
+        drag_label(ui, pos, &label, target.is_some());
         if released {
             self.drag = None;
             self.drag_hover = None;

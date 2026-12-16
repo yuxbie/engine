@@ -6,6 +6,7 @@ use crate::dock::{self, DockCommand, DockTab, LayoutSaver, Viewer};
 use crate::panels::Panels;
 use crate::session::EditorSession;
 use crate::settings::RenderSettings;
+use crate::ui::widgets::{status_bar, StatusBarState};
 use crate::ui::{dock_style, rgb};
 use crate::ui_state::UiState;
 use crate::viewport::Viewport;
@@ -149,6 +150,35 @@ impl StudioApp {
                     snap: &mut self.session.snap,
                 };
                 triggered.extend(chrome::ribbon(ui, self.ui_state.tab, &state, &mut controls))
+            });
+
+        TopBottomPanel::bottom("status_bar")
+            .frame(
+                Frame::none()
+                    .fill(rgb(c.menu_bar))
+                    .inner_margin(margin(m.menu_margin)),
+            )
+            .show(ctx, |ui| {
+                let tool = format!("{:?}", self.session.tool);
+                let snap = if self.session.snap.move_on {
+                    format!("{:.1} studs", self.session.snap.move_step)
+                } else {
+                    "Off".to_owned()
+                };
+                status_bar(
+                    ui,
+                    &StatusBarState {
+                        mode: if self.session.is_playing() {
+                            "Play"
+                        } else {
+                            "Edit"
+                        },
+                        tool: &tool,
+                        selection: self.session.selection.len(),
+                        snap: &snap,
+                        pivot: self.session.pivot.label(),
+                    },
+                );
             });
 
         CentralPanel::default()

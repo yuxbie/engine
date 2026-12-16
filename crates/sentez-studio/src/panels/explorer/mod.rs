@@ -13,9 +13,9 @@ mod selection;
 
 use crate::config;
 use crate::session::EditorSession;
-use crate::ui::{icons, rgb};
+use crate::ui::widgets::search_clear;
 use actions::TreeAction;
-use egui::{Rect, Sense, TextEdit, Ui, Vec2};
+use egui::{Rect, Sense, TextEdit, Ui};
 use flatten::Row;
 use insert_popup::{InsertPopup, PopupResult};
 use sentez_reflection::ClassDb;
@@ -94,27 +94,13 @@ impl Explorer {
     }
 
     fn search_box(&mut self, ui: &mut Ui) {
-        let c = &config::theme().colors;
         let r = ui.add(
             TextEdit::singleline(&mut self.filter)
                 .hint_text("Search")
                 .desired_width(f32::INFINITY),
         );
-        if !self.filter.is_empty() {
-            let x = Rect::from_center_size(
-                egui::pos2(r.rect.max.x - 10.0, r.rect.center().y),
-                Vec2::splat(14.0),
-            );
-            let click = ui.interact(x, egui::Id::new("explorer_search_clear"), Sense::click());
-            icons::paint(
-                ui.painter(),
-                x,
-                "x",
-                rgb(if click.hovered() { c.text } else { c.text_dim }),
-            );
-            if click.on_hover_text("Clear search").clicked() {
-                self.filter.clear();
-            }
+        if !self.filter.is_empty() && search_clear(ui, &r, egui::Id::new("explorer_search_clear")) {
+            self.filter.clear();
         }
     }
 

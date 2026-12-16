@@ -4,7 +4,9 @@ use super::collect::Row;
 use super::{components, format};
 use crate::config;
 use crate::ui::rgb;
-use crate::ui::widgets::{cell, checkbox, dropdown, swatch_picker, CellEvent, CheckState};
+use crate::ui::widgets::{
+    cell, checkbox, dropdown, property_text, swatch_picker, CellEvent, CheckState,
+};
 use egui::{Color32, Id, Rect, Ui, Vec2};
 use sentez_reflection::ValueCategory;
 use sentez_types::{Color3, EnumValue, Variant};
@@ -190,23 +192,11 @@ pub fn value(ui: &mut Ui, rect: Rect, row: &Row) -> Option<Edit> {
                 Some(id) => format!("{id}"),
                 None => "nil".into(),
             };
-            ui.painter().with_clip_rect(rect).text(
-                egui::pos2(rect.min.x + 6.0, rect.center().y),
-                egui::Align2::LEFT_CENTER,
-                name,
-                egui::FontId::proportional(config::theme().metrics.properties_font_size),
-                ink(true),
-            );
+            property_text(ui, rect, &name, ink(true));
             None
         }
         (other, _) => {
-            ui.painter().with_clip_rect(rect).text(
-                egui::pos2(rect.min.x + 6.0, rect.center().y),
-                egui::Align2::LEFT_CENTER,
-                format!("<{}>", other.type_name()),
-                egui::FontId::proportional(config::theme().metrics.properties_font_size),
-                ink(true),
-            );
+            property_text(ui, rect, &format!("<{}>", other.type_name()), ink(true));
             None
         }
     }

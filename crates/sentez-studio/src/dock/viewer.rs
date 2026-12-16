@@ -3,6 +3,7 @@ use crate::config;
 use crate::panels::Panels;
 use crate::script_editor;
 use crate::session::EditorSession;
+use crate::ui::widgets::{dock_tab_context, DockTabAction};
 use crate::viewport::Viewport;
 use egui::{Frame, Margin, Ui, WidgetText};
 
@@ -48,20 +49,15 @@ impl egui_dock::TabViewer for Viewer<'_> {
         surface: egui_dock::SurfaceIndex,
         _node: egui_dock::NodeIndex,
     ) {
-        let floating = !surface.is_main();
-        if floating {
-            if ui.button("Dock").clicked() {
-                self.commands.push(DockCommand::Redock(tab.clone()));
-                ui.close_menu();
+        let closeable = !matches!(tab, DockTab::Viewport);
+        match dock_tab_context(ui, !surface.is_main(), closeable) {
+            Some(DockTabAction::Dock) => self.commands.push(DockCommand::Redock(tab.clone())),
+            Some(DockTabAction::Float) => self.commands.push(DockCommand::Float(tab.clone())),
+            Some(DockTabAction::Close) => {
+                self.on_close(tab);
+                self.commands.push(DockCommand::Close(tab.clone()));
             }
-        } else if !matches!(tab, DockTab::Viewport) && ui.button("Float").clicked() {
-            self.commands.push(DockCommand::Float(tab.clone()));
-            ui.close_menu();
-        }
-        if !matches!(tab, DockTab::Viewport) && ui.button("Close").clicked() {
-            self.on_close(tab);
-            self.commands.push(DockCommand::Close(tab.clone()));
-            ui.close_menu();
+            None => {}
         }
     }
 

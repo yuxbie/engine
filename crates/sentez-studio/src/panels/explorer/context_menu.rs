@@ -1,6 +1,7 @@
 use super::actions::TreeAction;
 use crate::session::EditorSession;
-use egui::{Button, Ui};
+use crate::ui::widgets::context_menu_entry;
+use egui::Ui;
 use sentez_types::InstanceId;
 
 /// Right-click menu of an Explorer row (the row is already part of the selection).
@@ -13,15 +14,7 @@ pub fn show(ui: &mut Ui, s: &EditorSession, id: InstanceId, out: &mut Vec<TreeAc
             dm.is_a(id, "Model") || dm.is_a(id, "Folder"),
         )
     };
-    let entry = |ui: &mut Ui, label: &str, shortcut: &str, enabled: bool| -> bool {
-        let clicked = ui
-            .add_enabled(enabled, Button::new(label).shortcut_text(shortcut))
-            .clicked();
-        if clicked {
-            ui.close_menu();
-        }
-        clicked
-    };
+    let entry = context_menu_entry;
     ui.set_min_width(190.0);
     if entry(ui, "Cut", "Ctrl+X", !is_service) {
         out.push(TreeAction::Cut);
