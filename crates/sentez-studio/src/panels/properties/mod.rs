@@ -7,11 +7,10 @@ mod format;
 
 use crate::config;
 use crate::session::EditorSession;
-use crate::ui::rgb;
-use crate::ui::widgets::{column_splitter, icon_button, section_header};
+use crate::ui::widgets::{column_splitter, icon_button, property_row, section_header};
 use collect::Row;
 use editors::Edit;
-use egui::{Align2, FontId, Rect, Sense, Stroke, Ui, Vec2};
+use egui::{Rect, Ui};
 use sentez_types::InstanceId;
 use std::collections::HashSet;
 
@@ -189,61 +188,15 @@ impl Properties {
         read_only: bool,
         tip: &str,
     ) -> Option<Rect> {
-        let t = config::theme();
-        let (c, m) = (&t.colors, &t.metrics);
-        let (rect, resp) = ui.allocate_exact_size(
-            Vec2::new(ui.available_width(), m.properties_row_height),
-            Sense::click(),
-        );
         let selected = self.selected_row.as_deref() == Some(key);
-        let hovered = ui.rect_contains_pointer(rect);
-        let fill = if selected {
-            Some(c.select_bg)
-        } else if hovered {
-            Some(c.hover_bg)
-        } else {
-            None
-        };
-        if let Some(f) = fill {
-            ui.painter().rect_filled(rect, 0.0, rgb(f));
-        }
-        ui.painter().line_segment(
-            [rect.left_bottom(), rect.right_bottom()],
-            Stroke::new(1.0_f32, rgb(c.panel_dark)),
+        let row = property_row(
+            ui, key, depth, self.split, selected, compound, read_only, tip,
         );
-        let (name_rect, _) = self.columns(rect);
-        let indent = 10.0 + depth as f32 * 14.0;
-        if let Some(open) = compound {
-            crate::ui::icons::paint(
-                ui.painter(),
-                Rect::from_center_size(
-                    egui::pos2(rect.min.x + indent + 2.0, rect.center().y),
-                    Vec2::splat(12.0),
-                ),
-                if open {
-                    "chevron-down"
-                } else {
-                    "chevron-right"
-                },
-                rgb(c.text_dim),
-            );
-        }
-        let label = key.rsplit('.').next().unwrap_or(key);
-        let ink = if read_only { c.text_dim } else { c.text };
-        ui.painter().with_clip_rect(name_rect).text(
-            egui::pos2(
-                rect.min.x + indent + if compound.is_some() { 14.0 } else { 4.0 },
-                rect.center().y,
-            ),
-            Align2::LEFT_CENTER,
-            label,
-            FontId::proportional(m.properties_font_size),
-            rgb(ink),
-        );
-        let on_name = resp
+        let on_name = row
+            .response
             .interact_pointer_pos()
-            .is_some_and(|p| name_rect.contains(p));
-        if resp.clicked() && on_name {
+            .is_some_and(|p| row.name_rect.contains(p));
+        if row.response.clicked() && on_name {
             self.selected_row = Some(key.to_owned());
             if let Some(open) = compound {
                 if open {
@@ -253,14 +206,6 @@ impl Properties {
                 }
             }
         }
-        if ui.rect_contains_pointer(name_rect) {
-            egui::show_tooltip_text(
-                ui.ctx(),
-                ui.layer_id(),
-                resp.id.with("tip"),
-                format!("{label}: {tip}"),
-            );
-        }
-        Some(rect)
+        Some(row.rect)
     }
 }

@@ -1,28 +1,27 @@
+use super::{cell, checkbox, ribbon_button, ButtonSpec, CellEvent, CheckState};
 use crate::config;
 use crate::gizmo::{Pivot, Snap};
-use crate::ui::widgets::{cell, checkbox, CellEvent, CheckState};
 use crate::ui::{icons, rgb};
 use egui::{Rect, Sense, Ui, Vec2};
 
-/// What the ribbon edits directly: gizmo pivot mode and snap increments.
 pub struct RibbonControls<'a> {
     pub pivot: &'a mut Pivot,
     pub snap: &'a mut Snap,
 }
 
 fn leading_number(text: &str) -> Option<f32> {
+    let text = text.trim();
     let end = text
-        .trim()
         .find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-')))
-        .unwrap_or(text.trim().len());
-    text.trim()[..end].parse().ok().filter(|v: &f32| *v > 0.0)
+        .unwrap_or(text.len());
+    text[..end].parse().ok().filter(|v: &f32| *v > 0.0)
 }
 
 fn pivot_button(ui: &mut Ui, pivot: &mut Pivot) {
     let snap = &config::ribbon().snap;
-    let resp = super::ribbon_button::ribbon_button(
+    let resp = ribbon_button(
         ui,
-        &super::ribbon_button::ButtonSpec {
+        &ButtonSpec {
             icon: &snap.mode_icon,
             label: pivot.label(),
             active: false,
@@ -62,8 +61,7 @@ fn step_row(
     decimals: usize,
     id: &str,
 ) {
-    let t = config::theme();
-    let c = &t.colors;
+    let c = &config::theme().colors;
     let check = Rect::from_min_size(top.min + Vec2::new(2.0, 4.0), Vec2::new(14.0, 14.0));
     let state = if *on { CheckState::On } else { CheckState::Off };
     if checkbox(ui, check, state, true).clicked() {
@@ -85,13 +83,12 @@ fn step_row(
             }
         }
         CellEvent::Scrub(dx) => {
-            *value = ((*value + dx * 0.05 * (*value).max(0.1)).max(0.01) * 100.0).round() / 100.0
+            *value = ((*value + dx * 0.05 * (*value).max(0.1)).max(0.01) * 100.0).round() / 100.0;
         }
         CellEvent::Idle => {}
     }
 }
 
-/// The pivot drop-down with the move / rotate snap fields beside it.
 pub fn snap_widget(ui: &mut Ui, controls: &mut RibbonControls) {
     let cfg = &config::ribbon().snap;
     pivot_button(ui, controls.pivot);

@@ -1,7 +1,8 @@
 use crate::config;
 use crate::parenting;
-use crate::ui::{icons, rgb};
-use egui::{Align2, Area, FontId, Frame, Id, Order, Pos2, Sense, TextEdit, Vec2};
+use crate::ui::rgb;
+use crate::ui::widgets::class_row;
+use egui::{Area, Frame, Id, Order, Pos2, TextEdit};
 use sentez_reflection::ClassDb;
 use sentez_types::InstanceId;
 
@@ -53,7 +54,7 @@ impl InsertPopup {
 
     pub fn show(&mut self, ctx: &egui::Context, db: &ClassDb) -> PopupResult {
         let t = config::theme();
-        let (c, m) = (&t.colors, &t.metrics);
+        let c = &t.colors;
         let mut result = PopupResult::Open;
         let shown = filter(&self.groups, &self.query);
         let first = shown.first().and_then(|(_, v)| v.first()).cloned();
@@ -90,29 +91,8 @@ impl InsertPopup {
                                             .color(rgb(c.text_dim)),
                                     );
                                     for class in classes {
-                                        let (rect, resp) = ui.allocate_exact_size(
-                                            Vec2::new(
-                                                ui.available_width(),
-                                                m.explorer_row_height + 2.0,
-                                            ),
-                                            Sense::click(),
-                                        );
-                                        if resp.hovered() {
-                                            ui.painter().rect_filled(rect, 2.0, rgb(c.hover_bg));
-                                        }
                                         let (icon, color) = config::class_icon(db, class);
-                                        let icon_rect = egui::Rect::from_center_size(
-                                            egui::pos2(rect.min.x + 12.0, rect.center().y),
-                                            Vec2::splat(m.explorer_icon_size),
-                                        );
-                                        icons::paint(ui.painter(), icon_rect, icon, rgb(color));
-                                        ui.painter().text(
-                                            egui::pos2(rect.min.x + 26.0, rect.center().y),
-                                            Align2::LEFT_CENTER,
-                                            class,
-                                            FontId::proportional(m.explorer_font_size),
-                                            rgb(c.text),
-                                        );
+                                        let resp = class_row(ui, class, icon, color);
                                         if resp.clicked() {
                                             result = PopupResult::Pick(class.clone());
                                         }

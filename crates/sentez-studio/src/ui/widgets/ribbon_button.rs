@@ -10,7 +10,6 @@ pub struct ButtonSpec<'a> {
     pub dropdown: bool,
 }
 
-/// A 24px icon over an 11.5px label, as in Studio's ribbon.
 pub fn ribbon_button(ui: &mut Ui, spec: &ButtonSpec) -> Response {
     let t = config::theme();
     let (c, m) = (&t.colors, &t.metrics);
@@ -48,12 +47,10 @@ pub fn ribbon_button(ui: &mut Ui, spec: &ButtonSpec) -> Response {
     } else {
         rgb(c.text)
     };
-    let tint = rgb(config::ribbon_icon_color(spec.icon));
-    let tint = if spec.enabled {
-        tint
-    } else {
-        tint.gamma_multiply(0.55)
-    };
+    let mut tint = rgb(config::ribbon_icon_color(spec.icon));
+    if !spec.enabled {
+        tint = tint.gamma_multiply(0.55);
+    }
     icons::paint(painter, icon_rect, spec.icon, tint);
     if spec.dropdown {
         let arrow =

@@ -3,8 +3,8 @@ use super::flatten::Row;
 use super::{context_menu, selection, Explorer, Rename};
 use crate::config;
 use crate::session::EditorSession;
-use crate::ui::{icons, rgb};
-use egui::{Align2, Color32, FontId, Rect, Sense, TextEdit, Ui, Vec2};
+use crate::ui::widgets::{tree_row, TreeRowSpec};
+use egui::{Rect, TextEdit, Ui, Vec2};
 
 impl Explorer {
     pub(super) fn row(
@@ -15,8 +15,6 @@ impl Explorer {
         order: &[sentez_types::InstanceId],
         out: &mut Vec<TreeAction>,
     ) -> Rect {
-        let t = config::theme();
-        let (c, m) = (&t.colors, &t.metrics);
         let (name, class, is_service, is_script) = {
             let dm = s.dm.borrow();
             let class = dm.class(row.id).unwrap_or("").to_owned();
@@ -27,82 +25,43 @@ impl Explorer {
                 dm.is_a(row.id, "LuaSourceContainer"),
             )
         };
-        let (rect, resp) = ui.allocate_exact_size(
-            egui::vec2(ui.available_width(), m.explorer_row_height),
-            Sense::click_and_drag(),
-        );
         let selected = s.selection.contains(&row.id);
         let renaming = self.renaming.as_ref().is_some_and(|r| r.id == row.id);
-        let painter = ui.painter_at(rect);
-        if selected {
-            painter.rect_filled(rect, 0.0, rgb(c.select_bg));
-        } else if resp.hovered() && self.drag.is_none() {
-            painter.rect_filled(rect, 0.0, rgb(c.hover_bg));
-        }
-        let x = rect.min.x + 4.0 + row.depth as f32 * config::explorer().indent;
-        let arrow = Rect::from_min_size(egui::pos2(x, rect.min.y), Vec2::new(14.0, rect.height()));
-        if row.has_children {
-            let glyph = if row.open {
-                "chevron-down"
-            } else {
-                "chevron-right"
-            };
-            icons::paint(&painter, arrow.shrink(2.0), glyph, rgb(c.text_dim));
-        }
         let (icon, color) = config::class_icon(&self.db, &class);
-        let icon_rect = Rect::from_center_size(
-            egui::pos2(x + 14.0 + m.explorer_icon_size / 2.0, rect.center().y),
-            Vec2::splat(m.explorer_icon_size),
-        );
-        icons::paint(&painter, icon_rect, icon, rgb(color));
-        let text_pos = egui::pos2(icon_rect.max.x + 4.0, rect.center().y);
-        let font = FontId::proportional(m.explorer_font_size);
         let label = if name.is_empty() {
             format!("({class})")
         } else {
             name
         };
-        let name_w = ui.fonts(|f| {
-            f.layout_no_wrap(label.clone(), font.clone(), Color32::WHITE)
-                .size()
-                .x
-        });
+        let visual = tree_row(
+            ui,
+            &TreeRowSpec {
+                id: row.id,
+                label: &label,
+                icon,
+                icon_color: color,
+                depth: row.depth,
+                has_children: row.has_children,
+                open: row.open,
+                selected,
+                dragging: self.drag.is_some(),
+                renaming,
+            },
+        );
+        let rect = visual.rect;
         if renaming {
-            self.rename_editor(ui, rect, text_pos.x, out);
-        } else {
-            painter.text(text_pos, Align2::LEFT_CENTER, &label, font, rgb(c.text));
+            self.rename_editor(ui, rect, visual.text_x, out);
         }
-
-        let hot = ui.rect_contains_pointer(rect) && self.drag.is_none() && !renaming;
-        if hot {
-            let plus_x = (text_pos.x + name_w + 14.0).min(rect.max.x - 10.0);
-            let plus =
-                Rect::from_center_size(egui::pos2(plus_x, rect.center().y), Vec2::splat(16.0));
-            let r = ui.interact(
-                plus,
-                egui::Id::new(("explorer_plus", row.id)),
-                Sense::click(),
-            );
-            if r.hovered() {
-                painter.rect_filled(plus.expand(1.0), 3.0, rgb(c.panel_alt));
-            }
-            icons::paint(
-                &painter,
-                plus.shrink(1.0),
-                "plus",
-                rgb(if r.hovered() { c.text } else { c.text_dim }),
-            );
-            if r.on_hover_text("Insert Object").clicked() {
-                out.push(TreeAction::InsertPopup(row.id, plus.left_bottom()));
-                return rect;
-            }
+        if visual.insert.as_ref().is_some_and(|r| r.clicked()) {
+            out.push(TreeAction::InsertPopup(row.id, visual.insert_position));
+            return rect;
         }
-
+        let resp = &visual.response;
         if resp.clicked() {
             self.focused = true;
             let on_arrow = resp
                 .interact_pointer_pos()
-                .is_some_and(|p| arrow.contains(p));
+                .is_some_and(|p| visual.arrow.contains(p));
             if row.has_children && on_arrow {
                 if !self.expanded.remove(&row.id) {
                     self.expanded.insert(row.id);
