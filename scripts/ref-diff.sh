@@ -76,9 +76,14 @@ emit ""
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 git -C "$repo" log --format='%H%x1f%cs%x1f%s' --name-only "$pin..$head" |
   awk -v dir="$tmp" 'BEGIN{RS="\n"; FS="\x1f"} /^$/{next} {
-    if (NF==3) { c++; f=sprintf("%s/%04d", dir, c); print $0 > (f ".meta"); file=f ".files" }
-    else { print > file }
-  }'
+    if (NF==3) {
+      if (file != "") close(file);
+      c++; f=sprintf("%s/%04d", dir, c);
+      print $0 > (f ".meta"); close(f ".meta");
+      file=f ".files"
+    }
+    else if (file != "") { print >> file }
+  } END { if (file != "") close(file) }'
 declare -A groups=()
 for meta in "$tmp"/*.meta; do
   [ -e "$meta" ] || continue
