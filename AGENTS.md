@@ -44,7 +44,7 @@ SENTEZ_SHOTS_DIR=shots cargo test -p sentez-render --features gpu --test gpu_ren
 | Change which classes the Insert Object popup offers where | `data/config/insertables.toml` (`restrict` / `only` / `category_rule`); logic in `sentez-studio/src/parenting.rs` |
 | Change Explorer order / drag timings | `data/config/explorer.toml` |
 | Script editor completion data the API dump lacks (libraries, globals, signatures) | `data/config/script_types.toml`; editor colours in `data/theme/luau_syntax.toml` |
-| Change a material's look / behaviour | `data/materials/materials.toml`; textures: `data/materials/sources.toml` + `scripts/fetch-materials.sh` |
+| Change a material's look / behaviour | `data/materials/materials.toml`; textures: `data/materials/README.md` + `tools/gen_textures.py` |
 | Change render quality levels / atmosphere | `data/config/render_quality.toml`; shaders in `sentez-render/src/gpu/shaders/` |
 | Tune physics, material density/friction, joint class mapping | `data/config/physics.toml`; engine in `crates/sentez-physics/` (world, joints, queries, groups) |
 | Add a physics-facing Luau member | `sentez-luau/src/api/physics_world.rs` (WorldRoot / PhysicsService) or `physics_part.rs` (BasePart) |
