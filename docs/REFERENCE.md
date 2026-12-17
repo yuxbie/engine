@@ -11,8 +11,8 @@ Roblox's own behaviour is the higher authority: where the reference is wrong, Se
 | Field | Value |
 |---|---|
 | Reference version tag | **v0.10.4** |
-| Reference commit | **`3a2451053f0f9ad53fabc99cb82fa96d197a3f7f`** (the commit `v0.10.4` points at; release published 2026-12-10T02:57Z) |
-| Reference `main` at the same moment | `3aa5ef64ca94d59df8b7b61c8968b69a7277c60e` (one test-only commit ahead of the tag) |
+| Reference commit | **`a57bc23aa2986722035f63904c1fd911c470c554`** (the commit `v0.10.4` points at; release published 2026-12-10T02:57Z) |
+| Reference `main` at the same moment | `a57bc23aa2986722035f63904c1fd911c470c554` (tag commit; prior hash `3a245105` was replaced in upstream history recovery) |
 | Scanned on | 2026-12-10 |
 | `docs/GAPS.md` baseline | latest scan is the pin above; the earlier `GAPS.md` survey did **not** record a reference commit, so which commit it was based on is **indeterminate** (it is known to predate v0.8.2) |
 | Workspace checkout | full clone at `../ref/rustudio` (never shallow), `git pull` before every session |

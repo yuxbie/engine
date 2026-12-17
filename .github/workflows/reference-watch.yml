@@ -22,7 +22,7 @@ jobs:
         id: diff
         run: |
           set -euo pipefail
-          OUT="$RUNNER_TEMP/ref-diff.md" scripts/ref-diff.sh
+          REF_REPO=ref/rustudio OUT="$RUNNER_TEMP/ref-diff.md" scripts/ref-diff.sh
           count=$(sed -n 's/^- new commits: \*\*\([0-9]*\)\*\*/\1/p' "$RUNNER_TEMP/ref-diff.md" | head -n1)
           echo "count=${count:-0}" >> "$GITHUB_OUTPUT"
           head=$(sed -n 's/^- reference main: `\([0-9a-f]\{40\}\)`.*/\1/p' "$RUNNER_TEMP/ref-diff.md" | head -n1)
@@ -67,15 +67,20 @@ jobs:
             echo "Sync steps are in \`docs/REFERENCE.md\` (§ sync session): pull, \`scripts/ref-diff.sh\`, classify each commit,"
             echo "add engine-side items to \`docs/GAPS.md\`, implement, then move the pin."
             echo ""
-            cat "$RUNNER_TEMP/tags.md"
+            head -c 12000 "$RUNNER_TEMP/tags.md"
             echo ""
             echo "<details><summary>ref-diff.sh output</summary>"
             echo ""
-            cat "$RUNNER_TEMP/ref-diff.md"
+            head -c 45000 "$RUNNER_TEMP/ref-diff.md"
+            if [ "$(wc -c < "$RUNNER_TEMP/ref-diff.md")" -gt 50000 ]; then
+              echo ""
+              echo "... (truncated; run scripts/ref-diff.sh locally for the full list)"
+            fi
             echo ""
             echo "</details>"
           } > "$RUNNER_TEMP/body.md"
 
+          gh label create reference-sync --repo "$GITHUB_REPOSITORY" --description "Reference repository sync tracking" --color "0E8A16" --force >/dev/null 2>&1 || true
           open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label reference-sync --state open --limit 1 --json number --jq '.[0].number // empty')
           if [ -n "$open" ]; then
             gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/body.md"

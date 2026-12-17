@@ -9,7 +9,7 @@ layout and numeric constants are taken.
 
 Status: **done** · **partial** · **open** · **n/a** (Roblox-bound, out of scope by rule).
 
-Baseline: the pin in `docs/REFERENCE.md` (**rustudio v0.10.4**, `3a245105`). The original survey
+Baseline: the pin in `docs/REFERENCE.md` (**rustudio v0.10.4**, `a57bc23a`). The original survey
 below predates any recorded pin, so its exact commit is indeterminate; §F is today's scan.
 
 ## A. Roblox-bound (out of scope: Roblox dependency)
@@ -69,7 +69,7 @@ Emulator, MicroProfiler, Activity History, Object Browser, Task Scheduler: all *
 
 ## F. Scan against rustudio v0.10.4 (2026-12-10)
 
-Baseline: pin in `docs/REFERENCE.md` (`3a245105`, tag **v0.10.4**). The earlier survey above had no
+Baseline: pin in `docs/REFERENCE.md` (`a57bc23a`, tag **v0.10.4**). The earlier survey above had no
 recorded commit, so its baseline is **indeterminate**; this section is the "last scan" as of today.
 Sources read: `docs/ENGINE-GAPS.md` (rounds 12–19, measured against Studio 0.749 with a fidelity
 corpus), `docs/MECHANICS.md`, `docs/PROFILING.md`, `docs/STUDIO-PANELS.md`, `docs/UI-PARITY.md`,
