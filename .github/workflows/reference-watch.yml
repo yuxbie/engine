@@ -43,12 +43,12 @@ jobs:
               [ "$n" -gt 0 ] || continue
               echo "### \`$tag\` — $(git -C "$repo" log -1 --format='%cs' "$tag") — $n commits"
               echo ""
-              git -C "$repo" log --format='- `%h` %s' "$pin..$tag" | head -n 60
+              git -C "$repo" log -n 60 --format='- `%h` %s' "$pin..$tag"
               echo ""
             done
             echo "## Newest commits on main"
             echo ""
-            git -C "$repo" log --format='- `%h` %cs %s' "$pin..origin/main" | head -n 40
+            git -C "$repo" log -n 40 --format='- `%h` %cs %s' "$pin..origin/main"
           } > "$RUNNER_TEMP/tags.md"
 
       - name: Open or update the tracking issue
