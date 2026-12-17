@@ -28,9 +28,30 @@ impl Kind {
     }
 }
 
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum TintMode {
+    Multiply,
+    None,
+    Mix,
+}
+
+impl TintMode {
+    fn code(self) -> f32 {
+        match self {
+            TintMode::Multiply => 0.0,
+            TintMode::None => 1.0,
+            TintMode::Mix => 2.0,
+        }
+    }
+}
+
 #[derive(Deserialize, Clone, Debug)]
 pub struct Entry {
     pub kind: Kind,
+    pub tint: TintMode,
+    pub tint_strength: f32,
+    pub texture_size: u32,
     pub roughness: f32,
     pub metalness: f32,
     pub tile_studs: f32,
@@ -121,7 +142,6 @@ impl MaterialTable {
             } else {
                 None
             };
-            let avg = layer.map_or([1.0; 3], |l| pack.average(l));
             out[i * 3] = [e.roughness, e.metalness, e.tile_studs, e.normal_strength];
             out[i * 3 + 1] = [
                 e.kind.code(),
@@ -129,7 +149,7 @@ impl MaterialTable {
                 layer.map_or(-1.0, |l| l as f32),
                 e.roughness_scale,
             ];
-            out[i * 3 + 2] = [avg[0], avg[1], avg[2], e.reflectance];
+            out[i * 3 + 2] = [e.tint.code(), e.tint_strength, 0.0, e.reflectance];
         }
         out
     }
@@ -153,6 +173,8 @@ mod tests {
         assert_eq!(t.entry(t.index_of("Neon")).kind, Kind::Neon);
         assert_eq!(t.entry(t.index_of("Glass")).kind, Kind::Glass);
         assert_eq!(t.entry(t.index_of("Brick")).kind, Kind::Standard);
+        assert_eq!(t.entry(t.index_of("Brick")).tint, TintMode::Multiply);
+        assert_eq!(t.entry(t.index_of("CrackedLava")).tint, TintMode::Mix);
     }
 
     #[test]

@@ -40,7 +40,12 @@ fn opaque_slots(opaque: &[Vec<Instance>; 4], shape: usize) -> usize {
 }
 
 fn srgb_to_linear(c: f32) -> f32 {
-    c.clamp(0.0, 1.0).powf(2.2)
+    let c = c.clamp(0.0, 1.0);
+    if c <= 0.04045 {
+        c / 12.92
+    } else {
+        ((c + 0.055) / 1.055).powf(2.4)
+    }
 }
 
 fn instance_of(part: &DrawPart, material: u32) -> Instance {
@@ -221,7 +226,7 @@ mod tests {
         );
         let i = b.instances[0];
         assert_eq!(i.pos_mat[3] as u32, table().index_of("Neon"));
-        assert!((i.color[0] - 0.5f32.powf(2.2)).abs() < 1e-6);
+        assert!((i.color[0] - ((0.5f32 + 0.055) / 1.055).powf(2.4)).abs() < 1e-6);
         assert_eq!(i.m0[3], 2.0);
     }
 }

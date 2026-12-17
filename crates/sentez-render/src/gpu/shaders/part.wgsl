@@ -38,14 +38,17 @@ fn project_frame(in: VOut) -> Frame {
     var t: vec3<f32>;
     var axis: vec3<f32>;
     if a.x >= a.y && a.x >= a.z {
-        t = in.r2;
-        axis = in.r0 * sign(in.n_obj.x);
+        let sx = select(-1.0, 1.0, in.n_obj.x >= 0.0);
+        t = in.r2 * -sx;
+        axis = in.r0 * sx;
     } else if a.y >= a.z {
+        let sy = select(-1.0, 1.0, in.n_obj.y >= 0.0);
         t = in.r0;
-        axis = in.r1 * sign(in.n_obj.y);
+        axis = in.r1 * sy;
     } else {
-        t = in.r0;
-        axis = in.r2 * sign(in.n_obj.z);
+        let sz = select(-1.0, 1.0, in.n_obj.z >= 0.0);
+        t = in.r0 * sz;
+        axis = in.r2 * sz;
     }
     return Frame(t, cross(axis, t));
 }
@@ -77,7 +80,14 @@ fn fs_part(in: VOut) -> @location(0) vec4<f32> {
 
     var base = in.color.rgb;
     if has_tex {
-        base = in.color.rgb * clamp(tex.rgb / max(p2.rgb, vec3<f32>(0.02)), vec3<f32>(0.0), vec3<f32>(2.5));
+        let tint_mode = u32(p2.x + 0.5);
+        if tint_mode == 1u {
+            base = tex.rgb;
+        } else if tint_mode == 2u {
+            base = mix(tex.rgb, in.color.rgb * tex.rgb, p2.y);
+        } else {
+            base = in.color.rgb * tex.rgb;
+        }
     }
     var rough = select(p0.x, tex.a * p1.w, has_tex);
     let part_refl = in.info.y;
@@ -107,6 +117,10 @@ fn fs_part(in: VOut) -> @location(0) vec4<f32> {
     let ambient = diffuse * ambient_at(n.y) + sky_blur(r, rough) * env_brdf(f0, rough, n_dot_v) * mix(0.35, 1.0, horizon_fade);
 
     var rgb = direct + ambient;
+    if kind == 0u && p1.y > 0.0 && has_tex {
+        let lum = dot(tex.rgb, vec3<f32>(0.2126, 0.7152, 0.0722));
+        rgb += base * p1.y * smoothstep(0.45, 0.85, lum);
+    }
     var out_alpha = alpha;
     var premult = rgb * alpha;
 
