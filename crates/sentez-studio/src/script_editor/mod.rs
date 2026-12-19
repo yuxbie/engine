@@ -97,6 +97,7 @@ pub fn show(ui: &mut Ui, s: &mut EditorSession, id: InstanceId) {
         .or_insert_with(|| source.clone());
     let fresh = !st.analyzed;
     if source != st.text || !st.analyzed {
+        st.completion = None;
         st.buf.set_text(&source);
         st.text = source;
         st.reanalyze();
@@ -212,6 +213,14 @@ fn find_bar(ui: &mut Ui, st: &mut EditorState) {
         });
 }
 
+fn sync_source(s: &mut EditorSession, id: InstanceId, st: &mut EditorState) {
+    let text_now = st.buf.text();
+    if text_now != st.text {
+        st.text = text_now.clone();
+        s.set_property(id, "Source", Variant::String(text_now));
+        st.reanalyze();
+    }
+}
 fn code_area(ui: &mut Ui, s: &mut EditorSession, id: InstanceId, st: &mut EditorState, key: Id) {
     let t = config::theme();
     let syn = &config::syntax().colors;
@@ -221,62 +230,102 @@ fn code_area(ui: &mut Ui, s: &mut EditorSession, id: InstanceId, st: &mut Editor
     let focused = ui.memory(|m| m.has_focus(key));
     let page = ((ui.available_height() / line_h) as usize).max(1);
 
-    let mut out = if focused {
-        input::handle(
-            ui,
-            &mut st.buf,
-            st.completion.is_some(),
-            page,
-            &st.analysis.folds,
-        )
-    } else {
-        input::Outcome::default()
-    };
-    if out.undo {
-        s.undo();
-    }
-    if out.redo {
-        s.redo();
-    }
-    if let Some(replace) = out.open_find.take() {
-        st.find.open = true;
-        st.find.replace = replace;
-        st.find.focus = true;
-        let (a, b) = st.buf.cursors[0].range();
-        if a != b && st.buf.line_of(a) == st.buf.line_of(b) {
-            st.find.query = st.buf.chars[a..b].iter().collect();
-        }
-    }
-    if let Some(fold_it) = out.fold {
-        let line = st.buf.line_of(st.buf.cursors[0].head);
-        let target = st
-            .analysis
-            .folds
-            .iter()
-            .filter(|f| f.start_line <= line && line <= f.end_line)
-            .max_by_key(|f| f.start_line)
-            .map(|f| f.start_line);
-        if let Some(l) = target {
-            if fold_it {
-                st.folded.insert(l);
-            } else {
-                st.folded.remove(&l);
+    sync_source(s, id, st);
+    let mut reveal_input = false;
+    if focused {
+        for event in ui.input(|i| i.events.clone()) {
+            let mut out = input::handle(ui, &mut st.buf, st.completion.is_some(), page, event);
+            if out.undo {
+                s.undo();
             }
+            if out.redo {
+                s.redo();
+            }
+            if let Some(replace) = out.open_find.take() {
+                st.find.open = true;
+                st.find.replace = replace;
+                st.find.focus = true;
+                let (a, b) = st.buf.cursors[0].range();
+                if a != b && st.buf.line_of(a) == st.buf.line_of(b) {
+                    st.find.query = st.buf.chars[a..b].iter().collect();
+                }
+            }
+            if let Some(fold_it) = out.fold {
+                let line = st.buf.line_of(st.buf.cursors[0].head);
+                let target = st
+                    .analysis
+                    .folds
+                    .iter()
+                    .filter(|f| f.start_line <= line && line <= f.end_line)
+                    .max_by_key(|f| f.start_line)
+                    .map(|f| f.start_line);
+                if let Some(l) = target {
+                    if fold_it {
+                        st.folded.insert(l);
+                    } else {
+                        st.folded.remove(&l);
+                    }
+                }
+            }
+            let db = sentez_reflection::embedded();
+            match out.completion_key.take() {
+                Some(CompletionKey::Close) => st.completion = None,
+                Some(k) => {
+                    if let Some(c) = st.completion.as_mut() {
+                        let n = c.completion.items.len().max(1);
+                        match k {
+                            CompletionKey::Up => c.selected = (c.selected + n - 1) % n,
+                            CompletionKey::Down => c.selected = (c.selected + 1) % n,
+                            _ => {}
+                        }
+                    }
+                    if k == CompletionKey::Accept {
+                        if let Some(c) = st.completion.take() {
+                            accept(s, id, st, &c, c.selected);
+                            out.edited = true;
+                        }
+                    }
+                }
+                None => {}
+            }
+            if out.edited {
+                sync_source(s, id, st);
+            }
+            if out.edited || out.moved || out.forced_completion {
+                let caret = st.buf.cursors.last().map_or(0, |c| c.head);
+                let previous = st
+                    .completion
+                    .as_ref()
+                    .filter(|c| c.selected != 0)
+                    .and_then(|c| c.completion.items.get(c.selected));
+                let want = out.forced_completion
+                    || out.typed_trigger
+                    || (st.completion.is_some() && out.edited);
+                st.completion = if want && st.buf.cursors.len() == 1 {
+                    completion::complete(&st.analysis, caret, &db, out.forced_completion).map(|c| {
+                        CompletionState {
+                            selected: previous
+                                .and_then(|p| c.items.iter().position(|i| i.label == p.label))
+                                .unwrap_or_default(),
+                            completion: c,
+                        }
+                    })
+                } else {
+                    None
+                };
+            }
+
+            reveal_input |= out.edited || out.moved;
         }
     }
-    let text_now = st.buf.text();
-    if text_now != st.text {
-        st.text = text_now.clone();
-        s.set_property(id, "Source", Variant::String(text_now));
-        st.reanalyze();
-    }
+    let db = sentez_reflection::embedded();
     let caret = st
         .buf
         .cursors
         .last()
         .map_or(0, |c| c.head)
         .min(st.buf.chars.len());
-    if out.edited || out.moved {
+    if reveal_input {
         st.reveal = true;
         let line = st.buf.line_of(caret);
         let hidden: Vec<usize> = st
@@ -290,41 +339,6 @@ fn code_area(ui: &mut Ui, s: &mut EditorSession, id: InstanceId, st: &mut Editor
             st.folded.remove(&h);
         }
     }
-    let db = sentez_reflection::embedded();
-    match out.completion_key.take() {
-        Some(CompletionKey::Close) => st.completion = None,
-        Some(k) => {
-            if let Some(c) = st.completion.as_mut() {
-                let n = c.completion.items.len();
-                match k {
-                    CompletionKey::Up => c.selected = (c.selected + n - 1) % n,
-                    CompletionKey::Down => c.selected = (c.selected + 1) % n,
-                    _ => {}
-                }
-            }
-            if k == CompletionKey::Accept {
-                if let Some(c) = st.completion.take() {
-                    accept(st, &c, c.selected);
-                }
-            }
-        }
-        None => {}
-    }
-    if out.edited || out.moved || out.forced_completion {
-        let want =
-            out.forced_completion || out.typed_trigger || (st.completion.is_some() && out.edited);
-        st.completion = if want && st.buf.cursors.len() == 1 {
-            completion::complete(&st.analysis, caret, &db, out.forced_completion).map(|c| {
-                CompletionState {
-                    completion: c,
-                    selected: 0,
-                }
-            })
-        } else {
-            None
-        };
-    }
-
     let total = st.buf.line_count();
     let starts = view::line_starts(&st.buf.chars);
     let visible = view::visible_lines(&st.analysis, &st.folded, total);
@@ -476,15 +490,8 @@ fn code_area(ui: &mut Ui, s: &mut EditorSession, id: InstanceId, st: &mut Editor
             }
         }
     }
-    if let (Some(i), Some(c)) = (picked, st.completion.take()) {
-        accept(st, &c, i);
-        let text_now = st.buf.text();
-        st.text = text_now.clone();
-        s.set_property(id, "Source", Variant::String(text_now));
-        st.reanalyze();
-    }
-    if out.edited && st.completion.is_none() {
-        let _ = pos2(0.0, 0.0);
+    if let Some((i, c)) = picked.and_then(|i| st.completion.take().map(|c| (i, c))) {
+        accept(s, id, st, &c, i);
     }
 }
 
@@ -498,6 +505,7 @@ enum Act {
 
 fn apply_mouse(st: &mut EditorState, acts: Vec<Act>) {
     for act in acts {
+        st.completion = None;
         match act {
             Act::Fold(idx) => {
                 let line = st.buf.line_of(idx);
@@ -524,12 +532,30 @@ fn apply_mouse(st: &mut EditorState, acts: Vec<Act>) {
     }
 }
 
-fn accept(st: &mut EditorState, c: &CompletionState, index: usize) {
+fn accept(
+    s: &mut EditorSession,
+    id: InstanceId,
+    st: &mut EditorState,
+    c: &CompletionState,
+    index: usize,
+) {
     let Some(item) = c.completion.items.get(index) else {
         return;
     };
     let caret = st.buf.cursors[0].head;
-    st.buf.replace_range(c.completion.start, caret, &item.label);
+    let end = caret
+        + st.buf.chars[caret..]
+            .iter()
+            .take_while(|ch| ch.is_alphanumeric() || **ch == '_')
+            .count();
+    st.buf.replace_range(c.completion.start, end, &item.label);
+    st.text = st.buf.text();
+    if let Err(e) = s.edit("Accept completion", None, |dm| {
+        dm.set_property(id, "Source", Variant::String(st.text.clone()))
+    }) {
+        s.error(e.to_string());
+    }
+    st.reanalyze();
     st.reveal = true;
 }
 
