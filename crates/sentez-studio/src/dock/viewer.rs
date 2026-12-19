@@ -18,9 +18,24 @@ impl egui_dock::TabViewer for Viewer<'_> {
     type Tab = DockTab;
 
     fn title(&mut self, tab: &mut DockTab) -> WidgetText {
+        let m = &config::theme().metrics;
         match tab {
-            DockTab::Viewport => self.session.title().into(),
-            DockTab::Script(id) => self.session.dm.borrow().name(*id).to_owned().into(),
+            DockTab::Viewport => format!("{} {}", m.place_icon, self.session.title()).into(),
+            DockTab::Script(id) => {
+                let changed = self
+                    .session
+                    .documents
+                    .baseline
+                    .get(id)
+                    .is_some_and(|b| *b != script_editor::source_of(self.session, *id));
+                format!(
+                    "{} {} {}",
+                    m.script_icon,
+                    self.session.dm.borrow().name(*id),
+                    if changed { &m.modified_icon } else { "" }
+                )
+                .into()
+            }
             DockTab::Panel(id) => self.panels.title(id, self.session).into(),
         }
     }
@@ -61,6 +76,29 @@ impl egui_dock::TabViewer for Viewer<'_> {
         }
     }
 
+    fn add_popup(
+        &mut self,
+        ui: &mut Ui,
+        _surface: egui_dock::SurfaceIndex,
+        _node: egui_dock::NodeIndex,
+    ) {
+        use crate::session::Tab;
+        for target in std::iter::once(Tab::Viewport)
+            .chain(self.session.open_scripts.iter().copied().map(Tab::Script))
+        {
+            let name = match target {
+                Tab::Viewport => self.session.title(),
+                Tab::Script(id) => self.session.dm.borrow().name(id).to_owned(),
+            };
+            if ui
+                .selectable_label(target == self.session.tab, name)
+                .clicked()
+            {
+                self.session.documents.focus = Some(target);
+                ui.close_menu();
+            }
+        }
+    }
     fn allowed_in_windows(&self, tab: &mut DockTab) -> bool {
         !matches!(tab, DockTab::Viewport)
     }

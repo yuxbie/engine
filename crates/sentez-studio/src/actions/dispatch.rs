@@ -69,17 +69,17 @@ impl StudioApp {
             "tool.rotate" => s.tool = Tool::Rotate,
             "tool.transform" => s.tool = Tool::Transform,
             "window.reset_layout" => self.dock = dock::default_state(),
-            "window.save_layout" => match dock::persist::serialize(&self.dock) {
+            "window.save_layout" => match dock::documents::serialize(&self.dock, s) {
                 Some(text) => match dock::persist::save(&text) {
                     Ok(()) => {
-                        self.layout_saver.remember(&self.dock);
+                        self.layout_saver.remember(&self.dock, s);
                         s.info("Layout saved");
                     }
                     Err(e) => s.error(format!("Could not save the layout: {e}")),
                 },
                 None => s.error("Could not save the layout"),
             },
-            "window.restore_layout" => match dock::persist::load() {
+            "window.restore_layout" => match dock::documents::load(s) {
                 Some(state) => self.dock = state,
                 None => s.error("There is no saved layout to restore"),
             },
