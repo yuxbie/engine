@@ -19,7 +19,12 @@ end
 local function starter() return game:GetService('StarterPlayer') end
 local function copy(group,dest)
     local source=starter():FindFirstChild(group)
-    if source then for _,child in source:GetChildren() do child:Clone().Parent=dest end end
+    if not source then return end
+    local children=source:GetChildren()
+    for i=#children,1,-1 do
+        local child=children[i]
+        if child.Archivable and not dest:FindFirstChild(child.Name) then child:Clone().Parent=dest end
+    end
 end
 function engine.scripts(dest)
     for _,item in dest:GetDescendants() do
@@ -31,7 +36,11 @@ function engine.playerScripts(p)
     dest.Parent=p
     copy('StarterPlayerScripts',dest)
     engine.scripts(dest)
-    engine.controls(p,dest)
+    local playerModule=dest:FindFirstChild('PlayerModule')
+    if playerModule and playerModule:IsA('ModuleScript') then
+        local module=require(playerModule)
+        if type(module)=='table' and type(module.start)=='function' then module.start(p,dest,engine) end
+    end
 end
 function engine.avatar(cf)
     local template=starter():FindFirstChild('StarterCharacter')

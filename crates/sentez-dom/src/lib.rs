@@ -11,6 +11,7 @@ mod event;
 mod history;
 mod instance;
 mod services;
+pub mod starters;
 mod virtual_props;
 
 pub use datamodel::DataModel;
