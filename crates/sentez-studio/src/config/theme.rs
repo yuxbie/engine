@@ -75,6 +75,7 @@ pub struct Metrics {
     pub category_height: f32,
     pub property_indent: f32,
     pub command_height: f32,
+    pub number_field: f32,
     pub output_row: f32,
     pub ribbon_dropdown_width: f32,
     pub dropdown_shift: f32,

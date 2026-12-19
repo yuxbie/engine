@@ -31,6 +31,12 @@ fn expand_with_ancestors(app: &mut StudioApp, id: InstanceId) {
 
 /// Applies the screenshot options that change editor state before the first frame.
 pub fn prepare(app: &mut StudioApp, args: &Args) {
+    if let Some(path) = &args.open_script {
+        if let Some(id) = app.session.find_script(path) {
+            expand_with_ancestors(app, id);
+            app.session.open_script(id);
+        }
+    }
     if let Some(tab) = &args.tab {
         let index = crate::config::ribbon()
             .tab
@@ -65,5 +71,27 @@ pub fn prepare(app: &mut StudioApp, args: &Args) {
     if let Some(id) = args.select.as_deref().and_then(|n| find_by_name(app, n)) {
         expand_with_ancestors(app, id);
         app.session.select(id, false);
+    }
+}
+
+#[cfg(test)]
+mod document_tests {
+    use super::*;
+    #[test]
+    fn script_uses_the_viewport_leaf() {
+        let mut app = StudioApp::new(None);
+        app.session.insert("Script");
+        let id = app.session.primary().unwrap();
+        let path = app.session.dm.borrow().full_name(id);
+        let args = crate::cli::parse(["--open-script".to_string(), path].into_iter()).unwrap();
+        prepare(&mut app, &args);
+        let ctx = egui::Context::default();
+        crate::ui::install(&ctx);
+        let _ = ctx.run(Default::default(), |ctx| app.ui(ctx));
+        use crate::dock::DockTab;
+        let (s, n, _) = app.dock.find_tab(&DockTab::Viewport).unwrap();
+        let (ss, nn, _) = app.dock.find_tab(&DockTab::Script(id)).unwrap();
+        assert_eq!((s, n), (ss, nn));
+        assert_eq!(app.session.tab, crate::session::Tab::Script(id));
     }
 }

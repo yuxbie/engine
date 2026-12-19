@@ -10,6 +10,7 @@ pub struct Args {
     pub pixels_per_point: f32,
     pub tab: Option<String>,
     pub expand: Vec<String>,
+    pub open_script: Option<String>,
     pub select: Option<String>,
     pub tool: Option<String>,
     pub pivot: Option<String>,
@@ -26,6 +27,7 @@ impl Default for Args {
             pixels_per_point: 1.0,
             tab: None,
             expand: Vec::new(),
+            open_script: None,
             select: None,
             tool: None,
             pivot: None,
@@ -55,6 +57,7 @@ pub fn parse(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
             }
             "--tab" => out.tab = Some(value("--tab")?),
             "--expand" => out.expand = value("--expand")?.split(',').map(str::to_owned).collect(),
+            "--open-script" => out.open_script = Some(value("--open-script")?),
             "--select" => out.select = Some(value("--select")?),
             "--tool" => out.tool = Some(value("--tool")?),
             "--pivot" => out.pivot = Some(value("--pivot")?),

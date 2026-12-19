@@ -40,17 +40,18 @@ pub struct Row {
 
 /// Studio's sibling order: services in the configured order, then by name A-Z.
 pub fn sorted_children(dm: &DataModel, id: InstanceId) -> Vec<InstanceId> {
-    let order = &config::explorer().service_order;
-    let at_root = id == dm.root();
+    let cfg = config::explorer();
+    let order = if id == dm.root() {
+        &cfg.service_order
+    } else {
+        &cfg.child_order
+    };
     let mut kids = dm.children(id).to_vec();
     kids.sort_by_cached_key(|k| {
-        let rank = if at_root {
-            dm.class(*k)
-                .and_then(|c| order.iter().position(|o| o == c))
-                .unwrap_or(order.len())
-        } else {
-            0
-        };
+        let rank = dm
+            .class(*k)
+            .and_then(|c| order.iter().position(|o| o == c))
+            .unwrap_or(order.len());
         (rank, dm.name(*k).to_lowercase())
     });
     kids
@@ -179,5 +180,14 @@ mod tests {
             .filter(|n| ["A", "b", "c"].contains(n))
             .collect();
         assert_eq!(names, ["A", "b", "c"]);
+    }
+    #[test]
+    fn workspace_special_rows_precede_parts() {
+        let s = EditorSession::new();
+        let ws = workspace(&s);
+        let dm = s.dm.borrow();
+        let rows = sorted_children(&dm, ws);
+        let classes: Vec<_> = rows.iter().filter_map(|i| dm.class(*i)).take(3).collect();
+        assert_eq!(classes, config::explorer().child_order);
     }
 }

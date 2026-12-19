@@ -71,6 +71,7 @@ output_font_size = 13.0
 category_height = 25.0
 property_indent = 25.0
 command_height = 36.0
+number_field = 65.0
 output_row = 15.0
 ribbon_dropdown_width = 54.0
 dropdown_shift = 8.0

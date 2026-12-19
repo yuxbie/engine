@@ -18,6 +18,11 @@ pub fn number_slider(
         .show_value(!mixed)
         .text(if mixed { "Mixed" } else { "" });
     let response = ui.add_enabled_ui(enabled, |ui| {
+        let width = (rect.width()
+            - crate::config::theme().metrics.number_field
+            - ui.spacing().item_spacing.x)
+            .max(0.);
+        ui.spacing_mut().slider_width = width;
         ui.put(rect, slider)
             .on_hover_text("Drag to change; double-click the reset arrow to restore the default")
     });
