@@ -4,7 +4,6 @@ use std::path::PathBuf;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum DialogKind {
-    Open,
     SaveAs,
     SaveModel,
     About,
@@ -16,12 +15,6 @@ pub struct Dialog {
 }
 
 impl Dialog {
-    pub fn open() -> Self {
-        Self {
-            kind: DialogKind::Open,
-            path: String::new(),
-        }
-    }
     pub fn save_as(path: String) -> Self {
         Self {
             kind: DialogKind::SaveAs,
@@ -49,7 +42,6 @@ impl StudioApp {
         let mut close = false;
         let mut submit: Option<(DialogKind, String)> = None;
         let title = match d.kind {
-            DialogKind::Open => "Open place",
             DialogKind::SaveAs => "Save place as",
             DialogKind::SaveModel => "Save selection as",
             DialogKind::About => "About Sentez Engine",
@@ -96,7 +88,6 @@ impl StudioApp {
         if let Some((kind, path)) = submit {
             let p = PathBuf::from(path.trim());
             match kind {
-                DialogKind::Open => self.session.open(p),
                 DialogKind::SaveAs => self.session.save_to(p),
                 DialogKind::SaveModel => self.session.save_selection_to(p),
                 DialogKind::About => {}

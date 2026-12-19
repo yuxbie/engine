@@ -52,10 +52,15 @@ impl Viewport {
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         let rect = resp.rect;
         let playing = s.is_playing();
-        if let Some(play) = &s.play {
+        let client = s
+            .play
+            .as_ref()
+            .filter(|play| play.runtime.mode() == sentez_luau::RunMode::Play);
+        if let Some(play) = client.filter(|p| !p.paused) {
             play_input::update(ui, &resp, &play.runtime);
         }
-        if playing {
+        let game_view = client.is_some();
+        if game_view {
             if let Some(cam) = camera_sync::game_camera(&s.dm.borrow()) {
                 self.game_view = cam;
             }
@@ -64,7 +69,7 @@ impl Viewport {
             self.camera_sync
                 .sync(&mut s.dm.borrow_mut(), &mut self.camera);
         }
-        let camera = if playing {
+        let camera = if game_view {
             self.game_view.clone()
         } else {
             self.camera.clone()
