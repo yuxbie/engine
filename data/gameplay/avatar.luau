@@ -2,9 +2,9 @@ local engine, methods = ...
 local V = Vector3.new
 local ink, sea, gold = Color3.fromRGB(34,45,70),Color3.fromRGB(26,165,157),Color3.fromRGB(255,188,87)
 local rig = {
-    {'LowerTorso','HumanoidRootPart',V(0,-.48,0),V(1.65,.65,.85),ink},
+    {'LowerTorso','HumanoidRootPart',V(0,-.48,0),V(1.7,.7,.85),ink},
     {'UpperTorso','LowerTorso',V(0,.46,0),V(1.8,1.2,.9),sea},
-    {'Head','UpperTorso',V(0,1.68,0),V(1.28,1.15,1.1),gold},
+    {'Head','UpperTorso',V(0,1.68,0),V(1.38,1.2,1.15),gold},
 }
 for side,x in {Left=-1,Right=1} do
     for _,row in {

@@ -14,6 +14,7 @@ pub struct View {
     pub caret: usize,
     pub scroll: [f32; 2],
 }
+#[derive(Clone)]
 pub struct Documents {
     pub focus: Option<Tab>,
     pub keyboard: Option<InstanceId>,

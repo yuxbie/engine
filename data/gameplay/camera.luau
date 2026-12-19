@@ -50,8 +50,8 @@ function engine.camera(c,h)
         local part=subject:IsA('Humanoid') and subject.RootPart or subject
         if not part:IsA('BasePart') then return end
         local target=part.Position+V(0,1.5,0)
-        local alpha=1-math.exp(-14*dt)
-        focus=focus and focus:Lerp(target,alpha) or target
+        local alpha=1-math.exp(-22*dt)
+        focus=focus and (focus-target).Magnitude<zoom and focus:Lerp(target,alpha) or target
         if kind=='Follow' then
             local back=-part.CFrame.LookVector
             local delta=math.atan2(back.X,back.Z)-yaw

@@ -22,6 +22,13 @@ pub enum Tab {
 
 pub struct PlayState {
     snapshot: DataModel,
+    selection: Vec<InstanceId>,
+    clipboard: Vec<(InstanceId, Option<InstanceId>)>,
+    tab: Tab,
+    open_scripts: Vec<InstanceId>,
+    documents: crate::dock::documents::Documents,
+    dirty: bool,
+    history: History,
     pub runtime: LuauRuntime,
 }
 
@@ -301,18 +308,51 @@ impl EditorSession {
                 self.info("Play started");
                 let n = runtime.run_scripts();
                 self.info(format!("{n} script(s) started"));
-                self.play = Some(PlayState { snapshot, runtime });
+                self.play = Some(PlayState {
+                    snapshot,
+                    runtime,
+                    selection: self.selection.clone(),
+                    clipboard: self.clipboard.clone(),
+                    tab: self.tab,
+                    open_scripts: self.open_scripts.clone(),
+                    documents: self.documents.clone(),
+                    dirty: self.dirty,
+                    history: std::mem::take(&mut self.history),
+                });
             }
-            Err(e) => self.error(format!("Could not start Luau: {e}")),
+            Err(e) => {
+                *self.dm.borrow_mut() = snapshot;
+                self.error(format!("Could not start Luau: {e}"));
+            }
         }
     }
 
     pub fn stop(&mut self) {
-        if let Some(PlayState { snapshot, runtime }) = self.play.take() {
+        if let Some(PlayState {
+            snapshot,
+            runtime,
+            selection,
+            clipboard,
+            tab,
+            open_scripts,
+            documents,
+            dirty,
+            history,
+        }) = self.play.take()
+        {
             runtime.shutdown();
             drop(runtime);
             *self.dm.borrow_mut() = snapshot;
-            self.selection.clear();
+            self.selection = selection;
+            self.clipboard = clipboard;
+            self.tab = tab;
+            self.open_scripts = open_scripts;
+            self.documents = documents;
+            self.dirty = dirty;
+            self.history = history;
+            self.goto_line = None;
+            self.last_edit = None;
+            self.request_save_model = false;
             self.info("Play stopped");
         }
     }
@@ -412,4 +452,40 @@ mod tests {
         s.stop();
         assert_eq!(s.dm.borrow().property(part, "CFrame"), Some(start));
     }
+}
+
+#[test]
+fn gameplay_overrides_and_stop_isolation() {
+    let mut s = EditorSession::new();
+    let id = s.edit("fork", None, |dm| {
+        sentez_luau::fork_default(dm, "controls").unwrap()
+    });
+    assert_eq!(
+        id,
+        sentez_luau::fork_default(&mut s.dm.borrow_mut(), "controls").unwrap()
+    );
+    s.set_property(
+        id,
+        "Source",
+        Variant::String("local e=...; function e.controls() print('custom controls') end".into()),
+    );
+    s.select(id, false);
+    s.open_script(id);
+    let before = s.dm.borrow().len();
+    s.play();
+    assert!(s.is_playing());
+    s.tick(1. / 60.);
+    assert!(s
+        .log
+        .lines()
+        .iter()
+        .any(|l| l.text.contains("custom controls")));
+    s.selection.clear();
+    s.open_scripts.clear();
+    assert!(!s.history.can_undo());
+    s.stop();
+    assert_eq!(before, s.dm.borrow().len());
+    assert_eq!(s.selection, [id]);
+    assert_eq!(s.open_scripts, [id]);
+    assert!(s.history.can_undo());
 }

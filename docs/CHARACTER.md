@@ -31,3 +31,9 @@ Like the reference player lifecycle tests, the headless tests advance simulated 
 ## Studio
 
 Reference property layout filters Hidden, Deprecated, NotBrowsable and read permissions above plugin level. We retain read security from the dump; scriptability alone does not determine panel visibility. The independent raw dump test checks inherited names and types across eleven gameplay classes and explicit Explorer icon coverage. Parent and Source follow Sentez's panel exclusions.
+
+## Inspecting and replacing defaults
+
+Reference `play.rs` creates player scripts once and character scripts per spawn. Explorer → Built-in defaults exposes all seven engine sources, including camera, input and movement. Copy reads the original. Fork / edit creates or reopens a `SentezDefault_<name>` ModuleScript in StarterPlayerScripts. It replaces that bootstrap chunk on the next Play, before join; preserve its private engine/method arguments. Delete the fork to restore the built-in. Edit-mode commands never evaluate these overrides. This mechanism is separate from normal ControlScript overrides.
+
+Spawn clearance uses HipHeight plus half the root height; horizontal facing avoids inheriting a tilted pad's roll. Camera smoothing snaps over teleports longer than the boom. Stop restores pre-play tabs, history, selection and clipboard in addition to the scene.
