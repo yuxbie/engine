@@ -79,6 +79,21 @@ separator = true
 label = "Exit"
 action = "file.exit"
 
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Import Asset…"
+action = "file.import"
+
+[[menu.item]]
+label = "Export OBJ…"
+action = "file.obj"
+
+[[menu.item]]
+label = "Export glTF…"
+action = "file.gltf"
+
 [[menu]]
 name = "Edit"
 
@@ -162,6 +177,27 @@ label = "Anchor Selection"
 shortcut = "Alt+A"
 action = "edit.anchor"
 
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Select All"
+action = "edit.all"
+shortcut = "Ctrl+A"
+
+[[menu.item]]
+label = "Anchor Tool"
+action = "edit.anchor_tool"
+
+[[menu.item]]
+label = "Lock Tool"
+action = "edit.lock_tool"
+
+[[menu.item]]
+label = "Format Document"
+action = "edit.format"
+shortcut = "Ctrl+Shift+F"
+
 [[menu]]
 name = "View"
 
@@ -173,6 +209,76 @@ action = "view.focus"
 [[menu.item]]
 label = "Render Stats"
 action = "view.stats"
+
+[[menu.item]]
+separator = true
+
+[[menu.item]]
+label = "Zoom In"
+action = "view.in"
+shortcut = "Ctrl+="
+
+[[menu.item]]
+label = "Zoom Out"
+action = "view.out"
+shortcut = "Ctrl+-"
+
+[[menu.item]]
+label = "Full Screen"
+action = "view.full"
+shortcut = "F11"
+
+[[menu.item]]
+label = "Show Grid"
+action = "view.grid"
+shortcut = "Alt+G"
+
+[[menu.item]]
+label = "Grid: 2 Studs"
+action = "grid.2"
+
+[[menu.item]]
+label = "Grid: 4 Studs"
+action = "grid.4"
+
+[[menu.item]]
+label = "Grid: 16 Studs"
+action = "grid.16"
+
+[[menu]]
+name = "Model"
+
+[[menu.item]]
+label = "Weld"
+action = "model.weld"
+
+[[menu.item]]
+label = "Constraint · Rope"
+action = "model.rope"
+
+[[menu.item]]
+label = "Attachment"
+action = "model.attachment"
+
+[[menu.item]]
+label = "Align X"
+action = "model.align_x"
+
+[[menu.item]]
+label = "Align Y"
+action = "model.align_y"
+
+[[menu.item]]
+label = "Align Z"
+action = "model.align_z"
+
+[[menu.item]]
+label = "Material"
+action = "model.material"
+
+[[menu.item]]
+label = "Color"
+action = "model.color"
 
 [[menu]]
 name = "Test"

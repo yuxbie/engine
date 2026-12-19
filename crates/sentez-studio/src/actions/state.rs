@@ -27,6 +27,10 @@ impl ActionContext {
             checked: false,
         };
         match id {
+            "edit.anchor_tool" | "edit.lock_tool" | "edit.format" | "edit.all" | "file.import" => {
+                on(!self.playing)
+            }
+            cmd if cmd.starts_with("model.") => on(self.has_selection && !self.playing),
             "edit.undo" => on(self.can_undo && !self.playing),
             "edit.redo" => on(self.can_redo && !self.playing),
             "test.play" | "test.run" | "file.save" | "file.save_as" | "file.export"

@@ -30,6 +30,8 @@ pub struct StudioApp {
     /// Settings being edited (open dialog) and the last applied copy.
     pub(crate) settings: Option<RenderSettings>,
     pub(crate) applied_settings: RenderSettings,
+    pub(crate) pending_action: Option<String>,
+    pub(crate) appearance: Option<String>,
     pub(crate) quit: bool,
     /// Stops the Play clock (headless screenshots).
     pub(crate) frozen: bool,
@@ -75,6 +77,8 @@ impl StudioApp {
             dialog: None,
             settings: None,
             applied_settings: RenderSettings::load(),
+            pending_action: None,
+            appearance: None,
             quit: false,
             frozen: false,
             fps_limit: crate::settings::RenderSettings::load().frame_interval(),
@@ -110,6 +114,19 @@ impl StudioApp {
             self.picker.show(ctx, &mut self.session);
             return;
         }
+        if let Some(cmd) = self.pending_action.take() {
+            match cmd.as_str() {
+                "view.full" => ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(
+                    !ctx.input(|i| i.viewport().fullscreen.unwrap_or(false)),
+                )),
+                "file.import" => self.panels.import(&mut self.session),
+                "file.obj" | "file.gltf" => {
+                    crate::actions::geometry::save(&self.session, &cmd[5..])
+                }
+                _ => (),
+            }
+        }
+        crate::actions::model::appearance(ctx, &mut self.session, &mut self.appearance);
         let frame_started = std::time::Instant::now();
         let since_last = self
             .last_frame

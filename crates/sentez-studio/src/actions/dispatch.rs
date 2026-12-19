@@ -26,8 +26,35 @@ impl StudioApp {
     }
 
     pub fn run_action(&mut self, id: &str) {
+        if id.starts_with("tool.") || id.starts_with("test.") {
+            self.viewport.flag = None;
+        }
         let s = &mut self.session;
         match id {
+            "file.import" | "file.obj" | "file.gltf" | "view.full" => {
+                self.pending_action = Some(id.into())
+            }
+            "edit.anchor_tool" | "edit.lock_tool" => {
+                s.tool = Tool::Select;
+                self.viewport.flag = Some(if id == "edit.anchor_tool" {
+                    sentez_types::names::Anchored
+                } else {
+                    sentez_types::names::Locked
+                });
+            }
+            "model.color" | "model.material" => self.appearance = Some(id.to_owned()),
+            "edit.all" | "edit.format" | "model.weld" | "model.rope" | "model.attachment"
+            | "model.align_x" | "model.align_y" | "model.align_z" => super::model::apply(s, id),
+            "view.in" => self.viewport.camera.dolly(1.),
+            "view.out" => self.viewport.camera.dolly(-1.),
+            "view.grid" => self.viewport.grid = !self.viewport.grid,
+            cmd if cmd.starts_with("grid.") => {
+                if let Ok(step) = cmd[5..].parse::<f32>() {
+                    s.snap.move_step = step;
+                    s.snap.move_on = true;
+                    self.viewport.grid = true;
+                }
+            }
             "file.as_project" => self.picker.begin("file.save_as", s),
             "file.new" | "file.open_folder" | "file.recent" | "file.close" => {
                 self.picker.begin(id, s)

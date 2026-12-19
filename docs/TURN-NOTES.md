@@ -12,6 +12,7 @@ Read-only behavior reference: rustudio v0.10.4 a57bc23. No assets or source impo
 | Earlier: slow large scenes | Repeated tree and property collection | Revision caches; see PERF.md |
 | Crowded Home form | One column mixed recent files and templates | New/Open/Recent rail, responsive cards and empty state |
 | Flat asset catalog | Only a selected item decoded, no drag payload | Folder filters, cached thumbnails, details, usage links and Content drops |
+| Missing modeling actions | Placeholder pruning removed menu entries | Model commands, grid and flag tools, formatter, local import and geometry export |
 | Launch silently opens a place | EditorSession::new always instantiates the first template | Home, folder validation, native picker and recent history implemented; native desktop interaction not tested |
 | Stop restores the tree but not edit history | PlayState stores only model and runtime | Isolated edit state; Stop regression test |
 | Default controls have no editable source instance | gameplay.rs evaluates seven sources directly | Template instances, visible Play fallback, same-name precedence and restore action |

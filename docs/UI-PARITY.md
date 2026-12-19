@@ -138,3 +138,6 @@ These findings supersede broad earlier “done” labels. A matching reference P
 
 ## Home
 Rustudio v0.10.4 start_page.rs separates template cards, previews and history. Local navigation replaces its online experiences. Sentez uses original illustrative thumbnails from data/templates; Flat Terrain is a template icon, not evidence of terrain voxels. Use --home --size WxH --screenshot path for the native egui layout.
+
+## Modeling commands
+Compared with rustudio studio_ui.rs and studio_ribbon.rs: Edit owns selection, flag tools and formatting; View controls zoom/fullscreen and grid (2/4/16 studs). Model includes Weld, Rope Constraint, Attachment, align-to-first by axis, material and color. Group/ungroup and flag selection already had handlers. Escape exits a flag tool. OBJ and self-contained glTF export transformed triangles (selection or whole scene), not scripts, textures or rigs. File import uses the validated project asset path. We omit account-dependent package, cloud and online publishing entries because Sentez is offline.

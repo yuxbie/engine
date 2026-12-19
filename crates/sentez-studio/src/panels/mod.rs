@@ -27,6 +27,9 @@ pub fn is_known(id: &str) -> bool {
 }
 
 impl Panels {
+    pub fn import(&mut self, s: &mut EditorSession) {
+        self.assets.import_file(s);
+    }
     pub fn show(&mut self, id: &str, ui: &mut egui::Ui, s: &mut EditorSession) {
         match id {
             "explorer" => self.explorer.show(ui, s),
