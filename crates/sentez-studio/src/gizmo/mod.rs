@@ -6,6 +6,7 @@ pub mod drag;
 pub mod frame;
 pub mod handles;
 pub mod paint;
+pub mod part_drag;
 pub mod settings;
 pub mod view;
 
