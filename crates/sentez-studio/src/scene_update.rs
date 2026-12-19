@@ -15,17 +15,27 @@ pub struct SceneView<'a> {
 #[derive(Default)]
 pub struct SceneCache {
     revision: Option<u64>,
+    epoch: u64,
+    assets: Option<std::path::PathBuf>,
     scene: Scene,
     key: u64,
 }
 
 impl SceneCache {
+    pub fn project(&mut self, epoch: u64, path: Option<&std::path::Path>) {
+        if self.epoch != epoch {
+            self.revision = None;
+            self.epoch = epoch;
+            self.assets = path.and_then(|p| p.parent()).map(|p| p.join("assets"));
+        }
+    }
     /// Returns true when the scene was rebuilt.
     pub fn refresh(&mut self, dm: &DataModel) -> bool {
         if self.revision == Some(dm.revision()) {
             return false;
         }
         self.scene = sentez_render::extract(dm);
+        self.scene.sky_settings.assets.clone_from(&self.assets);
         self.key = scene_key(&self.scene);
         self.revision = Some(dm.revision());
         true

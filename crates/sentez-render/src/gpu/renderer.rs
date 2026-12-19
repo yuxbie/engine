@@ -255,6 +255,7 @@ impl GpuRenderer {
         };
         let draw_shadows = shadows && signature != self.shadow_signature;
         self.shadow_signature = signature;
+        self.res.images.sync(&self.queue, &scene.sky_settings);
         let globals = build_globals(&FrameInputs {
             scene,
             camera,

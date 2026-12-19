@@ -35,6 +35,13 @@ pub(crate) fn scene_key(scene: &Scene) -> u64 {
         p.material.hash(&mut h);
     }
     scene.light_dir.to_array().map(f32::to_bits).hash(&mut h);
+    scene.sky_settings.images.hash(&mut h);
+    scene.sky_settings.assets.hash(&mut h);
+    scene.sky_settings.celestial.map(f32::to_bits).hash(&mut h);
+    scene
+        .sky
+        .map(|v| [v.x, v.y, v.z].map(f32::to_bits))
+        .hash(&mut h);
     scene.daylight.to_bits().hash(&mut h);
     h.finish()
 }

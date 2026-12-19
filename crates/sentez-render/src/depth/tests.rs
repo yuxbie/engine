@@ -21,6 +21,7 @@ fn scene(parts: Vec<DrawPart>, light_dir: Vec3) -> Scene {
         light_dir: light_dir.normalize(),
         daylight: 1.0,
         sky: None,
+        sky_settings: Default::default(),
     }
 }
 

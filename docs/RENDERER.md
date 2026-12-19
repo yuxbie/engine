@@ -98,3 +98,7 @@ on the sandbox).
 
 ### Offline sky
 Reference v0.10.4 uses six oriented faces, fixed to direction rather than position. Sentez samples one equirectangular CC0 luminance map in the inverse SkyboxOrientation frame for the first Sky under Lighting. The GPU modulates the analytic atmosphere, retaining ClockTime-driven sun, sunset tint and night exposure; no Sky leaves the analytic sky alone. CPU preview remains analytic. Only clouds.r8 (2048 × 1024, 2,097,152 bytes before executable compression) is embedded, not the source HDR. See CREDITS.md.
+
+## Sky image inputs
+
+Reference lighting.rs uses back, down, front, left, right, up order, 3000 stars and a shared celestial visibility switch. `data/skies/fields.toml` maps these API keys. Default IDs in the override table select the offline panorama; `builtin://sky/clear` selects the analytic gradient. Six independent `project://` PNG/JPEG faces and two body images are resampled into GPU layers. A missing face falls back to the gradient. Only the GPU path implements image layers. Project switching invalidates the Studio scene cache even for identical DOM revision numbers.

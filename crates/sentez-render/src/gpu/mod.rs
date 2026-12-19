@@ -16,6 +16,7 @@ mod resources;
 pub mod settings;
 pub mod shaders;
 pub mod shadow_fit;
+mod sky_images;
 pub mod stats;
 mod targets;
 pub mod texture_pack;

@@ -164,7 +164,17 @@ impl ClassDb {
             serde_json::from_str(include_str!("../../../data/api/default-overrides.json"))?;
         for (class, props) in overrides.as_object().into_iter().flatten() {
             for (prop, value) in props.as_object().into_iter().flatten() {
+                let ty = match self.find_member(class, prop).map(|(_, m)| &m.kind) {
+                    Some(MemberKind::Property { ty, .. }) => ty.name.as_str(),
+                    _ => continue,
+                };
                 let variant = match value {
+                    serde_json::Value::String(s) if matches!(ty, "Content" | "ContentId") => {
+                        Variant::Content(s.clone())
+                    }
+                    serde_json::Value::Number(n) if ty == "int" => {
+                        Variant::Int(n.as_i64().unwrap_or_default())
+                    }
                     serde_json::Value::Bool(b) => Variant::Bool(*b),
                     serde_json::Value::Number(n) => Variant::Float(n.as_f64().unwrap_or(0.0)),
                     serde_json::Value::String(s) => Variant::String(s.clone()),
