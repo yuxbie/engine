@@ -22,7 +22,15 @@ use reference::ReferenceTarget;
 use sentez_types::{InstanceId, Variant};
 use std::collections::HashSet;
 
+#[derive(Default)]
+struct Collected {
+    epoch: u64,
+    revision: u64,
+    selection: Vec<InstanceId>,
+    groups: Vec<(String, Vec<Row>)>,
+}
 pub struct Properties {
+    collected: Collected,
     filter: String,
     closed: HashSet<String>,
     expanded: HashSet<String>,
@@ -35,6 +43,7 @@ pub struct Properties {
 impl Default for Properties {
     fn default() -> Self {
         Self {
+            collected: Default::default(),
             filter: String::new(),
             closed: HashSet::new(),
             expanded: HashSet::new(),
@@ -122,7 +131,19 @@ impl Properties {
             return;
         }
         let needle = self.filter.to_lowercase();
-        let groups = collect::collect(s, &ids);
+        let revision = s.dm.borrow().revision();
+        if self.collected.epoch != s.documents.epoch
+            || self.collected.revision != revision
+            || self.collected.selection != ids
+        {
+            self.collected = Collected {
+                epoch: s.documents.epoch,
+                revision,
+                selection: ids.clone(),
+                groups: collect::collect(s, &ids),
+            };
+        }
+        let groups = std::mem::take(&mut self.collected.groups);
         let body = ui.available_rect_before_wrap();
         let mut edits: Vec<(String, Edit)> = Vec::new();
         ui.spacing_mut().item_spacing.y = 0.0;
@@ -130,11 +151,11 @@ impl Properties {
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 for (category, rows) in &groups {
-                    let rows: Vec<&Row> = rows
+                    let mut rows = rows
                         .iter()
                         .filter(|r| needle.is_empty() || r.name.to_lowercase().contains(&needle))
-                        .collect();
-                    if rows.is_empty() {
+                        .peekable();
+                    if rows.peek().is_none() {
                         continue;
                     }
                     let open = !needle.is_empty() || !self.closed.contains(category);
@@ -149,6 +170,7 @@ impl Properties {
                     }
                 }
             });
+        self.collected.groups = groups;
         if self.reference.is_some() {
             let target = self.reference.as_mut().expect("checked above");
             let candidates = reference::candidates(s, &target.expected_class, &target.query);

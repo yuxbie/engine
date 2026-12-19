@@ -136,11 +136,14 @@ impl Explorer {
         self.search_box(ui);
         ui.add_space(2.0);
         self.reveal_external_selection(s);
-        let rows: Vec<Row> = self
-            .rows
-            .get(&s.dm.borrow(), &self.expanded, &self.filter)
-            .to_vec();
-        let order: Vec<InstanceId> = rows.iter().map(|r| r.id).collect();
+        let mut cache = std::mem::take(&mut self.rows);
+        if cache.epoch != s.documents.epoch {
+            cache = Default::default();
+            cache.epoch = s.documents.epoch;
+        }
+        cache.get(&s.dm.borrow(), &self.expanded, &self.filter);
+        let rows = cache.rows();
+        let order = cache.order();
         let panel = ui.available_rect_before_wrap();
         if let Some(p) = ui.input(|i| {
             i.pointer
@@ -151,7 +154,7 @@ impl Explorer {
             self.focused = panel.contains(p) || self.insert.is_some();
         }
         let mut out: Vec<TreeAction> = Vec::new();
-        self.handle_keys(ui, s, &rows, &mut out);
+        self.handle_keys(ui, s, rows, &mut out);
 
         let row_h = config::theme().metrics.explorer_row_height;
         ui.spacing_mut().item_spacing.y = 0.0;
@@ -167,10 +170,10 @@ impl Explorer {
         let mut rects: Vec<(InstanceId, Rect)> = Vec::new();
         let output = area.show_rows(ui, row_h, rows.len(), |ui, range| {
             for r in &rows[range] {
-                let rect = self.row(ui, s, r, &order, &mut out);
+                let rect = self.row(ui, s, r, order, &mut out);
                 rects.push((r.id, rect));
             }
-            self.drag_overlay(ui, s, &rows, &rects);
+            self.drag_overlay(ui, s, rows, &rects);
             let free = ui.available_rect_before_wrap();
             if free.height() > 1.0 {
                 let r = ui.allocate_rect(free, Sense::click());
@@ -182,6 +185,7 @@ impl Explorer {
         self.offset = output.state.offset.y;
         self.view_height = output.inner_rect.height();
 
+        self.rows = cache;
         self.apply(ui.ctx(), s, out);
         self.insert_popup(ui.ctx(), s);
         self.last_primary = s.primary();
