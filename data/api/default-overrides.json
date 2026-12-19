@@ -2,6 +2,7 @@
   "_comment": "Defaults the rbx-dom dump omits (it records zero values). class -> property -> value.",
   "Humanoid": { "Health": 100, "MaxHealth": 100, "WalkSpeed": 16, "HipHeight": 2, "MaxSlopeAngle": 89, "JumpPower": 50, "JumpHeight": 7.2, "UseJumpPower": true, "AutoRotate": true },
   "Camera": { "FieldOfView": 70 },
+  "UserInputService": { "MouseIconEnabled": true },
   "Players": { "CharacterAutoLoads": true, "RespawnTime": 5 },
   "SpawnLocation": { "Enabled": true, "Neutral": true, "Duration": 10 },
   "WeldConstraint": { "Enabled": true },

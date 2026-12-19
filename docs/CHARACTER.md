@@ -15,3 +15,7 @@ Movement uses kinematic model pivots with anchored rig parts, a filtered Rapier 
 ## Camera
 
 The reference `runtime_ext.rs` projection tests distinguish full viewport and inset screen coordinates. Sentez currently has zero game GUI inset. The spring uses exponential time decay. Scriptable and Fixed preserve the assigned frame; Follow aligns behind its subject and Orbital bounds elevation. A filtered ray shortens the boom against collidable geometry.
+
+## Input
+
+Reference input probes enumerate held keys as input objects. Sentez tracks pressed keys, releases on blur and evaluates context bindings by descending priority then newest first. Input records are Luau tables. Studio text focus blocks viewport dispatch. Mouse queries exclude the local character; prompts currently support immediate interaction on a nearby part.
