@@ -72,6 +72,21 @@ impl CFrame {
         -Vector3::from_glam(self.rotation.z_axis)
     }
 
+    /// Rigid transforms must stay on SO(3): transpose is only an inverse there.
+    pub fn rigid(self) -> Option<Self> {
+        if !self.position.to_glam().is_finite()
+            || !self.rotation.is_finite()
+            || self.rotation.determinant() <= f32::EPSILON
+        {
+            return None;
+        }
+        let q = glam::Quat::from_mat3(&self.rotation).normalize();
+        q.is_finite().then(|| Self {
+            rotation: Mat3::from_quat(q),
+            ..self
+        })
+    }
+
     pub fn inverse(self) -> Self {
         let inv = self.rotation.transpose();
         let p = inv * -self.position.to_glam();

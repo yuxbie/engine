@@ -7,6 +7,7 @@ mod chrome;
 mod cli;
 mod command_bar;
 mod config;
+mod crash;
 mod dialogs;
 mod dock;
 mod gizmo;
@@ -36,6 +37,7 @@ mod viewport;
 const WINDOW_TITLE: &str = "Sentez Engine Studio";
 
 fn main() -> eframe::Result<()> {
+    crash::install();
     // An exported game is this same executable with a place appended: run it as the player.
     let packed = std::env::current_exe()
         .ok()
