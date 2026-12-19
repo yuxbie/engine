@@ -4,4 +4,5 @@ auto_expand_seconds = 0.6
 auto_scroll_edge = 24.0
 drop_edge_fraction = 0.25
 # Services are listed in this order, then everything else by name.
+child_order = ["Camera", "Terrain", "SpawnLocation"]
 service_order = ["Workspace", "Players", "Lighting", "MaterialService", "ReplicatedFirst", "ReplicatedStorage", "ServerScriptService", "ServerStorage", "StarterGui", "StarterPack", "StarterPlayer", "Teams", "SoundService", "TextChatService"]
