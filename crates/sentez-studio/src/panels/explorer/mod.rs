@@ -105,34 +105,6 @@ impl Explorer {
     }
 
     pub fn show(&mut self, ui: &mut Ui, s: &mut EditorSession) {
-        ui.collapsing("Built-in defaults", |ui| {
-            for &(name, src) in sentez_luau::GAMEPLAY_DEFAULTS {
-                ui.collapsing(name, |ui| {
-                    ui.horizontal(|ui| {
-                        if ui.button("Copy").clicked() {
-                            ui.ctx().copy_text(src.to_owned());
-                        }
-                        if ui
-                            .add_enabled(!s.is_playing(), egui::Button::new("Fork / edit"))
-                            .clicked()
-                        {
-                            match s.edit("Fork default", None, |dm| {
-                                sentez_luau::fork_default(dm, name)
-                            }) {
-                                Ok(id) => {
-                                    s.select(id, false);
-                                    s.open_script(id);
-                                }
-                                Err(e) => s.error(e),
-                            }
-                        }
-                    });
-                    egui::ScrollArea::both().max_height(180.).show(ui, |ui| {
-                        ui.monospace(src);
-                    });
-                });
-            }
-        });
         self.search_box(ui);
         ui.add_space(2.0);
         self.reveal_external_selection(s);
@@ -261,6 +233,13 @@ impl Explorer {
                 TreeAction::Group(class) => s.group_selection(class),
                 TreeAction::Ungroup => s.ungroup_selection(),
                 TreeAction::SaveAs => s.request_save_model = true,
+                TreeAction::Defaults(id) => {
+                    if let Err(e) = s.edit(&sentez_dom::starters::CONFIG.insert, None, |dm| {
+                        sentez_dom::starters::insert(dm, id)
+                    }) {
+                        s.error(e);
+                    }
+                }
                 TreeAction::OpenScript(id) => s.open_script(id),
                 TreeAction::StartRename(id) => {
                     let text = s.dm.borrow().name(id).to_owned();

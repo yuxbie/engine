@@ -82,6 +82,7 @@ pub fn instantiate(db: Arc<ClassDb>, t: &Template) -> Result<DataModel, String> 
         }
         dm.set_parent(id, Some(parent)).map_err(|e| e.to_string())?;
     }
+    sentez_dom::starters::populate(&mut dm)?;
     dm.drain_events();
     Ok(dm)
 }

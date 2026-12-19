@@ -15,6 +15,18 @@ pub fn show(ui: &mut Ui, s: &EditorSession, id: InstanceId, out: &mut Vec<TreeAc
         )
     };
     let entry = context_menu_entry;
+    if [false, true]
+        .into_iter()
+        .any(|ch| sentez_dom::starters::container(&s.dm.borrow(), ch) == Some(id))
+        && entry(
+            ui,
+            &sentez_dom::starters::CONFIG.insert,
+            "",
+            !s.is_playing(),
+        )
+    {
+        out.push(TreeAction::Defaults(id));
+    }
     let m = &crate::config::theme().metrics;
     if s.dm.borrow().is_a(id, &m.document_class) && entry(ui, &m.open_document, "", true) {
         out.push(TreeAction::OpenScript(id));

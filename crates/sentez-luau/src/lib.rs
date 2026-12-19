@@ -17,7 +17,6 @@ mod convert;
 mod datatypes;
 mod error_text;
 mod gameplay;
-pub use gameplay::{fork_default, DEFAULTS as GAMEPLAY_DEFAULTS};
 mod globals;
 mod instance;
 mod log;

@@ -2944,6 +2944,7 @@ dependencies = [
  "sentez-luau",
  "sentez-project",
  "sentez-reflection",
+ "sentez-types",
 ]
 
 [[package]]

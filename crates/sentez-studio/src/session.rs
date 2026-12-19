@@ -469,17 +469,17 @@ mod tests {
 #[test]
 fn gameplay_overrides_and_stop_isolation() {
     let mut s = EditorSession::new();
-    let id = s.edit("fork", None, |dm| {
-        sentez_luau::fork_default(dm, "controls").unwrap()
-    });
+    let folder = sentez_dom::starters::container(&s.dm.borrow(), false).unwrap();
+    let id = sentez_dom::starters::existing(&s.dm.borrow(), folder, "PlayerModule").unwrap();
+    sentez_dom::starters::insert(&mut s.dm.borrow_mut(), folder).unwrap();
     assert_eq!(
-        id,
-        sentez_luau::fork_default(&mut s.dm.borrow_mut(), "controls").unwrap()
+        Some(id),
+        sentez_dom::starters::existing(&s.dm.borrow(), folder, "PlayerModule")
     );
     s.set_property(
         id,
         "Source",
-        Variant::String("local e=...; function e.controls() print('custom controls') end".into()),
+        Variant::String("print('custom controls'); return {}".into()),
     );
     s.select(id, false);
     s.open_script(id);

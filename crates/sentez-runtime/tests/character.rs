@@ -136,3 +136,43 @@ end
         }
     }
 }
+#[test]
+fn template_script_precedence_and_fallback() {
+    use sentez_dom::starters;
+    for override_module in [false, true] {
+        let mut dm =
+            templates::instantiate(sentez_reflection::embedded(), &templates::builtin()[0])
+                .unwrap();
+        let player = starters::container(&dm, false).unwrap();
+        let character = starters::container(&dm, true).unwrap();
+        let module = starters::existing(&dm, player, "PlayerModule").unwrap();
+        let animate = starters::existing(&dm, character, "Animate").unwrap();
+        dm.destroy(animate);
+        if override_module {
+            let id = dm.create("ModuleScript").unwrap();
+            dm.set_property(
+                id,
+                "Name",
+                sentez_types::Variant::String("PlayerModule".into()),
+            )
+            .unwrap();
+            dm.set_property(
+                id,
+                "Source",
+                sentez_types::Variant::String("print('override');return {}".into()),
+            )
+            .unwrap();
+            dm.set_parent(id, Some(player)).unwrap();
+        } else {
+            dm.destroy(module);
+        }
+        let g = Game::from_json(&place::to_json(&dm).unwrap()).unwrap();
+        g.start();
+        lua(&g,"local p=game.Players.LocalPlayer; assert(p.PlayerScripts.PlayerModule and p.Character.Animate:GetAttribute('LocomotionState'));print('live')");
+        if override_module {
+            assert_eq!(lines(&g), ["override", "live"]);
+        } else {
+            assert_eq!(lines(&g), ["live"]);
+        }
+    }
+}

@@ -63,16 +63,27 @@ pub fn install(lua: &Lua, shared: &Rc<Shared>, prelude: &Table) -> mlua::Result<
         })?,
     )?;
     let methods = prelude.get::<Table>("methods")?;
-    for &(name, original) in DEFAULTS {
-        let custom = if shared.mode.get() == crate::RunMode::Play {
-            override_source(&shared.dm.borrow(), name)
+    use sentez_dom::starters;
+    let play = shared.mode.get() == crate::RunMode::Play;
+    if play {
+        starters::populate(&mut shared.dm.borrow_mut()).map_err(mlua::Error::runtime)?;
+    }
+    for (name, original) in starters::bootstrap() {
+        let binding = if play {
+            let dm = shared.dm.borrow();
+            starters::container(&dm, false)
+                .and_then(|p| starters::existing(&dm, p, name))
+                .and_then(|id| {
+                    dm.property(id, sentez_types::names::Source)
+                        .and_then(|v| v.as_str().map(|s| (id, s.to_owned())))
+                })
         } else {
             None
         };
-        let src = custom.as_deref().unwrap_or(original);
-
-        lua.load(src)
-            .set_name(format!("={name}"))
+        let (id, src) = binding
+            .as_ref()
+            .map_or((None, original), |(id, s)| (Some(*id), s.as_str()));
+        crate::runtime::compile(lua, shared, src, name, id)?
             .call::<()>((engine.clone(), methods.clone()))?;
     }
     lua.set_named_registry_value("gameplay", engine)
@@ -85,81 +96,4 @@ pub fn invoke(lua: &Lua, shared: &Shared, name: &str) {
     if let Err(e) = result {
         shared.log(crate::LogKind::Error, e.to_string());
     }
-}
-
-pub const DEFAULTS: &[(&str, &str)] = &[
-    (
-        "players",
-        include_str!("../../../data/gameplay/players.luau"),
-    ),
-    ("avatar", include_str!("../../../data/gameplay/avatar.luau")),
-    (
-        "humanoid",
-        include_str!("../../../data/gameplay/humanoid.luau"),
-    ),
-    (
-        "movement",
-        include_str!("../../../data/gameplay/movement.luau"),
-    ),
-    ("camera", include_str!("../../../data/gameplay/camera.luau")),
-    ("input", include_str!("../../../data/gameplay/input.luau")),
-    (
-        "controls",
-        include_str!("../../../data/gameplay/controls.luau"),
-    ),
-];
-#[derive(serde::Deserialize)]
-struct Keys {
-    service: String,
-    container: String,
-    class: String,
-    source: String,
-    name: String,
-    prefix: String,
-}
-static KEYS: std::sync::LazyLock<Keys> = std::sync::LazyLock::new(|| {
-    toml::from_str(include_str!("../../../data/gameplay/defaults.toml")).expect("gameplay keys")
-});
-use sentez_dom::DataModel;
-use sentez_types::{InstanceId, Variant};
-fn container(dm: &DataModel) -> Option<InstanceId> {
-    dm.find_first_child_of_class(dm.find_service(&KEYS.service)?, &KEYS.container)
-}
-fn existing(dm: &DataModel, name: &str) -> Option<InstanceId> {
-    dm.find_first_child(container(dm)?, &format!("{}{name}", KEYS.prefix), false)
-}
-fn override_source(dm: &DataModel, name: &str) -> Option<String> {
-    let id = existing(dm, name)?;
-    if !dm.is_a(id, &KEYS.class) {
-        return None;
-    }
-    match dm.property(id, &KEYS.source)? {
-        Variant::String(v) => Some(v),
-        _ => None,
-    }
-}
-pub fn fork_default(dm: &mut DataModel, name: &str) -> Result<InstanceId, String> {
-    let (_, src) = DEFAULTS
-        .iter()
-        .find(|(n, _)| *n == name)
-        .ok_or("Unknown built-in module")?;
-    if let Some(id) = existing(dm, name) {
-        return if dm.is_a(id, &KEYS.class) {
-            Ok(id)
-        } else {
-            Err("A different object already has this name".into())
-        };
-    }
-    let parent = container(dm).ok_or("Missing starter script container")?;
-    let id = dm.create(&KEYS.class).map_err(|e| e.to_string())?;
-    dm.set_property(
-        id,
-        &KEYS.name,
-        Variant::String(format!("{}{name}", KEYS.prefix)),
-    )
-    .map_err(|e| e.to_string())?;
-    dm.set_property(id, &KEYS.source, Variant::String((*src).into()))
-        .map_err(|e| e.to_string())?;
-    dm.set_parent(id, Some(parent)).map_err(|e| e.to_string())?;
-    Ok(id)
 }

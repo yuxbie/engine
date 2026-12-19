@@ -1,6 +1,9 @@
 service = "StarterPlayer"
 container = "StarterPlayerScripts"
-class = "ModuleScript"
-source = "Source"
-name = "Name"
-prefix = "SentezDefault_"
+character = "StarterCharacterScripts"
+module = "ModuleScript"
+client = "LocalScript"
+player_module = "PlayerModule"
+animate = "Animate"
+insert = "Insert Default Player Scripts"
+bootstrap = ["PlayersService", "Avatar", "HumanoidService", "Movement", "CameraService", "InputService"]
