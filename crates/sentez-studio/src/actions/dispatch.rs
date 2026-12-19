@@ -20,6 +20,7 @@ impl StudioApp {
                 .iter()
                 .filter(|p| dock::panel_open(&self.dock, &p.id))
                 .map(|p| p.id.clone())
+                .chain(self.commands.open.then(|| "command_bar".to_string()))
                 .collect(),
         }
     }
@@ -27,7 +28,9 @@ impl StudioApp {
     pub fn run_action(&mut self, id: &str) {
         let s = &mut self.session;
         match id {
-            "file.new" => s.new_place(),
+            "file.new" => self.picker.open = true,
+            "file.shortcuts" => self.bindings.open(),
+            "window.command_bar" => self.commands.open = !self.commands.open,
             "file.open" => self.dialog = Some(Dialog::open()),
             "file.save" => match s.path.clone() {
                 Some(p) => s.save_to(p),

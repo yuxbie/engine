@@ -35,6 +35,10 @@ impl ActionContext {
             | "edit.copy" | "edit.group" | "edit.group_folder" | "edit.ungroup" => {
                 on(self.has_selection && !self.playing)
             }
+            "window.command_bar" => ActionState {
+                enabled: true,
+                checked: self.open_panels.contains("command_bar"),
+            },
             "view.stats" => ActionState {
                 enabled: true,
                 checked: self.stats_shown,

@@ -2,7 +2,7 @@
 
 mod dispatch;
 mod export;
-mod shortcuts;
+pub mod shortcuts;
 mod state;
 
 pub use shortcuts::handle_shortcuts;

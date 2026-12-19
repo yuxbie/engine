@@ -93,9 +93,16 @@ impl EditorSession {
 
     // ---- files -------------------------------------------------------------------------
 
-    pub fn new_place(&mut self) {
-        self.stop();
-        *self = Self::new();
+    pub fn new_place(&mut self, t: &sentez_project::templates::Template) {
+        match sentez_project::templates::instantiate(sentez_reflection::embedded(), t) {
+            Ok(dm) => {
+                self.stop();
+                let snap = self.snap;
+                *self = Self::with_model(dm, None);
+                self.snap = snap
+            }
+            Err(e) => self.error(e),
+        }
     }
 
     pub fn open(&mut self, path: PathBuf) {

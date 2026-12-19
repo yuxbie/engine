@@ -4,7 +4,7 @@
 name = "File"
 
 [[menu.item]]
-label = "New"
+label = "New from template…"
 shortcut = "Ctrl+N"
 action = "file.new"
 
@@ -80,7 +80,6 @@ action = "file.settings"
 [[menu.item]]
 label = "Customize Shortcuts"
 action = "file.shortcuts"
-disabled = true
 
 [[menu.item]]
 separator = true
@@ -656,7 +655,6 @@ label = "Script"
 [[menu.item.sub]]
 label = "Command Bar"
 action = "window.command_bar"
-disabled = true
 
 [[menu.item.sub]]
 label = "Find in Place"
