@@ -269,7 +269,7 @@ impl Drop for LuauRuntime {
     }
 }
 
-fn compile(
+pub(crate) fn compile(
     lua: &Lua,
     shared: &Rc<Shared>,
     source: &str,

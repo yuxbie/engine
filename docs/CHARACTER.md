@@ -1,3 +1,7 @@
 # Play lifecycle
 
 rustudio v0.10.4 (`play.rs`, `mech.rs`) allows manual LoadCharacter with automatic loading off, waits five seconds by default after death, and estimates the fallback spawn centre at Y=10. Sentez runs its own embedded `data/gameplay` modules. The local player joins after server script registration; an enabled matching RespawnLocation wins over the first eligible spawn. A delayed reload checks character identity before replacing it.
+
+## Rig
+
+The reference keeps custom StarterCharacter motors and copies starter scripts at two distinct lifetimes. We clone player scripts once per join and character scripts per load. `avatar.luau` defines an original segmented teal and amber block rig with 15 visible parts, invisible root and no remote appearance requests. No animation tracks are loaded.
