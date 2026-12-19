@@ -22,3 +22,8 @@ Read-only behavior reference: rustudio v0.10.4 a57bc23. No assets or source impo
 
 
 Historical API audit: 385 → 0 reflected production Rust literals within scripts/audit-data.py scope. See GAPS.md for platform differences. Release requires remote CI and artifacts.
+
+## Reproduction index
+The reference ENGINE-GAPS distinguishes measured control-place behavior from unsupported features. We use a local Baseplate instead. `scripts/shots.sh` reproduces `rigid-play.png`, `starter-instances.png`, `home-{720x560,1100x720,1600x900}.png`, `assets-{900x580,1400x800}.png`, and `model-actions.png`. During verification the initial asset pane inherited a horizontal layout and panicked on folder indentation; forcing vertical child layouts fixed it. `render_populated_browser` now exercises grid and list. The reference was read only, not executed. The captures are Sentez egui software rasterizations; GPU regression checks use a separate renderer harness.
+
+Local Linux validation: `scripts/check.sh` (including warnings-as-errors Clippy) passed. The variable-step test checks every one of 10,000 frames, including pairwise axis orthogonality and actual movement, turn and jump. `SENTEZ_REQUIRE_GPU=1` with the lavapipe ICD passed 10/10 GPU tests, including sky-property capture and resize. This is not a physical mouse, keyboard or native dialog test.
