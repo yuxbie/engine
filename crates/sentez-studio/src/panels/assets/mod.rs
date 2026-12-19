@@ -1,3 +1,6 @@
+mod browser;
+use browser::L;
+pub(super) struct AssetPath(pub String);
 mod files;
 use crate::session::EditorSession;
 use files::*;
@@ -6,6 +9,14 @@ use std::{fs, io};
 #[derive(Default)]
 pub struct Assets {
     query: String,
+    thumbs: std::collections::HashMap<String, Option<egui::TextureHandle>>,
+    filter: usize,
+    scope: String,
+    rows: bool,
+    zoom: f32,
+    focus_rename: bool,
+    size: Option<usize>,
+    usages: Vec<(sentez_types::InstanceId, String)>,
     selected: String,
     rename: String,
     status: String,
@@ -22,6 +33,8 @@ fn bytes(s: &EditorSession, id: &str) -> Option<Vec<u8>> {
 }
 impl Assets {
     fn refresh(&mut self, s: &EditorSession) {
+        self.thumbs.clear();
+        self.usages.clear();
         self.list = entries(s);
         self.epoch = s.documents.epoch;
         self.selected.clear();
@@ -41,11 +54,28 @@ impl Assets {
         if self.epoch != s.documents.epoch || self.list.is_empty() {
             self.refresh(s);
         }
-        ui.horizontal(|ui| {
+        if self.zoom == 0. {
+            self.zoom = L.initial;
+        }
+        ui.horizontal_wrapped(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut self.query)
                     .hint_text("Search assets")
                     .desired_width(135.),
+            );
+            egui::ComboBox::from_id_salt("asset_kind")
+                .selected_text(&L.filters[self.filter])
+                .show_ui(ui, |ui| {
+                    for (i, t) in L.filters.iter().enumerate() {
+                        ui.selectable_value(&mut self.filter, i, t);
+                    }
+                });
+            ui.selectable_value(&mut self.rows, false, "Grid");
+            ui.selectable_value(&mut self.rows, true, "List");
+            ui.add(
+                egui::Slider::new(&mut self.zoom, L.min..=L.max)
+                    .show_value(false)
+                    .text("Preview"),
             );
             if ui.button("Refresh").clicked() {
                 self.refresh(s);
@@ -77,39 +107,11 @@ impl Assets {
         if root(s).is_none() {
             ui.label("Save as Project Folder to manage local files.");
         }
-        ui.label(&self.status);
-        ui.columns(2, |cols| {
-            let query = self.query.to_lowercase();
-            egui::ScrollArea::vertical()
-                .id_salt("catalog")
-                .show(&mut cols[0], |ui| {
-                    for id in &self.list {
-                        if id.to_lowercase().contains(&query)
-                            && ui.selectable_label(self.selected == *id, id).clicked()
-                        {
-                            self.selected = id.clone();
-                            self.confirm = false;
-                            self.rename = id.rsplit('/').next().unwrap_or_default().to_owned();
-                            self.preview = bytes(s, id)
-                                .and_then(|b| image::load_from_memory(&b).ok())
-                                .map(|im| {
-                                    let p = im.thumbnail(100, 100).into_rgba8();
-                                    ui.ctx().load_texture(
-                                        id,
-                                        egui::ColorImage::from_rgba_unmultiplied(
-                                            [p.width() as usize, p.height() as usize],
-                                            &p,
-                                        ),
-                                        Default::default(),
-                                    )
-                                });
-                        }
-                    }
-                });
-            egui::ScrollArea::vertical()
-                .id_salt("asset details")
-                .show(&mut cols[1], |ui| self.details(ui, s));
-        });
+        if !self.status.is_empty() {
+            ui.label(&self.status);
+        }
+        ui.separator();
+        self.panes(ui, s);
     }
     fn details(&mut self, ui: &mut egui::Ui, s: &mut EditorSession) {
         let id = self.selected.clone();
@@ -118,22 +120,26 @@ impl Assets {
             return;
         }
         if let Some(t) = &self.preview {
-            ui.image(t);
+            ui.add(egui::Image::new(t).max_width(ui.available_width()));
         }
         ui.label(&id);
+        if let Some(size) = self.size {
+            ui.weak(format!(
+                "{} · {size} bytes",
+                id.rsplit('.').next().unwrap_or_default().to_uppercase()
+            ));
+        }
+        for (obj, k) in &self.usages {
+            let path = s.dm.borrow().full_name(*obj);
+            if ui.link(format!("{path}.{k}")).clicked() {
+                s.select(*obj, false);
+            }
+        }
         if ui.button("Copy ID").clicked() {
             ui.ctx().copy_text(id.clone());
         }
         if ui.button("Find uses").clicked() {
-            let found = uses(s, &id);
-            s.selection = found.iter().map(|v| v.0).collect();
-            s.selection.sort_by_key(|id| id.0);
-            s.selection.dedup();
-            self.status = format!(
-                "{} properties on {} objects",
-                found.len(),
-                s.selection.len()
-            );
+            self.find(s);
         }
         let Some(dir) = root(s) else {
             return;
@@ -151,7 +157,11 @@ impl Assets {
             ui.label("File missing");
             return;
         };
-        ui.text_edit_singleline(&mut self.rename);
+        let response = ui.text_edit_singleline(&mut self.rename);
+        if std::mem::take(&mut self.focus_rename) {
+            response.request_focus();
+            response.scroll_to_me(None);
+        }
         if ui.button("Rename").clicked() {
             let new = self.rename.clone();
             let result = fs::read(&p)

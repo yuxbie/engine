@@ -215,6 +215,12 @@ pub fn value(
                     "Content" | sentez_types::names::ContentId
                 )
             {
+                if let Some(path) = ui
+                    .interact(rect, id.with("asset_drop"), Sense::hover())
+                    .dnd_release_payload::<crate::panels::assets::AssetPath>()
+                {
+                    return Some(Edit::Whole(Variant::Content(path.0.clone())));
+                }
                 let mut button = rect;
                 button.min.x = button.max.x - 27.;
                 rect.max.x = button.min.x;

@@ -56,7 +56,12 @@ pub fn render(args: &Args) -> Canvas {
     let mut last = None;
     let mut run_frame = |app: &mut StudioApp, events: Vec<Event>, textures: &mut Textures| {
         let output = ctx.run(raw_input(args, frame as f64 / 60.0, events), |ctx| {
-            app.ui(ctx)
+            if args.assets {
+                egui::CentralPanel::default()
+                    .show(ctx, |ui| app.panels.show("assets", ui, &mut app.session));
+            } else {
+                app.ui(ctx)
+            }
         });
         textures.apply(&output.textures_delta);
         frame += 1;
