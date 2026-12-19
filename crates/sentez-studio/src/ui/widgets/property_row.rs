@@ -34,7 +34,7 @@ pub fn property_row(
     let t = config::theme();
     let (c, m) = (&t.colors, &t.metrics);
     let (rect, response) = ui.allocate_exact_size(
-        Vec2::new(ui.available_width(), m.properties_row_height),
+        Vec2::new(ui.available_width(), m.properties_row_height + m.frame_line),
         Sense::click(),
     );
     let fill = if selected {
@@ -53,7 +53,7 @@ pub fn property_row(
     );
     let x = rect.min.x + rect.width() * split;
     let name_rect = Rect::from_min_max(rect.min, egui::pos2(x, rect.max.y));
-    let indent = 22.0 + depth as f32 * 14.0;
+    let indent = m.property_indent - m.tab_gap + depth as f32 * m.indent;
     let reset_rect = Rect::from_center_size(
         egui::pos2(rect.min.x + 10.0, rect.center().y),
         Vec2::splat(13.0),
@@ -94,7 +94,13 @@ pub fn property_row(
     let label = key.rsplit('.').next().unwrap_or(key);
     ui.painter().with_clip_rect(name_rect).text(
         egui::pos2(
-            rect.min.x + indent + if compound.is_some() { 14.0 } else { 4.0 },
+            rect.min.x
+                + indent
+                + if compound.is_some() {
+                    m.indent
+                } else {
+                    m.tab_gap
+                },
             rect.center().y,
         ),
         Align2::LEFT_CENTER,

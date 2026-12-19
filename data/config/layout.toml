@@ -4,7 +4,7 @@
 id = "explorer"
 title = "Explorer"
 spot = "right"
-size = 0.24
+size = 0.2336
 
 [[panel]]
 id = "properties"

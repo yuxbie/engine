@@ -107,3 +107,12 @@ Sentez: Explorer Open Script and double-click request the document even if alrea
 ## G — Frames (reference lib, panels and engine theme)
 
 Native main frame, minimum 900×560. Detached OS windows have a 160×100 minimum. 1 px divider outline, no popup shadow, zero style animation. Tab upper corners 4 px, lower square. Desktop splitters 2 px, divider/accent/selection; target tint 40% accent. Sentez Float uses an egui surface, not the separate native window of reference Pop Out.
+
+## B — Source and screenshot audit, 1280 × 891
+
+| Surface | Reference evidence (v0.10.4) | Sentez observation before adjustments |
+|---|---|---|
+| Menu and context | UI-PARITY: 233 px minimum, aligned shortcut column | main menu shared metrics; Explorer uses 190 |
+| Ribbon / toolbar | studio_ribbon: centred six tabs with trailing plus; 24 px glyphs, 11.5 pt labels | plus missing, glyph and label sizes match |
+| Explorer / Properties | reference UI-PARITY: right dock 298 px; 48% split, 21 px rows + rule, 25 px categories and indent | ~306 px right dock; row height 21 |
+| Theme, scroll, transition | engine theme: solid scrollbar, 6×4 spacing, 6×2 padding, zero animation | same; Inter replaces non-redistributable Builder Sans; Tabler instead of proprietary art |

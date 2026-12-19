@@ -208,7 +208,10 @@ impl StudioApp {
             .show(ctx, |ui| {
                 let tool = format!("{:?}", self.session.tool);
                 let snap = if self.session.snap.move_on {
-                    format!("{:.1} studs", self.session.snap.move_step)
+                    format!(
+                        "{} st / {}°",
+                        self.session.snap.move_step, self.session.snap.rotate_step
+                    )
                 } else {
                     "Off".to_owned()
                 };
@@ -224,6 +227,8 @@ impl StudioApp {
                         selection: self.session.selection.len(),
                         snap: &snap,
                         pivot: self.session.pivot.label(),
+                        parts: self.viewport.perf.parts,
+                        eye: self.viewport.camera.eye.to_array(),
                     },
                 );
             });

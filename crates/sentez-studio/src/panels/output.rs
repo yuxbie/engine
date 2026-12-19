@@ -84,7 +84,7 @@ impl Output {
             self.view_key = Some(key);
         }
         let mut open_request: Option<(String, usize)> = None;
-        let row_h = ui.fonts(|f| f.row_height(&font)) + 1.0;
+        let row_h = config::theme().metrics.output_row;
         ui.spacing_mut().item_spacing.y = 0.0;
         egui::ScrollArea::vertical()
             .stick_to_bottom(true)

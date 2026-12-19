@@ -13,7 +13,7 @@ use crate::scene_texture::SceneTexture;
 use crate::scene_update::SceneCache;
 use crate::session::EditorSession;
 use camera_sync::CameraSync;
-use egui::{Color32, Sense};
+use egui::Sense;
 use sentez_render::{camera::Camera, pick::pick};
 use sentez_types::glam::Vec2;
 use transform_tool::TransformTool;
@@ -122,12 +122,5 @@ impl Viewport {
         if self.perf.show {
             stats_overlay::paint(&painter, rect, &self.perf);
         }
-        painter.text(
-            rect.left_top() + egui::vec2(8.0, 6.0),
-            egui::Align2::LEFT_TOP,
-            format!("{} parts", scene.parts.len()),
-            egui::FontId::proportional(11.0),
-            Color32::from_black_alpha(140),
-        );
     }
 }
