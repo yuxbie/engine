@@ -1,0 +1,74 @@
+18:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+27:test datamodel::tests::type_errors_and_read_only ... ok
+34:test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+39:test error_text::tests::callback_errors_show_their_cause ... ok
+40:test error_text::tests::prefix_and_traceback_are_removed ... ok
+45:test syntax::tests::errors_carry_a_line_and_luau_wording ... ok
+49:test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+57:test errors_caught_by_pcall_have_no_rust_prefix_either ... ok
+58:test errors_reach_output_with_error_kind ... ok
+70:test uncaught_errors_use_roblox_format ... ok
+78:test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+88:test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+102:test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+111:test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+128:test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+134:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+140:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+156:test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+165:test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+211:test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+216:test exposure_and_global_shadows_reach_the_gpu ... FAILED
+217:test brick_normal_relief_faces_top_light ... FAILED
+218:test all_materials_color_grid_renders_clean_tints ... FAILED
+219:test msaa_smooths_geometry_edges ... FAILED
+220:test night_scene_is_darker_and_has_no_shadow_pass_artifacts ... FAILED
+221:test panorama_times ... FAILED
+222:test pbr_materials_depth_and_sky_match_the_cpu_reference_structure ... FAILED
+223:test resizing_and_changing_quality_keep_rendering ... FAILED
+224:test sky_property_capture ... FAILED
+225:test sun_shadow_darkens_the_ground_behind_a_tall_block ... FAILED
+226:test transparency_glass_and_neon_blend_over_the_scene ... FAILED
+228:failures:
+230:---- exposure_and_global_shadows_reach_the_gpu stdout ----
+232:thread 'exposure_and_global_shadows_reach_the_gpu' (4011) panicked at crates/sentez-render/tests/gpu_render.rs:659:5:
+236:---- brick_normal_relief_faces_top_light stdout ----
+238:thread 'brick_normal_relief_faces_top_light' (4010) panicked at crates/sentez-render/tests/gpu_render.rs:483:5:
+241:---- all_materials_color_grid_renders_clean_tints stdout ----
+243:thread 'all_materials_color_grid_renders_clean_tints' (4009) panicked at crates/sentez-render/tests/gpu_render.rs:555:26:
+246:---- msaa_smooths_geometry_edges stdout ----
+248:thread 'msaa_smooths_geometry_edges' (4012) panicked at crates/sentez-render/tests/gpu_render.rs:393:5:
+251:---- night_scene_is_darker_and_has_no_shadow_pass_artifacts stdout ----
+253:thread 'night_scene_is_darker_and_has_no_shadow_pass_artifacts' (4025) panicked at crates/sentez-render/tests/gpu_render.rs:419:5:
+256:---- panorama_times stdout ----
+258:thread 'panorama_times' (4026) panicked at crates/sentez-render/tests/gpu_render.rs:602:5:
+263:---- pbr_materials_depth_and_sky_match_the_cpu_reference_structure stdout ----
+265:thread 'pbr_materials_depth_and_sky_match_the_cpu_reference_structure' (4027) panicked at crates/sentez-render/tests/gpu_render.rs:195:5:
+268:---- resizing_and_changing_quality_keep_rendering stdout ----
+270:thread 'resizing_and_changing_quality_keep_rendering' (4028) panicked at crates/sentez-render/tests/gpu_render.rs:433:5:
+273:---- sky_property_capture stdout ----
+275:thread 'sky_property_capture' (4029) panicked at crates/sentez-render/tests/gpu_render.rs:641:5:
+280:---- sun_shadow_darkens_the_ground_behind_a_tall_block stdout ----
+282:thread 'sun_shadow_darkens_the_ground_behind_a_tall_block' (4030) panicked at crates/sentez-render/tests/gpu_render.rs:260:5:
+285:---- transparency_glass_and_neon_blend_over_the_scene stdout ----
+287:thread 'transparency_glass_and_neon_blend_over_the_scene' (4031) panicked at crates/sentez-render/tests/gpu_render.rs:338:5:
+291:failures:
+304:test result: FAILED. 0 passed; 11 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.79s
+306:[1m[91merror[0m: test failed, to rerun pass `-p sentez-render --test gpu_render`
+314:test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+320:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+331:test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.51s
+447:test script_editor::analysis::tests::syntax_errors_use_luau_wording_and_point_at_the_line ... ok
+495:test script_editor::tests::editor_draws_source_with_errors_and_folds ... ok
+547:test result: ok. 209 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.83s
+559:test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+565:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+571:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+577:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+583:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+589:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+595:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+601:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+607:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+613:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+615:[1m[91merror[0m: 1 target failed:

@@ -1,0 +1,250 @@
+test dock::tests::layout_round_trips_including_floating_windows ... ok
+test dock::tests::script_tabs_are_not_persisted ... ok
+test dock::tests::toggling_a_panel_closes_and_reopens_it ... ok
+test dock::tests::unknown_panels_are_dropped_on_load ... ok
+test gizmo::drag::tests::ctrl_scales_about_the_centre_and_alt_scales_every_axis ... ok
+test gizmo::drag::tests::move_snaps_to_the_step ... ok
+test gizmo::drag::tests::moving_along_x_follows_the_pointer_in_studs ... ok
+test config::validate::tests::every_data_file_parses_and_its_class_names_exist ... ok
+test gizmo::drag::tests::rotating_a_quarter_turn_snaps_and_turns_the_part ... ok
+test gizmo::drag::tests::scaling_never_goes_below_the_minimum_size ... ok
+test gizmo::drag::tests::scaling_the_positive_face_keeps_the_negative_face_fixed ... ok
+test gizmo::frame::tests::empty_selection_has_no_frame ... ok
+test gizmo::frame::tests::local_pivot_follows_first_part ... ok
+test gizmo::frame::tests::selection_pivot_sits_on_the_first_part ... ok
+test gizmo::frame::tests::single_part_scales_along_its_own_axes_in_world_pivot ... ok
+test gizmo::frame::tests::world_pivot_centres_on_bounds ... ok
+test gizmo::handles::tests::nearest_handle_wins_the_hit_test ... ok
+test gizmo::handles::tests::move_has_two_arrows_per_axis_and_rotate_one_ring ... ok
+test dock::tests::saved_file_survives_a_disk_round_trip ... ok
+test gizmo::part_drag::tests::free_preserves_grab ... ok
+test gizmo::part_drag::tests::continuous_contact_and_sliding ... ok
+test gizmo::part_drag::tests::snap_and_release ... ok
+test gizmo::settings::tests::snapping_rounds_only_when_enabled ... ok
+test panels::assets::browser::nested_catalog ... ok
+test gizmo::settings::tests::pivot_names_round_trip ... ok
+test panels::assets::browser::render_populated_browser ... ok
+test panels::assets::files::asset_round_trip ... ok
+test panels::assets::thumbnails::worker_returns_a_bounded_preview ... ok
+test panels::explorer::flatten::tests::children_sort_by_name_ignoring_case ... ok
+test panels::explorer::flatten::tests::row_cache_rebuilds_only_on_change ... ok
+test panels::explorer::flatten::tests::search_keeps_matches_with_their_ancestors ... ok
+test panels::explorer::flatten::tests::services_start_collapsed_and_expand_on_demand ... ok
+test panels::explorer::flatten::tests::workspace_is_listed_before_other_services ... ok
+test panels::explorer::insert_popup::tests::empty_query_keeps_every_category ... ok
+test panels::explorer::insert_popup::tests::typing_filters_and_prefix_matches_come_first ... ok
+test panels::explorer::keys::tests::nothing_selected_starts_at_an_end ... ok
+test panels::explorer::keys::tests::right_expands_then_descends_and_left_collapses_then_ascends ... ok
+test panels::explorer::keys::tests::up_and_down_clamp_at_the_ends ... ok
+test panels::explorer::selection::tests::ctrl_click_toggles ... ok
+test panels::explorer::selection::tests::ctrl_shift_extends_an_existing_selection ... ok
+test panels::explorer::selection::tests::plain_click_replaces_the_selection ... ok
+test panels::explorer::selection::tests::shift_click_selects_the_range_either_way ... ok
+test panels::explorer::flatten::tests::workspace_special_rows_precede_parts ... ok
+test panels::explorer::tests::actions_edit_the_session_through_undo_aware_calls ... ok
+test panels::explorer::tests::insert_popup_inserts_the_picked_class_into_its_parent ... ok
+test panels::output::tests::severity_and_context_filters_are_independent ... ok
+test panels::properties::components::tests::cframe_keeps_position_when_rotated ... ok
+test panels::properties::components::tests::colour_channels_are_0_to_255_and_clamped ... ok
+test panels::properties::components::tests::plain_values_have_no_components ... ok
+test panels::properties::components::tests::rect_ray_and_range_components_round_trip ... ok
+test panels::properties::components::tests::udim2_offsets_round_to_integers ... ok
+test panels::properties::components::tests::vector_component_edit_changes_only_that_axis ... ok
+test panels::properties::format::tests::numbers_drop_trailing_zeros ... ok
+test panels::properties::format::tests::udim2_text_uses_braces ... ok
+test panels::properties::format::tests::vector_text_round_trips ... ok
+test panels::properties::format::tests::wrong_component_count_is_rejected ... ok
+test panels::properties::reference::tests::reference_candidates_respect_class_and_text_filters ... ok
+test panels::explorer::tests::external_selection_is_revealed ... ok
+test panels::explorer::tests::panel_draws_with_expanded_workspace_and_a_selection ... ok
+test panels::properties::tests::reset_uses_each_instances_reflection_default ... ok
+test panels::properties::reflected_tests::sky_images_are_editable ... ok
+test panels::tests::every_layout_panel_has_an_implementation ... ok
+test parenting::tests::categories_follow_the_data_order ... ok
+test parenting::tests::lighting_takes_effects_only ... ok
+test parenting::tests::screen_gui_only_goes_under_starter_gui ... ok
+test parenting::tests::workspace_takes_parts_and_scripts_but_not_gui ... ok
+test perf::tests::counts_are_compact ... ok
+test perf::tests::ema_seeds_then_smooths ... ok
+test perf::tests::history_is_bounded ... ok
+test perf::tests::software_adapter_produces_a_warning_line ... ok
+test parenting::tests::services_and_abstract_classes_are_never_listed ... ok
+test scene_update::tests::a_property_change_rebuilds_the_scene_and_changes_its_key ... ok
+test scene_update::tests::an_unchanged_model_is_not_extracted_again ... ok
+test scene_update::tests::moving_the_editor_camera_does_not_rebuild_the_scene ... ok
+test script_editor::actions::tests::lines_swap_with_their_neighbours ... ok
+test project_folder::folder_round_trip ... ok
+test script_editor::analysis::tests::clean_code_has_no_diagnostics ... ok
+test script_editor::analysis::tests::params_loop_variables_and_assigned_globals_are_known ... ok
+test script_editor::analysis::tests::scopes_hide_locals_after_their_block ... ok
+test script_editor::analysis::tests::unused_locals_and_unknown_globals_warn ... ok
+test script_editor::analysis::tests::syntax_errors_use_luau_wording_and_point_at_the_line ... ok
+test script_editor::buffer::tests::backspace_removes_empty_pairs ... ok
+test script_editor::buffer::tests::brackets_and_quotes_auto_close_and_overtype ... ok
+test script_editor::buffer::tests::comment_toggle_round_trips_over_selected_lines ... ok
+test script_editor::analysis::tests::visible_locals_follow_the_cursor_position ... ok
+test script_editor::buffer::tests::ctrl_d_selects_next_occurrences ... ok
+test script_editor::buffer::tests::identifiers_ending_in_keywords_do_not_indent ... ok
+test script_editor::buffer::tests::motions_and_word_jumps ... ok
+test script_editor::buffer::tests::multiple_cursors_edit_together ... ok
+test script_editor::buffer::tests::newline_keeps_and_adds_indentation ... ok
+test script_editor::buffer::tests::tab_indents_selection_and_shift_tab_outdents ... ok
+test script_editor::completion::tests::enums_and_enum_items_complete ... ok
+test script_editor::completion::tests::get_service_offers_service_names_only ... ok
+test script_editor::completion::tests::identifiers_include_locals_keywords_and_globals ... ok
+test script_editor::completion::tests::instance_new_offers_creatable_classes ... ok
+test script_editor::completion::tests::library_members_and_no_popup_inside_comments ... ok
+test script_editor::completion::tests::members_of_a_typed_local_come_from_the_api_dump ... ok
+test script_editor::find::tests::finds_case_insensitively_and_replaces_all ... ok
+test script_editor::find::tests::next_and_previous_wrap_around ... ok
+test script_editor::fold::tests::elseif_does_not_open_a_second_block_and_comments_fold ... ok
+test script_editor::fold::tests::functions_ifs_and_tables_fold ... ok
+test script_editor::fold::tests::single_line_blocks_do_not_fold ... ok
+test script_editor::hover::tests::methods_show_their_signature ... ok
+test script_editor::hover::tests::members_locals_and_globals_have_type_information ... ok
+test script_editor::infer::tests::globals_and_member_chains_resolve_through_the_api ... ok
+test script_editor::infer::tests::locals_follow_their_initialiser ... ok
+test script_editor::lexer::tests::long_comments_and_strings_span_lines ... ok
+test script_editor::lexer::tests::range_dots_are_not_part_of_numbers ... ok
+test script_editor::lexer::tests::splits_keywords_identifiers_numbers_and_strings ... ok
+test script_editor::infer::tests::parent_property_and_enum_chains ... ok
+test script_editor::members::tests::signature_params_split_at_top_level_commas ... ok
+test script_editor::signature::tests::api_methods_show_their_parameters_and_active_index ... ok
+test script_editor::signature::tests::local_functions_and_library_functions_have_signatures ... ok
+test script_editor::tests::acceptance::arrows ... ok
+test script_editor::tests::acceptance::class ... ok
+test script_editor::tests::acceptance::enter ... ok
+test script_editor::tests::acceptance::comment ... ok
+test script_editor::tests::acceptance::filtering ... ok
+test script_editor::tests::acceptance::global ... ok
+test script_editor::tests::acceptance::immediate ... ok
+test script_editor::tests::acceptance::indent ... ok
+test script_editor::tests::acceptance::method ... ok
+test script_editor::tests::acceptance::middle ... ok
+test script_editor::tests::acceptance::multi ... ok
+test script_editor::tests::acceptance::rapid ... ok
+test script_editor::tests::acceptance::service ... ok
+test script_editor::tests::acceptance::string ... ok
+test script_editor::tests::acceptance::undo ... ok
+test script_editor::tests::editor_draws_source_with_errors_and_folds ... ok
+test script_editor::tests::external_changes_replace_the_buffer ... ok
+test script_links::tests::opening_a_location_opens_the_script_and_requests_the_line ... ok
+test script_links::tests::parses_roblox_style_locations ... ok
+test script_editor::tests::typing_reaches_the_instance_and_is_undoable ... ok
+test session::tests::insert_undo_and_script_source ... ok
+test session::gameplay_overrides_and_stop_isolation ... ok
+test session::tests::play_runs_scripts_and_stop_restores ... ok
+test session_flags::tests::toggling_anchored_is_undoable ... ok
+test settings::tests::backend_choice_maps_to_a_mask ... ok
+test settings::tests::defaults_follow_the_adapter ... ok
+test settings::tests::fps_limit_becomes_a_frame_interval ... ok
+test settings::tests::overrides_replace_the_level_values ... ok
+test settings::tests::settings_round_trip_through_toml ... ok
+test shortcuts::detect_duplicate_and_unbind ... ok
+test snapshot::setup::document_tests::script_uses_the_viewport_leaf ... ok
+test panels::properties::reflected_tests::gameplay_rows_match_raw_api_including_ancestors ... ok
+test session::tests::play_simulates_physics_and_stop_restores_the_scene ... ok
+test actions::dispatch::tests::every_enabled_action_in_data_is_handled ... ok
+test studio_settings::preference_roundtrip ... ok
+test template_picker::close_returns_to_empty_home ... ok
+test template_picker::creates_each_local_place ... ok
+test template_picker::home::responsive_columns ... ok
+test template_picker::home_has_no_place ... ok
+test template_picker::legacy_open_respects_unsaved_edits ... ok
+test tree_ops::tests::copy_paste_cut_and_paste_into ... ok
+test tree_ops::tests::group_and_ungroup_round_trip_with_undo ... ok
+test tree_ops::tests::insert_into_obeys_parenting_rules_and_undoes ... ok
+test tree_ops::tests::rename_is_undoable ... ok
+test tree_ops::tests::reparent_rejects_cycles_services_and_bad_parents ... ok
+test ui::icons::tests::every_icon_named_in_data_exists_in_the_bundled_set ... ok
+test ui::widgets::menu::tests::menu_width_accounts_for_shortcuts_and_studio_minimum ... ok
+test ui::widgets::sequence_editor::tests::insertion_targets_the_widest_interval ... ok
+test ui::widgets::slider::tests::slider_configuration_is_ordered ... ok
+test ui::widgets::snap::tests::parses_numbers_with_unit_suffixes ... ok
+test ui::widgets::status_bar::tests::selection_count ... ok
+test ui::widgets::tabs::tests::tabs_clear_run_controls ... ok
+test ui::widgets::tree_drag::tests::row_is_split_into_three_zones ... ok
+test viewport::camera_input::tests::equal_duration_and_mouse_travel_match ... ok
+test viewport::camera_input::tests::stall_does_not_teleport ... ok
+test viewport::camera_sync::tests::a_place_without_a_camera_gets_one ... ok
+test viewport::camera_sync::tests::cframe_round_trips_through_the_editor_camera ... ok
+test viewport::camera_sync::tests::editing_the_camera_instance_moves_the_editor_view ... ok
+test viewport::camera_sync::tests::moving_the_editor_camera_updates_the_instance_and_focus ... ok
+test viewport::camera_sync::tests::the_game_view_follows_the_camera_instance ... ok
+test viewport::capture::tests::blur_or_missing_panel_releases ... ok
+test viewport::capture::tests::capture_restores_original_position_only_once ... ok
+test viewport::outline::tests::model_multi_replace_and_invisible ... ok
+test snapshot::tests::writes_a_png_file ... ok
+test snapshot::tests::opening_a_menu_draws_more_than_the_closed_editor ... ok
+test snapshot::tests::editor_chrome_uses_palette_from_data ... ok
+
+test result: ok. 209 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+[1m[92m     Running[0m unittests src/lib.rs (target/debug/build/sentez-types/56b055fcc8ccb6f1/out/sentez_types-56b055fcc8ccb6f1)
+
+running 6 tests
+test cframe::tests::identity_look_is_negative_z ... ok
+test direction::tests::direction_sets_toggle_individual_bits ... ok
+test cframe::tests::inverse_roundtrip ... ok
+test vector::tests::cross_of_axes ... ok
+test vector::tests::unit_of_zero_is_zero ... ok
+test sequences::tests::sequences_normalize_time_order_and_envelope ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m   Doc-tests[0m sentez_dom
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m   Doc-tests[0m sentez_luau
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m   Doc-tests[0m sentez_physics
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m   Doc-tests[0m sentez_player
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m   Doc-tests[0m sentez_project
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m   Doc-tests[0m sentez_reflection
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m   Doc-tests[0m sentez_render
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m   Doc-tests[0m sentez_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[92m   Doc-tests[0m sentez_types
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[1m[91merror[0m: 1 target failed:
+    `-p sentez-render --test gpu_render`
