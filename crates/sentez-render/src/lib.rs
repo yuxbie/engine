@@ -32,3 +32,5 @@ pub use camera::Camera;
 pub use raster::{rasterize, ScreenPoly};
 pub use scene::{extract, DrawPart, Scene, Shape};
 pub use style::{style, Style};
+
+pub static BUILTINS: &[(&str, &str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/catalog.rs"));

@@ -1,6 +1,7 @@
 //! Dockable panels. Add one: a file here with a `show` function, a field in `Panels`, an arm in
 //! `show`, and a `[[panel]]` entry in `data/config/layout.toml`.
 
+mod assets;
 mod explorer;
 mod output;
 pub(crate) mod properties;
@@ -17,11 +18,12 @@ pub struct Panels {
     pub explorer: Explorer,
     properties: Properties,
     output: Output,
+    assets: assets::Assets,
 }
 
 #[cfg(test)]
 pub fn is_known(id: &str) -> bool {
-    matches!(id, "explorer" | "properties" | "output")
+    matches!(id, "assets" | "explorer" | "properties" | "output")
 }
 
 impl Panels {
@@ -29,6 +31,7 @@ impl Panels {
         match id {
             "explorer" => self.explorer.show(ui, s),
             "properties" => self.properties.show(ui, s),
+            "assets" => self.assets.show(ui, s),
             "output" => self.output.show(ui, s),
             other => {
                 ui.weak(format!("Unknown panel: {other}"));

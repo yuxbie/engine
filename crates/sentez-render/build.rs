@@ -172,6 +172,7 @@ fn load_target_sizes(materials_toml: &Path) -> (u32, HashMap<String, u32>) {
 }
 
 fn main() {
+    catalog();
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let tex_dir = manifest.join("../../data/materials/textures");
     let mat_toml = manifest.join("../../data/materials/materials.toml");
@@ -356,4 +357,39 @@ fn main() {
     writeln!(out, "pub const RAW_PNG_BYTES: usize = {raw_png_bytes};").unwrap();
     writeln!(out, "pub const PACKED_BYTES: usize = {packed_bytes};").unwrap();
     std::fs::write(target_rs, out).unwrap();
+}
+
+fn catalog() {
+    let mut files = Vec::new();
+    for folder in ["../../data/materials/textures", "../../data/assets"] {
+        println!("cargo:rerun-if-changed={folder}");
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            let name = path.file_name().unwrap().to_str().unwrap();
+            let ext = path
+                .extension()
+                .and_then(|x| x.to_str())
+                .unwrap_or_default();
+            if !matches!(ext, "png" | "obj" | "wav") {
+                continue;
+            }
+            let id = if folder.ends_with("textures") {
+                format!("builtin://materials/{name}")
+            } else if ext == "png" {
+                format!("builtin://sky/{}", name.trim_end_matches(".png"))
+            } else {
+                format!("builtin://samples/{name}")
+            };
+            files.push(format!(
+                "({id:?},{name:?},include_bytes!({:?}) as &[u8])",
+                path.canonicalize().unwrap()
+            ));
+        }
+    }
+    files.sort();
+    std::fs::write(
+        std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("catalog.rs"),
+        format!("&[{}]", files.join(",")),
+    )
+    .unwrap();
 }

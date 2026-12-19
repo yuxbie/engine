@@ -208,6 +208,15 @@ pub fn value(
             }
         }
         (Variant::String(cur) | Variant::Content(cur), _) => {
+            let mut rect = rect;
+            if enabled && matches!(row.ty.name.as_str(), "Content" | "ContentId") {
+                let mut button = rect;
+                button.min.x = button.max.x - 27.;
+                rect.max.x = button.min.x;
+                if let Some(id) = crate::panels::assets::picker(ui, button, session) {
+                    return Some(Edit::Whole(Variant::Content(id)));
+                }
+            }
             let text = if mixed { "" } else { cur.as_str() };
             match cell(ui, id, rect, text, ink(row.read_only), enabled, false) {
                 CellEvent::Commit(t) if t != *cur || mixed => {

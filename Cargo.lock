@@ -2954,6 +2954,7 @@ dependencies = [
  "egui",
  "egui-wgpu",
  "egui_dock",
+ "image",
  "png 0.17.16",
  "rfd",
  "sentez-dom",
