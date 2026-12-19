@@ -135,3 +135,6 @@ G: bounded Float and redock, collapse control, main frame limits, popup constrai
 B: [Baseplate](../shots/ours-baseplate.png), [File](../shots/ours-menu.png), [Properties](../shots/ours-properties.png). Right column ~298 px at 1280 width. Name fraction 0.42 → 0.48; categories 23 → 25; row 21 plus divider. Ctrl+Shift+P focuses the visible property filter. Ribbon plus is disabled, as in the pinned UI survey. No copied reference assets.
 
 These findings supersede broad earlier “done” labels. A matching reference PNG was not produced: `cargo run --locked --bin rustudio -- --window 1280x891 --ui-shots ...` stopped during alsa-sys because `pkg-config` was absent. No side-by-side pixel verdict. Reproduce the script capture with `cargo run -p sentez-studio -- examples/hello-world/game.snplace --open-script ServerScriptService.Main --size 1280x891 --screenshot shots/ours-script.png`.
+
+## Home
+Rustudio v0.10.4 start_page.rs separates template cards, previews and history. Local navigation replaces its online experiences. Sentez uses original illustrative thumbnails from data/templates; Flat Terrain is a template icon, not evidence of terrain voxels. Use --home --size WxH --screenshot path for the native egui layout.

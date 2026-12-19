@@ -1,0 +1,5 @@
+rail = 176.0
+padding = 32.0
+card = 194.0
+gap = 14.0
+tabs = ["New", "Open", "Recent"]

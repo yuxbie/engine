@@ -10,6 +10,7 @@ Read-only behavior reference: rustudio v0.10.4 a57bc23. No assets or source impo
 | Earlier: character lifecycle, input, camera | Player lifecycle and input routing | Gameplay modules, runtime obby/tilted spawn tests; physical keyboard feel unverified |
 | Earlier: Pause and Run behaved as Play | Shared client event path | Server-only Run and held-key release on pause |
 | Earlier: slow large scenes | Repeated tree and property collection | Revision caches; see PERF.md |
+| Crowded Home form | One column mixed recent files and templates | New/Open/Recent rail, responsive cards and empty state |
 | Launch silently opens a place | EditorSession::new always instantiates the first template | Home, folder validation, native picker and recent history implemented; native desktop interaction not tested |
 | Stop restores the tree but not edit history | PlayState stores only model and runtime | Isolated edit state; Stop regression test |
 | Default controls have no editable source instance | gameplay.rs evaluates seven sources directly | Template instances, visible Play fallback, same-name precedence and restore action |
