@@ -18,3 +18,8 @@ id = "output"
 title = "Output"
 spot = "bottom"
 size = 0.24
+
+[[panel]]
+id = "assets"
+title = "Asset Manager"
+spot = "tab:output"

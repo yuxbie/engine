@@ -10,6 +10,7 @@ name = "sentez-studio"
 path = "src/main.rs"
 
 [dependencies]
+image.workspace = true
 sentez-types.workspace = true
 sentez-reflection.workspace = true
 sentez-dom.workspace = true

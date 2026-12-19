@@ -531,7 +531,6 @@ disabled = true
 [[menu.item]]
 label = "Asset Manager"
 action = "window.assets"
-disabled = true
 
 [[menu.item]]
 label = "Insert Object"

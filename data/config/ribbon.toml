@@ -132,7 +132,6 @@ action = "window.properties"
 icon = "folders"
 label = "Assets"
 action = "window.assets"
-disabled = true
 
 [[tab]]
 name = "Model"

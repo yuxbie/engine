@@ -76,6 +76,16 @@ impl Images {
     }
 }
 fn load(s: &Settings, id: &str) -> Option<Vec<u8>> {
+    if id.starts_with("builtin://materials/") {
+        let bytes = crate::BUILTINS.iter().find(|x| x.0 == id)?.2;
+        return Some(
+            image::load_from_memory(bytes)
+                .ok()?
+                .resize_exact(SIDE, SIDE, image::imageops::FilterType::Triangle)
+                .into_rgba8()
+                .into_raw(),
+        );
+    }
     let name = id.strip_prefix("project://")?;
     let root = s.assets.as_ref()?;
     if root.is_symlink() {
