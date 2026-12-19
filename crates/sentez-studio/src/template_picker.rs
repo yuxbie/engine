@@ -1,3 +1,4 @@
+mod home;
 use crate::{project_folder as folder, session::EditorSession};
 use std::path::PathBuf;
 pub fn empty() -> EditorSession {
@@ -16,6 +17,8 @@ pub struct Picker {
     parent: PathBuf,
     template: usize,
     error: String,
+    page: usize,
+    previews: Vec<egui::TextureHandle>,
     history: Option<Vec<PathBuf>>,
 }
 fn history_file() -> Option<PathBuf> {
@@ -61,13 +64,7 @@ impl Picker {
     }
     pub fn show(&mut self, ctx: &egui::Context, s: &mut EditorSession) {
         if self.home {
-            egui::CentralPanel::default().show(ctx, |ui| {
-                ui.vertical_centered(|ui| {
-                    ui.heading("Sentez Engine Studio");
-                    ui.separator();
-                });
-                egui::ScrollArea::vertical().show(ui, |ui| self.body(ui, s));
-            });
+            self.landing(ctx, s);
         } else if self.open {
             let mut visible = true;
             egui::Window::new("Projects")
@@ -119,7 +116,7 @@ impl Picker {
             ui.label(&self.error);
         }
         let save = self.mode == "file.save_as";
-        if !save {
+        if !save && !self.home {
             ui.horizontal(|ui| {
                 if ui.button("New Project").clicked() {
                     self.mode = "file.new".into();
@@ -159,7 +156,10 @@ impl Picker {
             }
         }
         let templates = sentez_project::templates::builtin();
-        if !save {
+        if self.home {
+            self.cards(ui, &templates);
+            ui.add_space(20.);
+        } else if !save {
             ui.heading("Templates");
             for (i, t) in templates.iter().enumerate() {
                 ui.selectable_value(&mut self.template, i, &t.name)

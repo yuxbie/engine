@@ -45,7 +45,11 @@ pub fn render(args: &Args) -> Canvas {
     let ctx = egui::Context::default();
     ctx.set_pixels_per_point(args.pixels_per_point);
     crate::ui::install(&ctx);
-    let mut app = StudioApp::new(args.open.clone());
+    let mut app = if args.home {
+        StudioApp::launch(None)
+    } else {
+        StudioApp::new(args.open.clone())
+    };
     setup::prepare(&mut app, args);
     let mut textures = Textures::default();
     let mut frame = 0usize;
