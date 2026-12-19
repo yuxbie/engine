@@ -22,6 +22,8 @@ struct PlaceFile {
 
 #[derive(Serialize, Deserialize)]
 struct Node {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    key: Option<InstanceId>,
     class: String,
     #[serde(default)]
     props: BTreeMap<String, Variant>,
@@ -33,16 +35,43 @@ struct Node {
     children: Vec<Node>,
 }
 
-fn to_node(dm: &DataModel, id: InstanceId) -> Option<Node> {
+type Keys = BTreeMap<InstanceId, InstanceId>;
+fn forest(dm: &DataModel, roots: &[InstanceId], place: bool) -> Vec<Node> {
+    let mut keys = Keys::new();
+    if place {
+        keys.insert(dm.root(), InstanceId(0));
+    }
+    for root in roots {
+        for id in std::iter::once(*root).chain(dm.descendants(*root)) {
+            let key = InstanceId(keys.len() as u64 + 1);
+            keys.entry(id).or_insert(key);
+        }
+    }
+    roots
+        .iter()
+        .filter_map(|id| to_node(dm, *id, &keys))
+        .collect()
+}
+fn to_node(dm: &DataModel, id: InstanceId, keys: &Keys) -> Option<Node> {
     let inst = dm.instance(id)?;
-    // Instance references are not stable across sessions yet (roadmap M2: path-based refs).
     let props = inst
         .props
         .iter()
-        .filter(|(_, v)| !matches!(v, Variant::Ref(_) | Variant::Unsupported(_)))
-        .map(|(k, v)| (k.clone(), v.clone()))
+        .filter_map(|(k, v)| {
+            Some((
+                k.clone(),
+                match v {
+                    Variant::Unsupported(_) => return None,
+                    Variant::Ref(target) => {
+                        Variant::Ref(target.and_then(|t| keys.get(&t).copied()))
+                    }
+                    _ => v.clone(),
+                },
+            ))
+        })
         .collect();
     Some(Node {
+        key: keys.get(&id).copied(),
         class: inst.class.clone(),
         props,
         attributes: inst.attributes.clone(),
@@ -50,7 +79,7 @@ fn to_node(dm: &DataModel, id: InstanceId) -> Option<Node> {
         children: inst
             .children
             .iter()
-            .filter_map(|c| to_node(dm, *c))
+            .filter_map(|c| to_node(dm, *c, keys))
             .collect(),
     })
 }
@@ -61,11 +90,7 @@ pub fn to_json(dm: &DataModel) -> Result<String, ProjectError> {
         version: VERSION,
         api_version: dm.db().version.clone(),
         metadata: dm.all_metadata().clone(),
-        children: dm
-            .children(dm.root())
-            .iter()
-            .filter_map(|c| to_node(dm, *c))
-            .collect(),
+        children: forest(dm, dm.children(dm.root()), true),
     };
     Ok(serde_json::to_string_pretty(&file)?)
 }
@@ -82,7 +107,7 @@ pub fn selection_to_json(dm: &DataModel, ids: &[InstanceId]) -> Result<String, P
         version: VERSION,
         api_version: dm.db().version.clone(),
         metadata: BTreeMap::new(),
-        children: ids.iter().filter_map(|id| to_node(dm, *id)).collect(),
+        children: forest(dm, ids, false),
     };
     Ok(serde_json::to_string_pretty(&file)?)
 }
@@ -102,9 +127,7 @@ pub fn import_model(
     }
     let before: Vec<InstanceId> = dm.children(parent).to_vec();
     let mut warnings = Vec::new();
-    for node in file.children {
-        build(dm, node, parent, &mut warnings);
-    }
+    restore(dm, file.children, parent, false, &mut warnings);
     let created = dm
         .children(parent)
         .iter()
@@ -114,7 +137,42 @@ pub fn import_model(
     Ok((created, warnings))
 }
 
-fn build(dm: &mut DataModel, node: Node, parent: InstanceId, warnings: &mut Vec<String>) {
+#[derive(Default)]
+struct Links {
+    keys: Keys,
+    pending: Vec<(InstanceId, String, InstanceId)>,
+}
+fn restore(
+    dm: &mut DataModel,
+    nodes: Vec<Node>,
+    parent: InstanceId,
+    place: bool,
+    warnings: &mut Vec<String>,
+) {
+    let mut links = Links::default();
+    if place {
+        links.keys.insert(InstanceId(0), parent);
+    }
+    for node in nodes {
+        build(dm, node, parent, warnings, &mut links);
+    }
+    for (id, name, key) in links.pending {
+        let target = links.keys.get(&key).copied();
+        if target.is_none() {
+            warnings.push(format!("unresolved {id}.{name}: {key}"));
+        }
+        if let Err(e) = dm.set_property(id, &name, Variant::Ref(target)) {
+            warnings.push(format!("{id}.{name}: {e}"));
+        }
+    }
+}
+fn build(
+    dm: &mut DataModel,
+    node: Node,
+    parent: InstanceId,
+    warnings: &mut Vec<String>,
+    links: &mut Links,
+) {
     let created = if dm.db().is_service(&node.class) {
         dm.get_service(&node.class)
     } else {
@@ -125,7 +183,14 @@ fn build(dm: &mut DataModel, node: Node, parent: InstanceId, warnings: &mut Vec<
         warnings.push(format!("skipped unknown class {}", node.class));
         return;
     };
+    if let Some(key) = node.key {
+        links.keys.entry(key).or_insert(id);
+    }
     for (k, v) in node.props {
+        if let Variant::Ref(Some(key)) = v {
+            links.pending.push((id, k, key));
+            continue;
+        }
         if let Err(e) = dm.set_property(id, &k, v) {
             warnings.push(format!("{}.{k}: {e}", node.class));
         }
@@ -137,7 +202,7 @@ fn build(dm: &mut DataModel, node: Node, parent: InstanceId, warnings: &mut Vec<
         dm.add_tag(id, &t);
     }
     for child in node.children {
-        build(dm, child, id, warnings);
+        build(dm, child, id, warnings, links);
     }
 }
 
@@ -156,9 +221,7 @@ pub fn from_json(db: Arc<ClassDb>, json: &str) -> Result<(DataModel, Vec<String>
     for (k, v) in file.metadata {
         dm.set_metadata(&k, Some(v));
     }
-    for node in file.children {
-        build(&mut dm, node, root, &mut warnings);
-    }
+    restore(&mut dm, file.children, root, true, &mut warnings);
     dm.drain_events();
     Ok((dm, warnings))
 }
@@ -220,5 +283,54 @@ mod tests {
         assert!(dm.find_first_child(created[0], "Brick", false).is_some());
         let place_json = to_json(&dm).unwrap();
         assert!(import_model(&mut dm, &place_json, ws).is_err());
+    }
+
+    #[test]
+    fn remaps_forward_and_duplicate_named_targets() {
+        let db = sentez_reflection::embedded();
+        let mut dm = DataModel::new(db.clone());
+        let ws = dm.get_service("Workspace").unwrap();
+        let mut add = |class: &str, parent| {
+            let id = dm.create_unchecked(class).unwrap();
+            dm.set_parent(id, Some(parent)).unwrap();
+            id
+        };
+        let m = add("Model", ws);
+        let w = add("WeldConstraint", m);
+        let rope = add("RopeConstraint", m);
+        let a = add("Part", m);
+        let b = add("Part", m);
+        let x = add("Attachment", a);
+        let y = add("Attachment", b);
+        let cam = add("Camera", ws);
+        for (owner, name, target) in [
+            (ws, "CurrentCamera", cam),
+            (m, "PrimaryPart", b),
+            (w, "Part0", a),
+            (w, "Part1", b),
+            (rope, "Attachment0", x),
+            (rope, "Attachment1", y),
+        ] {
+            dm.set_property(owner, name, Variant::Ref(Some(target)))
+                .unwrap();
+        }
+        let json = to_json(&dm).unwrap();
+        let (back, warnings) = from_json(db, &json).unwrap();
+        assert!(warnings.is_empty(), "{warnings:?}");
+        assert_eq!(json, to_json(&back).unwrap());
+        let model = selection_to_json(&dm, &[m]).unwrap();
+        let (ids, warnings) = import_model(&mut dm, &model, ws).unwrap();
+        assert!(warnings.is_empty());
+        let children = dm.children(ids[0]);
+        let [wc, rc, p, q] = children else { panic!() };
+        for (owner, name, target) in [
+            (ids[0], "PrimaryPart", *q),
+            (*wc, "Part0", *p),
+            (*wc, "Part1", *q),
+            (*rc, "Attachment0", dm.children(*p)[0]),
+            (*rc, "Attachment1", dm.children(*q)[0]),
+        ] {
+            assert_eq!(dm.property(owner, name), Some(Variant::Ref(Some(target))));
+        }
     }
 }
