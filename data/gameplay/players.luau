@@ -25,6 +25,15 @@ methods.Players = {
     GetPlayerFromCharacter = function(self,c) if player and player.Character == c then return player end end,
 }
 methods.Player = {}
+local function refill(player,service,class)
+    local dest=player:FindFirstChildOfClass(class)
+    if not dest then dest=engine.create(class);dest.Parent=player end
+    for _,item in dest:GetChildren() do item:Destroy() end
+    for _,item in game:GetService(service):GetChildren() do
+        if item.Archivable then item:Clone().Parent=dest end
+    end
+    engine.scripts(dest)
+end
 function methods.Player.LoadCharacter(p)
     remove(p)
     local s = spawnFor(p)
@@ -56,6 +65,8 @@ function methods.Player.LoadCharacter(p)
     stopMotion=engine.motion(h,c)
     stopCamera=engine.camera(c,h)
     engine.fire(p,'CharacterAdded',c)
+    refill(p,'StarterGui','PlayerGui')
+    refill(p,'StarterPack','Backpack')
     engine.scripts(c)
     engine.fire(p,'CharacterAppearanceLoaded',c)
 end

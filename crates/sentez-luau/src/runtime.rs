@@ -183,7 +183,7 @@ impl LuauRuntime {
                     let class = dm.class(id)?;
                     let rule = if class == cfg.server.script_class {
                         &cfg.server
-                    } else if class == cfg.client.script_class {
+                    } else if self.mode() != RunMode::Server && class == cfg.client.script_class {
                         &cfg.client
                     } else {
                         return None;
@@ -246,13 +246,15 @@ impl LuauRuntime {
         };
         fire("Stepped", vec![t, dt]);
         fire("PreSimulation", vec![dt]);
-        if self.shared.mode.get() == RunMode::Play {
+        if self.shared.mode.get() != RunMode::Edit {
             physics_step::advance(&self.lua, &self.shared, dt);
         }
         fire("Heartbeat", vec![dt]);
         fire("PostSimulation", vec![dt]);
-        crate::api::render_step::run(&self.lua, &self.shared, dt);
-        fire("RenderStepped", vec![dt]);
+        if self.mode() != RunMode::Server {
+            crate::api::render_step::run(&self.lua, &self.shared, dt);
+            fire("RenderStepped", vec![dt]);
+        }
         scheduler::step(&self.lua, &self.shared, dt);
         self.pump();
     }
