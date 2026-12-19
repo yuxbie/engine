@@ -41,6 +41,8 @@ Roblox asset downloads for the template textures (Baseplate `Texture`, proprieta
 
 ## C. Player, character, camera, input, animation
 
+Quality update: Explorer exposes seven built-in sources with Play-only overrides. Server Run has no LocalPlayer. Character spawning uses root clearance and upright rotation. Tests cover tilted pads, context controls, edit-state restoration and forks. Real mouse/keyboard feel is unverified.
+
 M4 first part is implemented in the embedded `data/gameplay/*.luau` modules and `sentez-runtime`; CI runs every test on each commit. Live keyboard and mouse feel is unverified (headless input only).
 
 | Item | Status | Evidence / note |
@@ -111,3 +113,7 @@ New items found (engine-side, non-Roblox). Nothing here is implemented yet.
 
 Roblox-bound commits in the same 40 (account, cloud, Team Create, Android/iOS/web shells, Roblox
 asset caching, plugin marketplace, MCP bridges) stay out of scope per §A.
+
+## G. Local editor quality follow-up
+
+This section supersedes the older scan for changed features. Project folders and history are implemented without cloud services. The file picker is native; desktop interaction is unverified. Asset Manager supports PNG/JPEG, simple OBJ and WAV inventory. Non-image formats are not rendered or played by the catalog. Project image IDs resolve in the Studio GPU sky; the software reference painter and standalone pack are not equivalent. The generated Rust identifier gate is not an exhaustive scan for all tuning constants. The menu intentionally omits unsupported actions instead of promising publishing or multi-client emulation. Starter service copies are single-process and do not emulate every respawn flag. PERF.md shows measurements rather than a frame-rate guarantee.

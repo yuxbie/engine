@@ -19,3 +19,5 @@ Linux sandbox, Rust 1.100.1 optimized development profile with debug symbols off
 | 1200 | 1.95 ms | 0.000 ms | 2928.91 ms | 11845.76 ms | 2925.89 ms | 78 | 1201 | 555576 | 9.51 ms | 2.04 ms |
 | 1200 | 1.69 ms | 0.000 ms | 2881.09 ms | 11818.54 ms | 2879.48 ms | 78 | 1201 | 555576 | 5.22 ms | 1.31 ms |
 Rows: before, after. GPU tail latency remained high; no claim of faster Play or startup.
+
+Re-run after warming shader caches before comparing hardware. The profile is ignored in ordinary CI because wall-clock values are host-dependent.
