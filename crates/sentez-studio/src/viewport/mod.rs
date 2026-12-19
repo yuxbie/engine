@@ -21,6 +21,8 @@ use transform_tool::TransformTool;
 
 #[derive(Default)]
 pub struct Viewport {
+    pub flag: Option<&'static str>,
+    pub grid: bool,
     pub camera: Camera,
     scene_texture: SceneTexture,
     scene_cache: SceneCache,
@@ -101,6 +103,27 @@ impl Viewport {
                 .scene_texture
                 .paint(&painter, rect, &self.scene_cache.view(), &camera),
         }
+        if self.grid && !playing {
+            grid(
+                &camera,
+                rect,
+                &painter,
+                s.snap.move_step,
+                ui.visuals().weak_text_color(),
+            );
+        }
+        if self.flag.is_some() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+            self.flag = None;
+        }
+        if let Some(prop) = self.flag {
+            painter.text(
+                rect.left_top(),
+                egui::Align2::LEFT_TOP,
+                format!("{prop} · Esc"),
+                egui::FontId::default(),
+                ui.visuals().strong_text_color(),
+            );
+        }
         let view = View {
             camera: &camera,
             rect,
@@ -108,7 +131,8 @@ impl Viewport {
         if outline {
             outline::paint(&painter, &view, self.scene_cache.scene(), &s.selection);
         }
-        let over_gizmo = self.tool.show(ui, &resp, &painter, &view, s, scene);
+        let over_gizmo =
+            self.flag.is_none() && self.tool.show(ui, &resp, &painter, &view, s, scene);
 
         if resp.clicked_by(egui::PointerButton::Primary) && !over_gizmo {
             if let Some(p) = resp.interact_pointer_pos() {
@@ -117,7 +141,12 @@ impl Viewport {
                 let ray = camera.ray(Vec2::new(local.x, local.y), size);
                 let additive = ui.input(|i| i.modifiers.command || i.modifiers.shift);
                 match pick(self.scene_cache.scene(), ray) {
-                    Some((id, _)) => s.select(id, additive),
+                    Some((id, _)) => {
+                        s.select(id, additive && self.flag.is_none());
+                        if let Some(prop) = self.flag.filter(|_| !playing) {
+                            s.toggle_flag_on_selection(prop);
+                        }
+                    }
                     None if !additive => s.clear_selection(),
                     None => {}
                 }
@@ -132,6 +161,44 @@ impl Viewport {
         self.perf.outline = outline;
         if self.perf.show {
             stats_overlay::paint(&painter, rect, &self.perf);
+        }
+    }
+}
+fn grid(cam: &Camera, r: egui::Rect, p: &egui::Painter, step: f32, color: egui::Color32) {
+    use sentez_types::glam::Vec3;
+    if !step.is_finite() || step <= 0. {
+        return;
+    }
+    let size = Vec2::new(r.width(), r.height());
+    let center = (cam.eye / step).round() * step;
+    let origin = Vec3::new(center.x, 0., center.z);
+    #[derive(serde::Deserialize)]
+    struct Grid {
+        extent: i32,
+        stroke: f32,
+        opacity: f32,
+    }
+    static STYLE: std::sync::LazyLock<Grid> = std::sync::LazyLock::new(|| {
+        toml::from_str(include_str!("../../../../data/theme/grid.toml")).unwrap()
+    });
+    let extent = STYLE.extent;
+    for axis in [Vec3::X, Vec3::Z] {
+        let across = Vec3::ONE - Vec3::Y - axis;
+        for j in -extent..=extent {
+            let a = origin + axis * j as f32 * step;
+            let mut last = None;
+            for i in -extent..=extent {
+                let point = cam
+                    .world_to_screen(a + across * i as f32 * step, size)
+                    .map(|v| r.min + egui::vec2(v.x, v.y));
+                if let (Some(u), Some(v)) = (last, point) {
+                    p.line_segment(
+                        [u, v],
+                        egui::Stroke::new(STYLE.stroke, color.gamma_multiply(STYLE.opacity)),
+                    );
+                }
+                last = point;
+            }
         }
     }
 }

@@ -32,6 +32,32 @@ fn bytes(s: &EditorSession, id: &str) -> Option<Vec<u8>> {
     fs::read(path(&root(s)?, id)?).ok()
 }
 impl Assets {
+    pub(super) fn import_file(&mut self, s: &mut EditorSession) {
+        if root(s).is_none() {
+            s.error("Save as Project Folder before importing");
+            return;
+        }
+        if let (Some(dir), Some(p)) = (
+            root(s),
+            rfd::FileDialog::new()
+                .add_filter("Assets", &["png", "jpg", "jpeg", "obj", "wav"])
+                .pick_file(),
+        ) {
+            let result = fs::read(&p).and_then(|b| {
+                import(
+                    &dir,
+                    p.file_name().and_then(|n| n.to_str()).unwrap_or_default(),
+                    &b,
+                )
+            });
+            if let Err(e) = &result {
+                s.error(e.to_string());
+            } else {
+                s.info("Asset imported");
+            }
+            self.apply(s, result);
+        }
+    }
     fn refresh(&mut self, s: &EditorSession) {
         self.thumbs.clear();
         self.usages.clear();
@@ -87,21 +113,7 @@ impl Assets {
                 )
                 .clicked()
             {
-                if let (Some(dir), Some(p)) = (
-                    root(s),
-                    rfd::FileDialog::new()
-                        .add_filter("Assets", &["png", "jpg", "jpeg", "obj", "wav"])
-                        .pick_file(),
-                ) {
-                    let result = fs::read(&p).and_then(|b| {
-                        import(
-                            &dir,
-                            p.file_name().and_then(|n| n.to_str()).unwrap_or_default(),
-                            &b,
-                        )
-                    });
-                    self.apply(s, result);
-                }
+                self.import_file(s);
             }
         });
         if root(s).is_none() {

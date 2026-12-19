@@ -153,6 +153,46 @@ icon = "anchor"
 label = "Anchor"
 action = "edit.anchor"
 
+[[tab.item]]
+label = "Weld"
+action = "model.weld"
+icon = "lock"
+
+[[tab.item]]
+label = "Constraint · Rope"
+action = "model.rope"
+icon = "transform"
+
+[[tab.item]]
+label = "Attachment"
+action = "model.attachment"
+icon = "pointer"
+
+[[tab.item]]
+label = "Align X"
+action = "model.align_x"
+icon = "arrows-move"
+
+[[tab.item]]
+label = "Align Y"
+action = "model.align_y"
+icon = "arrows-move"
+
+[[tab.item]]
+label = "Align Z"
+action = "model.align_z"
+icon = "arrows-move"
+
+[[tab.item]]
+label = "Material"
+action = "model.material"
+icon = "cube"
+
+[[tab.item]]
+label = "Color"
+action = "model.color"
+icon = "cube"
+
 [[tab]]
 name = "Avatar"
 

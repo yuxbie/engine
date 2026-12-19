@@ -2,6 +2,8 @@
 
 mod dispatch;
 mod export;
+pub(crate) mod geometry;
+pub(crate) mod model;
 pub mod shortcuts;
 mod state;
 
