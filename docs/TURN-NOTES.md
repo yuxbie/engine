@@ -1,3 +1,17 @@
+# Viewport pass — build 14 baseline 3f944de
+
+Behavior reference: rustudio v0.10.4 a57bc23, read only. No external code, shaders or assets imported.
+
+| Item | Status | Evidence |
+|---|---|---|
+| Camera and capture (65531d5, runtime integration refined in 10856f4) | Implemented; native device feel unverified | Integration and lifecycle tests; Xvfb before, 24 settled samples and after all (610,500). No claim of sub-frame stability or native Windows, macOS or Wayland testing. |
+| Selection (85b0747) | Implemented; GPU fill verified in software | Model, multi-part, hidden part, changed secondary ID and mixed mesh tests. Identical-camera pair in shots/gpu-selection-{off,on}.png: 1,943 different pixels. |
+| Frame pacing and graph (10856f4) | Verified on Xvfb/Mesa only | PERF.md: 77.40 → 58.56 ms mean frame interval; 87.07 → 74.53 ms mean isolated input delay. F9 toggle, stationary CPU sample, shadow reuse and unchanged upload tests. |
+| Hardware GPU, physical keyboard/mouse and native cursor lock | Code written, not verified | Virtual X11 input and software Vulkan cannot establish hardware behavior. |
+| Publication | Check Actions against the exact main SHA | CI and release are external to this commit. Do not infer a successful release from local checks. |
+
+## Previous audit
+
 # Sentez audit — build 13 baseline ebf66b3
 
 Read-only behavior reference: rustudio v0.10.4 a57bc23. No assets or source imported.

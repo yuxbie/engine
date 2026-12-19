@@ -150,3 +150,6 @@ Xvfb/XTest: `scripts/window-profile.py` observed (610,500) before, at all 24 set
 
 ### Selection
 `data/theme/viewport.toml` sets the 2.5-point outline (25,153,255), rear-edge, hover and group alpha and subtle premultiplied fill. Boxes are drawn in screen space under gizmos. A selected model shares one world bound; selected parts retain oriented bounds. Only extracted visible parts participate. `gpu-selection-off.png` and `gpu-selection-on.png` isolate the GPU fill, not the egui lines: 1,943 changed pixels at 480×300 on Mesa lavapipe (LLVM 15.0.6). Reproduce with `SENTEZ_REQUIRE_GPU=1 SENTEZ_SHOTS_DIR=$PWD/shots cargo test -p sentez-render --features gpu --test gpu_render selection_pair -- --nocapture`.
+
+### Frame diagnostics
+F9 toggles the rolling update-time line in the viewport. It does not force idle rendering. `data/config/frame_graph.toml` controls history, scale, threshold and appearance. Graph text and detailed Stats use wrapped layout. The native X11 sample confirms the toggle, not macOS/Windows input feel. See PERF.md for the external pixel timing method.

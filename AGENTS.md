@@ -80,3 +80,9 @@ SENTEZ_SHOTS_DIR=shots cargo test -p sentez-render --features gpu --test gpu_ren
 - Starter sources live in `data/gameplay`, registered in `sentez-dom/src/starters.rs`. Never auto-run user bootstrap sources in Edit. Check template persistence and live fallback with `cargo test -p sentez-runtime --test character`.
 - Use `scripts/shots.sh` for Home, Asset Manager, Model and Play. The `--home` flag exercises launch rather than the test editor session. `--assets` isolates the panel; also run `render_populated_browser` in debug to detect invalid egui nesting.
 - Geometry exports consume the renderer's unit meshes. Verify topology and undoable modeling in `actions/geometry.rs` and `actions/model.rs`.
+
+## Viewport regression checklist
+- Tune `data/config/camera.toml` for navigation and `data/theme/viewport.toml` for selection. Raw device travel is not a velocity. Keep Play and Edit capture cleanup together, including focus loss and hidden tabs.
+- Configure graph history in `data/config/frame_graph.toml`, pacing in `render_quality.toml`. Test both render backends with GlobalShadows on and off. Static panels must not trigger camera draft scale.
+- For native X11 measurements build `CARGO_PROFILE_DEV_DEBUG=0 cargo build -p sentez-studio`, then `xvfb-run -a /usr/bin/python3 scripts/window-profile.py` (XTest, Python Xlib, Vulkan). Compare frame and isolated input distributions separately, never as hardware numbers. See `docs/PERF.md`.
+- Use `SENTEZ_REQUIRE_GPU=1 SENTEZ_SHOTS_DIR=$PWD/shots cargo test -p sentez-render --features gpu --test gpu_render selection_pair -- --nocapture`. Compare identical views and count pixels, not file bytes. Also check Studio overlay lines separately.
