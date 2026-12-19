@@ -104,10 +104,18 @@ local initial={}
 for _,p in c:GetDescendants() do
  if p:IsA('BasePart') then initial[p]={p.Size,root.CFrame:PointToObjectSpace(p.Position)} end
 end
+local start=root.Position
+local moved,turned,jumped=false,false,false
+_G.checkMotion=function() assert(moved and turned and jumped,'expected actual movement') end
 _G.checkRigid=function()
+ assert(game.Players.LocalPlayer.Character==c and c.Parent==workspace,'unexpected character replacement')
+ moved=moved or (root.Position-start).Magnitude>1
+ turned=turned or math.abs(root.CFrame.LookVector.X)>.5
+ jumped=jumped or root.Position.Y>start.Y+1
  for p,v in initial do
   local f=p.CFrame
   assert(p.Size==v[1],p.Name)
+  assert(math.abs(f.RightVector:Dot(f.UpVector))<.0001 and math.abs(f.LookVector:Dot(f.RightVector))<.0001 and math.abs(f.UpVector:Dot(f.LookVector))<.0001,p.Name)
   for _,axis in {f.RightVector,f.UpVector,f.LookVector} do
    assert(math.abs(axis.Magnitude-1)<.0001,p.Name..' axis '..axis.Magnitude)
   end
@@ -130,11 +138,11 @@ end
             100 => 0.3,
             _ => 1. / 60.,
         });
-        if i % 20 == 0 || i == 9999 {
-            lua(&g, "_G.checkRigid()");
-            assert!(lines(&g).is_empty(), "frame {i}: {:?}", lines(&g));
-        }
+        lua(&g, "_G.checkRigid()");
+        assert!(lines(&g).is_empty(), "frame {i}: {:?}", lines(&g));
     }
+    lua(&g, "_G.checkMotion()");
+    assert!(lines(&g).is_empty(), "{:?}", lines(&g));
 }
 #[test]
 fn template_script_precedence_and_fallback() {

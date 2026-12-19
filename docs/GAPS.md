@@ -41,7 +41,7 @@ Roblox asset downloads for the template textures (Baseplate `Texture`, proprieta
 
 ## C. Player, character, camera, input, animation
 
-Quality update: Explorer exposes seven built-in sources with Play-only overrides. Server Run has no LocalPlayer. Character spawning uses root clearance and upright rotation. Tests cover tilted pads, context controls, edit-state restoration and forks. Real mouse/keyboard feel is unverified.
+Quality update: Templates persist PlayerModule, Animate and six bootstrap modules as editable starter instances. Missing scripts are restored in Play; Animate publishes locomotion state only. Server Run has no LocalPlayer. Character spawning uses root clearance and upright rotation. Tests cover tilted pads, context controls, edit-state restoration and same-name overrides. Real mouse/keyboard feel is unverified.
 
 M4 first part is implemented in the embedded `data/gameplay/*.luau` modules and `sentez-runtime`; CI runs every test on each commit. Live keyboard and mouse feel is unverified (headless input only).
 
