@@ -21,6 +21,17 @@ output_time = [150, 152, 158]
 output_link = [110, 160, 255]
 
 [metrics]
+main_size = [1360.0,820.0]
+main_min = [900.0,560.0]
+float_size = [320.0,380.0]
+float_min = [160.0,100.0]
+float_stagger = 24.0
+dock_corner = 4.0
+overlay_tint = 0.4
+overlay_button = 44.0
+overlay_fade = 0.6
+frame_line = 1.0
+animation_time = 0.0
 rounding = 2.0
 window_rounding = 3.0
 item_spacing = [6.0, 4.0]

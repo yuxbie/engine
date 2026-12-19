@@ -57,6 +57,12 @@ impl Editor {
             error: String::new(),
         }
     }
+    pub fn is_open(&self) -> bool {
+        self.draft.is_some()
+    }
+    pub fn cancel(&mut self) {
+        self.draft = None;
+    }
     pub fn open(&mut self) {
         self.draft = Some(self.keys.clone());
         self.error.clear()
@@ -64,52 +70,62 @@ impl Editor {
     pub fn show(&mut self, ctx: &egui::Context) {
         let Some(draft) = &mut self.draft else { return };
         let mut close = false;
-        egui::Window::new("Keyboard and Mouse").show(ctx, |ui| {
-            ui.add(
-                egui::TextEdit::singleline(&mut self.search)
-                    .hint_text("Search actions or shortcuts"),
-            );
-            egui::ScrollArea::vertical()
-                .max_height(340.)
-                .show(ui, |ui| {
-                    for (id, k) in draft.iter_mut() {
-                        if !format!("{id} {k}")
-                            .to_lowercase()
-                            .contains(&self.search.to_lowercase())
-                        {
-                            continue;
-                        }
-                        ui.push_id(id, |ui| {
-                            ui.horizontal(|ui| {
-                                ui.add_sized([180., 22.], egui::Label::new(id));
-                                ui.add(egui::TextEdit::singleline(k).desired_width(115.));
-                                if ui.button("Clear").clicked() {
-                                    k.clear()
-                                }
+        let mut visible = true;
+        egui::Window::new("Keyboard and Mouse")
+            .open(&mut visible)
+            .collapsible(false)
+            .default_pos(
+                ctx.screen_rect().center()
+                    - egui::Vec2::from(crate::config::theme().metrics.float_size) / 2.,
+            )
+            .constrain_to(ctx.screen_rect())
+            .show(ctx, |ui| {
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.search)
+                        .hint_text("Search actions or shortcuts"),
+                );
+                egui::ScrollArea::vertical()
+                    .max_height(340.)
+                    .show(ui, |ui| {
+                        for (id, k) in draft.iter_mut() {
+                            if !format!("{id} {k}")
+                                .to_lowercase()
+                                .contains(&self.search.to_lowercase())
+                            {
+                                continue;
+                            }
+                            ui.push_id(id, |ui| {
+                                ui.horizontal(|ui| {
+                                    ui.add_sized([180., 22.], egui::Label::new(id));
+                                    ui.add(egui::TextEdit::singleline(k).desired_width(115.));
+                                    if ui.button("Clear").clicked() {
+                                        k.clear()
+                                    }
+                                });
                             });
-                        });
+                        }
+                    });
+                ui.label(&self.error);
+                ui.horizontal(|ui| {
+                    if ui.button("Reset all").clicked() {
+                        *draft = defaults()
+                    }
+                    if ui.button("Apply").clicked() {
+                        match validate(draft).and_then(|()| save(draft).map_err(|e| e.to_string()))
+                        {
+                            Ok(()) => {
+                                self.keys = draft.clone();
+                                close = true
+                            }
+                            Err(e) => self.error = e,
+                        }
+                    }
+                    if ui.button("Cancel").clicked() {
+                        close = true
                     }
                 });
-            ui.label(&self.error);
-            ui.horizontal(|ui| {
-                if ui.button("Reset all").clicked() {
-                    *draft = defaults()
-                }
-                if ui.button("Apply").clicked() {
-                    match validate(draft).and_then(|()| save(draft).map_err(|e| e.to_string())) {
-                        Ok(()) => {
-                            self.keys = draft.clone();
-                            close = true
-                        }
-                        Err(e) => self.error = e,
-                    }
-                }
-                if ui.button("Cancel").clicked() {
-                    close = true
-                }
             });
-        });
-        if close {
+        if close || !visible {
             self.draft = None
         }
     }

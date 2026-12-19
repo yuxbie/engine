@@ -114,12 +114,25 @@ impl StudioApp {
         }
         self.session.prune();
         dock::sync_scripts(&mut self.dock, &self.session.open_scripts);
-        dock::documents::navigate(
-            ctx,
-            &mut self.dock,
-            &mut self.session,
-            self.dialog.is_none() && self.settings.is_none(),
-        );
+        let modal = self.dialog.is_some()
+            || self.settings.is_some()
+            || self.picker.open
+            || self.bindings.is_open();
+        if modal
+            && !ctx.memory(|m| m.any_popup_open())
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
+        {
+            if self.picker.open {
+                self.picker.open = false;
+            } else if self.bindings.is_open() {
+                self.bindings.cancel();
+            } else if self.settings.is_some() {
+                self.settings = None;
+            } else {
+                self.dialog = None;
+            }
+        }
+        dock::documents::navigate(ctx, &mut self.dock, &mut self.session, !modal);
         // Idle costs nothing: Play, the Stats overlay and live pointers ask for repaints; a still
         // frame renders once and then waits for input.
         if self.session.is_playing() {
@@ -139,12 +152,20 @@ impl StudioApp {
         ctx.data_mut(|d| {
             d.insert_temp(egui::Id::new("shortcut_labels"), self.bindings.keys.clone())
         });
-        triggered.extend(handle_shortcuts(ctx, &actions, &self.bindings.keys));
+        if !modal {
+            triggered.extend(handle_shortcuts(ctx, &actions, &self.bindings.keys));
+        }
         let state = |id: &str| actions.state(id);
         let t = config::theme();
         let (c, m) = (&t.colors, &t.metrics);
         let margin = |v: [f32; 2]| Margin::symmetric(v[0], v[1]);
         let title = self.session.title();
+        if self.persist_layout {
+            let caption = format!("{title} — {}", crate::WINDOW_TITLE);
+            if ctx.input(|i| i.viewport().title.as_deref() != Some(&caption)) {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Title(caption));
+            }
+        }
 
         TopBottomPanel::top("menu")
             .frame(
@@ -208,6 +229,7 @@ impl StudioApp {
             });
 
         self.commands.show(ctx, &mut self.session);
+        dock::constrain(&mut self.dock, ctx.screen_rect());
         CentralPanel::default()
             .frame(Frame::none().fill(rgb(c.bg)))
             .show(ctx, |ui| {
@@ -225,7 +247,7 @@ impl StudioApp {
                     .show_add_buttons(!viewer.session.open_scripts.is_empty())
                     .show_add_popup(true)
                     .show_window_close_buttons(true)
-                    .show_window_collapse_buttons(false)
+                    .show_window_collapse_buttons(true)
                     .window_bounds(ui.ctx().screen_rect())
                     .show_inside(ui, &mut viewer);
             });
