@@ -460,6 +460,24 @@ impl DataModel {
                 _ => Ok(()),
             };
         }
+        self.write_value(id, name, value, false)
+    }
+    /// Writes computed properties without granting scripts write access.
+    pub fn set_runtime_property(
+        &mut self,
+        id: InstanceId,
+        name: &str,
+        value: Variant,
+    ) -> Result<()> {
+        self.write_value(id, name, value, true)
+    }
+    fn write_value(
+        &mut self,
+        id: InstanceId,
+        name: &str,
+        value: Variant,
+        internal: bool,
+    ) -> Result<()> {
         let class = self.class(id).ok_or(DomError::Missing(id))?.to_owned();
         let (_, member) = self
             .db
@@ -468,7 +486,7 @@ impl DataModel {
         let MemberKind::Property { ty, read_only, .. } = &member.kind else {
             return Err(DomError::UnknownMember(name.to_owned(), class));
         };
-        if *read_only {
+        if *read_only && !internal {
             return Err(DomError::ReadOnly(name.to_owned()));
         }
         let value = coerce(name, ty, value)?;

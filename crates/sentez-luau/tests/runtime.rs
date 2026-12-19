@@ -377,3 +377,50 @@ fn collision_groups_saved_in_the_place_are_loaded_into_play() {
     let out: Vec<_> = log.lines().into_iter().map(|l| l.text).collect();
     assert_eq!(out[0], "true false", "{out:?}");
 }
+
+#[test]
+fn player_lifecycle() {
+    let (rt, log) = rt();
+    rt.run_source(r#"
+local ps = game:GetService('Players')
+local s=Instance.new('SpawnLocation', workspace)
+s.Position=Vector3.new(12,5,4)
+ps.PlayerAdded:Connect(function(p)
+print('added',ps.LocalPlayer==p,ps.RespawnTime)
+p.CharacterAdded:Connect(function(c) print('spawn',c.PrimaryPart.Position.X,c:FindFirstChildOfClass('ForceField')~=nil) end)
+p.CharacterRemoving:Connect(function() print('remove') end)
+end)
+ps.PlayerRemoving:Connect(function() print('left') end)
+"#,"test",None).unwrap();
+    rt.run_scripts();
+    rt.run_source("game.Players.LocalPlayer:LoadCharacter()", "test", None)
+        .unwrap();
+    rt.shutdown();
+    assert_eq!(
+        log.lines().into_iter().map(|l| l.text).collect::<Vec<_>>(),
+        [
+            "added true 5",
+            "spawn 12 true",
+            "remove",
+            "spawn 12 true",
+            "remove",
+            "left"
+        ]
+    );
+}
+#[test]
+fn manual_spawn() {
+    let (rt, log) = rt();
+    rt.run_source(
+        "game:GetService('Players').CharacterAutoLoads=false",
+        "test",
+        None,
+    )
+    .unwrap();
+    rt.run_scripts();
+    rt.run_source("local p=game.Players.LocalPlayer; print(p.Character);p:LoadCharacter();print(p.Character.PrimaryPart.Position.Y)","test",None).unwrap();
+    assert_eq!(
+        log.lines().into_iter().map(|l| l.text).collect::<Vec<_>>(),
+        ["nil", "10"]
+    );
+}
