@@ -12,7 +12,7 @@ Legend: ✅ done and tested · 🟡 partial · ⬜ planned. Measured with `sente
 | M1 | wgpu renderer (depth buffer, PBR materials with CC0 pack, shadows, sky/atmosphere, MSAA, transparency, Neon/Glass), egui_wgpu viewport | ✅ | `sentez_render::gpu`, see docs/RENDERER.md. Verified on lavapipe (headless + real window); not on a hardware GPU. Not in scope yet: clouds, water, light grid, HSR, occlusion |
 | M2 | `.rbxl/.rbxm/.rbxlx` import, Rojo-style project folders, path-based Instance refs in `.snplace` | ⬜ | file formats only, no network |
 | M3 | Physics (rapier3d): anchoring, collisions, `Touched`, joints/constraints, `Raycast`, spatial queries, collision groups | ✅ | `crates/sentez-physics`, checklist below |
-| M4 | Players, Character, Humanoid (own controller), Camera, UserInputService/ContextActionService, Animator/Motor6D, own R15/R6 default avatar | ⬜ | CC0 assets, not Roblox's |
+| M4 | Players, Character, Humanoid (own controller), Camera, UserInputService/ContextActionService, Animator/Motor6D, own R15/R6 default avatar | 🟡 | Players, avatar, Humanoid, camera, input, default controls and obby done (GAPS §C, CHARACTER.md); Animator/AnimationTrack/Animate still open |
 | M5 | Client/Server VMs, RemoteEvent/RemoteFunction, replication filtering; then UDP networking for dedicated servers | ⬜ | |
 | M6 | GUI: ScreenGui/Frame/TextLabel/ImageLabel/Buttons, UILayouts, Billboard/SurfaceGui | ⬜ | |
 | M7 | TweenService, audio (Sound/SoundService), local DataStores, HttpService, ParticleEmitter, Terrain, Lighting effects | ⬜ | |
@@ -114,4 +114,4 @@ Up to about 500 simultaneously awake dynamic parts the step fits a 60 fps frame 
 
 ## Phase 1 (UI), Phase 2 (M4 player/character/camera) and Phase 3
 
-UI 4.1–4.4 implemented; live input feel and the reference screenshot sweep remain unverified. See `UI-PARITY.md` for the tested scope and `GAPS.md` C–E for future work. M4 is separate.
+UI 4.1–4.4 implemented; live input feel and the reference screenshot sweep remain unverified. See `UI-PARITY.md` for the tested scope and `GAPS.md` C–E for future work. M4 status: see GAPS §C.

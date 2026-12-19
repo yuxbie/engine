@@ -39,13 +39,24 @@ Roblox asset downloads for the template textures (Baseplate `Texture`, proprieta
 | Streaming, client/server VMs, networking | open | M5 |
 | Plugin host (Studio plugin API), Studio MCP, file sync (Rojo-like), project folders | open | M8/M2 |
 
-## C. Player, character, camera, input, animation (Phase 2 in the task)
+## C. Player, character, camera, input, animation
 
-All **open**. Nothing of M4 exists yet: `Players.LocalPlayer`, Character loading, `Humanoid` controller,
-`PlayerModule`/`Animate` default scripts, `StarterPlayer` behaviour, CameraType modes, `UserInputService`,
-`ContextActionService`, `Mouse`, ProximityPrompt/ClickDetector, Animator/AnimationTrack/Motor6D animation,
-Animation Editor (`anim_editor/*`, 30 files in the reference), Rig Builder (`char_builder.rs`),
-3D import (glTF/OBJ/FBX, `asset_manager/*`, skinned meshes), example game templates, customisation guide.
+M4 first part is implemented in the embedded `data/gameplay/*.luau` modules and `sentez-runtime`; CI runs every test on each commit. Live keyboard and mouse feel is unverified (headless input only).
+
+| Item | Status | Evidence / note |
+|---|---|---|
+| `Players`, `LocalPlayer`, PlayerAdded/Removing, CharacterAdded/Removing, `LoadCharacter`, `SpawnLocation` (Neutral, TeamColor, Duration, ForceField), `RespawnTime`, `CharacterAutoLoads` | **done** | `data/gameplay/players.luau`, `sentez-runtime/tests/character.rs` |
+| Original default avatar from data, StarterPlayer / StarterCharacter script cloning | **done** | `data/gameplay/avatar.luau`: 15 visible block parts, no remote appearance; CharacterAppearance beyond basics open |
+| `Humanoid` controller on Rapier (WalkSpeed, JumpHeight/JumpPower, Health, states, `StateChanged`, `Died`, `MoveTo`, `TakeDamage`, `Sit`, `PlatformStand`, `AutoRotate`) | **done** | `data/gameplay/humanoid.luau`, `movement.luau`; tests in `sentez-luau/tests/runtime.rs`. Kinematic model pivots, not full dynamic joint response. Climbing and Swimming are explicit states only, no automatic ladder or water detection |
+| Camera (`CameraType`, follow camera, zoom, obstruction, `CameraSubject`, `FieldOfView`, projection helpers) | **done** | `data/gameplay/camera.luau`; Edit-mode FOV not driven from the instance |
+| `UserInputService`, `ContextActionService`, `Mouse`, `ClickDetector`, `ProximityPrompt` | **partial** | Prompts support immediate interaction only (no hold duration UI); no touch or gamepad |
+| Default controls replaceable from StarterPlayerScripts | **done** | `data/gameplay/controls.luau` |
+| Obby example and headless end-to-end test | **done** | `examples/obby`, `shots/m4-obby.png`, `character.rs` |
+| Explorer / Properties for new classes | **done** | read-access filtering, icon coverage test over eleven gameplay classes |
+| Animator / AnimationTrack / Animate, own animation set | open | next turn; the avatar is unanimated |
+| Animation Editor (`anim_editor/*`), Rig Builder (`char_builder.rs`) | open | |
+| 3D import (glTF/OBJ/FBX, `asset_manager/*`, skinned meshes) | open | |
+| Example game templates, customisation guide | open | |
 
 ## D. Editor UI
 
