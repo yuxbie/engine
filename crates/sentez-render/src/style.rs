@@ -16,6 +16,10 @@ pub struct LightingStyle {
 pub struct SelectionStyle {
     pub outline: [u8; 3],
     pub outline_width: f32,
+    pub fill: f32,
+    pub rear: f32,
+    pub hover: f32,
+    pub aggregate: f32,
 }
 #[derive(Deserialize, Clone)]
 pub struct CameraStyle {

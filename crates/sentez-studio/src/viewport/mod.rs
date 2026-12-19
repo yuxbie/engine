@@ -93,15 +93,10 @@ impl Viewport {
         self.perf.playing = playing;
         self.perf.selected = s.selection.len();
         self.perf.gpu_path = self.gpu.is_some();
-        let outline = !s.selection.is_empty();
+        let plan = outline::Plan::new(&s.dm.borrow(), scene, &s.selection);
+        let outline = !plan.ids.is_empty();
         match &mut self.gpu {
-            Some(gpu) => gpu.paint(
-                &painter,
-                rect,
-                &self.scene_cache.view(),
-                &camera,
-                &s.selection,
-            ),
+            Some(gpu) => gpu.paint(&painter, rect, &self.scene_cache.view(), &camera, &plan.ids),
             None => self
                 .scene_texture
                 .paint(&painter, rect, &self.scene_cache.view(), &camera),
@@ -131,9 +126,12 @@ impl Viewport {
             camera: &camera,
             rect,
         };
-        if outline {
-            outline::paint(&painter, &view, self.scene_cache.scene(), &s.selection);
-        }
+        let hover = resp
+            .hover_pos()
+            .filter(|_| !playing && !ui.input(|i| i.pointer.any_down()))
+            .and_then(|p| pick(scene, view.ray(p)))
+            .map(|(id, _)| id);
+        plan.paint(&painter, &view, scene, hover);
         let over_gizmo =
             self.flag.is_none() && self.tool.show(ui, &resp, &painter, &view, s, scene);
 

@@ -77,7 +77,18 @@ impl Headless {
         width: u32,
         height: u32,
     ) -> Image {
-        self.renderer.render(scene, camera, width, height);
+        self.selection_image(scene, camera, width, height, &[])
+    }
+    pub fn selection_image(
+        &mut self,
+        scene: &Scene,
+        camera: &Camera,
+        width: u32,
+        height: u32,
+        ids: &[sentez_types::InstanceId],
+    ) -> Image {
+        self.renderer
+            .render_selection(scene, camera, width, height, ids);
         let texture = self.renderer.output_texture().expect("rendered");
         let row = (width * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
         let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {

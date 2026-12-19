@@ -643,3 +643,27 @@ fn sky_property_capture() {
         "face properties must affect output"
     );
 }
+#[test]
+fn selection_pair() {
+    let Some(mut gpu) = headless("High") else {
+        return;
+    };
+    let scene = pbr_scene();
+    let cam = camera();
+    let a = gpu.render_image(&scene, &cam, W, H);
+    let b = gpu.selection_image(&scene, &cam, W, H, &[InstanceId(5), InstanceId(6)]);
+    let c = gpu.selection_image(&scene, &cam, W, H, &[InstanceId(5), InstanceId(7)]);
+    let diff = a
+        .rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(b.rgba.as_chunks::<4>().0.iter())
+        .filter(|(l, r)| l != r)
+        .count();
+    println!("{}: {diff} changed pixels", gpu.adapter_name);
+    assert!(diff > 0);
+    assert!(b.rgba != c.rgba);
+    save("selection-off", &a, None);
+    save("selection-on", &b, None);
+}

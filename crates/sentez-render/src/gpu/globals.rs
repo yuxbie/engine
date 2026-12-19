@@ -137,7 +137,7 @@ pub fn build(f: &FrameInputs) -> Globals {
         sel_color: match f.outline {
             Some(c) => {
                 let k = |v: f32| v.clamp(0.0, 1.0).powf(2.2);
-                [k(c[0]), k(c[1]), k(c[2]), 0.55]
+                [k(c[0]), k(c[1]), k(c[2]), crate::style().selection.fill]
             }
             None => [0.0; 4],
         },

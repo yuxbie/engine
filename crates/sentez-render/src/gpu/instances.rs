@@ -34,11 +34,6 @@ pub struct Batches {
     pub bounds: Vec<(Vec3, f32)>,
 }
 
-/// Slot the part will occupy in its shape group once all opaque parts are collected.
-fn opaque_slots(opaque: &[Vec<Instance>; 4], shape: usize) -> usize {
-    opaque.iter().take(shape).map(|g| g.len()).sum::<usize>() + opaque[shape].len()
-}
-
 fn srgb_to_linear(c: f32) -> f32 {
     let c = c.clamp(0.0, 1.0);
     if c <= 0.04045 {
@@ -109,26 +104,24 @@ pub fn build_selected(
                 is_selected,
             ));
         } else {
-            selected.push(if is_selected {
-                Some((opaque_slots(&opaque, shape), shape))
-            } else {
-                None
-            });
+            if is_selected {
+                selected.push((opaque[shape].len(), shape));
+            }
             opaque[shape].push(inst);
         }
     }
     transparent.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut instances = Vec::new();
-    let mut outline = Vec::new();
-    for s in selected.into_iter().flatten() {
-        outline.push((s.0 as u32, s.1));
-    }
     let mut ranges = Vec::new();
     for group in &opaque {
         let start = instances.len() as u32;
         instances.extend_from_slice(group);
         ranges.push(start..instances.len() as u32);
     }
+    let mut outline: Vec<_> = selected
+        .into_iter()
+        .map(|(local, shape)| (ranges[shape].start + local as u32, shape))
+        .collect();
     let mut list = Vec::new();
     let mut casters = Vec::new();
     for (i, (_, inst, shape, casts, is_selected)) in transparent.into_iter().enumerate() {
@@ -230,5 +223,21 @@ mod tests {
         assert_eq!(i.pos_mat[3] as u32, table().index_of("Neon"));
         assert!((i.color[0] - ((0.5f32 + 0.055) / 1.055).powf(2.4)).abs() < 1e-6);
         assert_eq!(i.m0[3], 2.0);
+    }
+
+    #[test]
+    fn mixed_group_indices() {
+        let s = scene(vec![
+            part(1, 1., Shape::Ball, "Plastic", 0.),
+            part(2, 2., Shape::Block, "Plastic", 0.),
+            part(3, 3., Shape::Cylinder, "Glass", 0.5),
+        ]);
+        let b = build_selected(&s, Vec3::ZERO, None, &[InstanceId(1), InstanceId(3)]);
+        let xs: Vec<_> = b
+            .selected
+            .iter()
+            .map(|(i, _)| b.instances[*i as usize].pos_mat[0])
+            .collect();
+        assert_eq!(xs, [1., 3.]);
     }
 }

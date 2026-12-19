@@ -146,7 +146,7 @@ impl GpuViewport {
             scene.key,
             view_key(camera, [size[0] as usize, size[1] as usize]),
             selection.len() as u64,
-            selection.first().map(|i| i.0).unwrap_or(0),
+            selection_key(selection),
         );
         let scale = self.renderer.scale();
         if self.drawn != Some(key) || self.texture.is_none() || scale != self.drawn_scale {
@@ -163,4 +163,19 @@ impl GpuViewport {
             painter.image(id, rect, uv, Color32::WHITE);
         }
     }
+}
+
+fn selection_key(ids: &[sentez_types::InstanceId]) -> u64 {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut h = DefaultHasher::new();
+    ids.hash(&mut h);
+    h.finish()
+}
+#[test]
+fn changed_secondary_selection() {
+    use sentez_types::InstanceId as Id;
+    assert_ne!(
+        selection_key(&[Id(1), Id(2)]),
+        selection_key(&[Id(1), Id(3)])
+    );
 }

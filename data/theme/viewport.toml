@@ -10,8 +10,12 @@ diffuse = 0.62
 night_ambient = 0.18
 
 [selection]
-outline = [13, 153, 255]   # Studio's selection blue
-outline_width = 2.0
+outline = [25, 153, 255]   # Studio's selection blue
+outline_width = 2.5
+fill = 0.095
+rear = 0.34
+hover = 0.48
+aggregate = 0.65
 
 [mesh]
 cylinder_segments = 24
