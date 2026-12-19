@@ -27,13 +27,8 @@ function methods.Player.LoadCharacter(p)
     remove(p)
     local s = spawnFor(p)
     local cf = s and s.CFrame * CFrame.new(0,s.Size.Y/2+3,0) or CFrame.new(0,10,0)
-    local c = Instance.new('Model')
+    local c,h = engine.avatar(cf)
     c.Name = p.Name
-    local root = Instance.new('Part',c)
-    root.Name = 'HumanoidRootPart'
-    root.CFrame = cf
-    c.PrimaryPart = root
-    local h = Instance.new('Humanoid',c)
     c.Parent = workspace
     p.Character = c
     if s and s.Duration > 0 then
@@ -48,6 +43,8 @@ function methods.Player.LoadCharacter(p)
         end
     end)
     engine.fire(p,'CharacterAdded',c)
+    engine.scripts(c)
+    engine.fire(p,'CharacterAppearanceLoaded',c)
 end
 methods.Player.LoadCharacterAsync = methods.Player.LoadCharacter
 function engine.join()
@@ -58,6 +55,7 @@ function engine.join()
     player.Parent = players
     engine.set(players,'LocalPlayer',player)
     engine.fire(players,'PlayerAdded',player)
+    engine.playerScripts(player)
     if players.CharacterAutoLoads and not player.Character then player:LoadCharacter() end
 end
 function engine.leave()

@@ -424,3 +424,40 @@ fn manual_spawn() {
         ["nil", "10"]
     );
 }
+#[test]
+fn original_avatar_and_starter_copies() {
+    let (rt, log) = rt();
+    rt.run_source(
+        r#"
+local sp=game:GetService('StarterPlayer')
+for _,folder in {sp.StarterPlayerScripts,sp.StarterCharacterScripts} do
+local script=Instance.new('LocalScript',folder)
+script.Source='print(script.Parent.ClassName)'
+end
+"#,
+        "test",
+        None,
+    )
+    .unwrap();
+    rt.run_scripts();
+    rt.run_source(
+        r#"
+local p=game.Players.LocalPlayer
+local c=p.Character
+print(c.Humanoid.Animator.ClassName,c.Head.Motor6D.Part0.Name,p:HasAppearanceLoaded())
+p:LoadCharacter()
+"#,
+        "test",
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        log.lines().into_iter().map(|l| l.text).collect::<Vec<_>>(),
+        [
+            "PlayerScripts",
+            "Model",
+            "Animator UpperTorso true",
+            "Model"
+        ]
+    );
+}

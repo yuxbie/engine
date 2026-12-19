@@ -43,10 +43,22 @@ pub fn install(lua: &Lua, shared: &Rc<Shared>, prelude: &Table) -> mlua::Result<
             },
         )?,
     )?;
+    engine.set(
+        "run",
+        lua.create_function(|lua, (o, source): (UserDataRef<InstanceRef>, String)| {
+            let name = o.shared.dm.borrow().full_name(o.id);
+            let f = crate::runtime::compile(lua, &o.shared, &source, &name, Some(o.id))?;
+            crate::scheduler::resume(lua, &o.shared, lua.create_thread(f)?, ());
+            Ok(())
+        })?,
+    )?;
     let methods = prelude.get::<Table>("methods")?;
     lua.load(include_str!("../../../data/gameplay/players.luau"))
         .set_name("=players")
         .call::<()>((engine.clone(), methods))?;
+    lua.load(include_str!("../../../data/gameplay/avatar.luau"))
+        .set_name("=avatar")
+        .call::<()>((engine.clone(), prelude.get::<Table>("methods")?))?;
     lua.set_named_registry_value("gameplay", engine)
 }
 pub fn invoke(lua: &Lua, shared: &Shared, name: &str) {
