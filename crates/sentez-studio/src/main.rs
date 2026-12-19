@@ -15,6 +15,7 @@ mod gpu_viewport;
 mod panels;
 mod parenting;
 mod perf;
+mod project_folder;
 mod scene_texture;
 mod scene_update;
 mod script_editor;
@@ -81,7 +82,7 @@ fn main() -> eframe::Result<()> {
         options,
         Box::new(move |cc| {
             ui::install(&cc.egui_ctx);
-            let mut app = app::StudioApp::new(open.clone()).with_persistent_layout();
+            let mut app = app::StudioApp::launch(open.clone()).with_persistent_layout();
             if let Some(state) = cc.wgpu_render_state.clone() {
                 app.attach_gpu(state);
             }

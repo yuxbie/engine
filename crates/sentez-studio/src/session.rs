@@ -61,7 +61,7 @@ impl EditorSession {
         Self::with_model(dm, None)
     }
 
-    fn with_model(dm: DataModel, path: Option<PathBuf>) -> Self {
+    pub(crate) fn with_model(dm: DataModel, path: Option<PathBuf>) -> Self {
         let log = OutputLog::default();
         Self {
             dm: Rc::new(RefCell::new(dm)),
@@ -95,6 +95,7 @@ impl EditorSession {
 
     // ---- files -------------------------------------------------------------------------
 
+    #[cfg(test)]
     pub fn new_place(&mut self, t: &sentez_project::templates::Template) {
         match sentez_project::templates::instantiate(sentez_reflection::embedded(), t) {
             Ok(dm) => {
@@ -124,6 +125,10 @@ impl EditorSession {
     }
 
     pub fn save_to(&mut self, path: PathBuf) {
+        if self.is_playing() {
+            self.error("Stop Play before saving");
+            return;
+        }
         match sentez_project::place::save(&self.dm.borrow(), &path) {
             Ok(()) => {
                 self.info(format!("Saved {}", path.display()));

@@ -38,8 +38,18 @@ pub struct StudioApp {
 }
 
 impl StudioApp {
+    pub fn launch(open: Option<PathBuf>) -> Self {
+        let mut app = Self::from_session(crate::template_picker::empty(), None);
+        app.picker.home = true;
+        if let Some(p) = open {
+            app.picker.load(&mut app.session, p);
+        }
+        app
+    }
     pub fn new(open: Option<PathBuf>) -> Self {
-        let mut session = EditorSession::new();
+        Self::from_session(EditorSession::new(), open)
+    }
+    fn from_session(mut session: EditorSession, open: Option<PathBuf>) -> Self {
         if let Some(p) = open {
             session.open(p);
         }
@@ -96,6 +106,10 @@ impl StudioApp {
 
     /// One editor frame: chrome, docked panels, dialogs, then the actions they requested.
     pub fn ui(&mut self, ctx: &egui::Context) {
+        if self.picker.home {
+            self.picker.show(ctx, &mut self.session);
+            return;
+        }
         let frame_started = std::time::Instant::now();
         let since_last = self
             .last_frame
