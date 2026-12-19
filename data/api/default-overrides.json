@@ -1,5 +1,7 @@
 {
   "_comment": "Defaults the rbx-dom dump omits (it records zero values). class -> property -> value.",
+  "Players": { "CharacterAutoLoads": true, "RespawnTime": 5 },
+  "SpawnLocation": { "Enabled": true, "Neutral": true, "Duration": 10 },
   "WeldConstraint": { "Enabled": true },
   "NoCollisionConstraint": { "Enabled": true }
 }

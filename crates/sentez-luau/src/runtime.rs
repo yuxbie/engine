@@ -106,6 +106,7 @@ impl LuauRuntime {
         let prelude: Table = lua.load(PRELUDE).set_name("=prelude").call(native)?;
         lua.set_named_registry_value("sentez.prelude", prelude.clone())?;
         globals::install(&lua, &shared, &prelude)?;
+        crate::gameplay::install(&lua, &shared, &prelude)?;
         Ok(Self { lua, shared })
     }
 
@@ -195,6 +196,10 @@ impl LuauRuntime {
         for (id, name, src) in jobs {
             let _ = self.run_source(&src, &name, Some(id));
         }
+        if self.mode() == RunMode::Play {
+            crate::gameplay::invoke(&self.lua, &self.shared, "join");
+            self.pump();
+        }
         n
     }
 
@@ -229,6 +234,7 @@ impl LuauRuntime {
 
     /// Drops every pending task and connection. Call when Play stops.
     pub fn shutdown(&self) {
+        crate::gameplay::invoke(&self.lua, &self.shared, "leave");
         self.shared.scheduler.borrow_mut().clear();
         self.shared.render_steps.borrow_mut().clear();
         self.shared.signals.borrow_mut().clear();
