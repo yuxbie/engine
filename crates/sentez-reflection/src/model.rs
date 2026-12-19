@@ -28,6 +28,7 @@ pub enum MemberKind {
         ty: ValueType,
         read_only: bool,
         can_save: bool,
+        studio_readable: bool,
         category: String,
     },
     Function {

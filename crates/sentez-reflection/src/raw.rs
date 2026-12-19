@@ -60,6 +60,8 @@ pub struct RawSerialization {
 
 #[derive(Deserialize)]
 pub struct RawMember {
+    #[serde(rename = "Security", default)]
+    pub security: serde_json::Value,
     #[serde(rename = "MemberType")]
     pub member_type: String,
     #[serde(rename = "Name")]
