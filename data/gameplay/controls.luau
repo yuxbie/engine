@@ -2,7 +2,7 @@ local module={}
 function module.start(p,scripts,engine)
     module.camera(engine)
     if scripts:FindFirstChild('ControlScript') or scripts:FindFirstChild('PlayerScriptsLoader') then return end
-    local cas=game:GetService('ContextActionService')
+    local cas=game:GetService('@{api_ContextActionService}')
     local held={}
     local active=false
     local K=Enum.KeyCode
@@ -12,13 +12,13 @@ function module.start(p,scripts,engine)
         active=true
         return Enum.ContextActionResult.Pass
     end
-    cas:BindActionAtPriority('SentezMovement',handle,false,1000,K.W,K.A,K.S,K.D,K.Space,K.LeftShift)
-    game:GetService('RunService').PreSimulation:Connect(function()
+    cas:BindActionAtPriority('SentezMovement',handle,false,1000,K['@{key_forward}'],K['@{key_left}'],K['@{key_back}'],K['@{key_right}'],K['@{key_jump}'],K['@{key_slow}'])
+    game:GetService('@{api_RunService}').PreSimulation:Connect(function()
         if not active or not p.Character then return end
-        local h=p.Character:FindFirstChildOfClass('Humanoid')
+        local h=p.Character:FindFirstChildOfClass('@{api_Humanoid}')
         if not h then return end
-        local x=(held.D or 0)-(held.A or 0)
-        local z=(held.S or 0)-(held.W or 0)
+        local x=(held['@{key_right}'] or 0)-(held['@{key_left}'] or 0)
+        local z=(held['@{key_back}'] or 0)-(held['@{key_forward}'] or 0)
         local v=Vector3.new(x,0,z)
         local camera=workspace.CurrentCamera
         if camera then
@@ -27,9 +27,9 @@ function module.start(p,scripts,engine)
             if forward.Magnitude>.001 then v=camera.CFrame.RightVector*x-forward.Unit*z end
         end
         if v.Magnitude>0 then v=v.Unit end
-        h:Move(v*(held.LeftShift==1 and .5 or 1))
-        if held.Space==1 then h.Jump=true end
-        active=v.Magnitude>0 or held.Space==1
+        h:Move(v*(held['@{key_slow}']==1 and .5 or 1))
+        if held['@{key_jump}']==1 then h.Jump=true end
+        active=v.Magnitude>0 or held['@{key_jump}']==1
     end)
 end
 function module.camera(engine)
@@ -42,13 +42,13 @@ function engine.view(w,h,dx,dy,wheel)
     pitch=math.clamp(pitch+dy*.005,-1.35,1.45)
     zoom=math.clamp(zoom*math.exp(-wheel*.003),2,100)
     local cam=workspace.CurrentCamera
-    if cam then engine.set(cam,'ViewportSize',Vector2.new(width,height)) end
+    if cam then engine.set(cam,'@{api_ViewportSize}',Vector2.new(width,height)) end
 end
 function engine.camera(c,h)
     local cam=workspace.CurrentCamera
-    if not cam then cam=Instance.new('Camera',workspace);workspace.CurrentCamera=cam end
+    if not cam then cam=Instance.new('@{api_Camera}',workspace);workspace.CurrentCamera=cam end
     engine.view(width,height,0,0,0)
-    if not engine.assigned(cam,'CameraType') then cam.CameraType=Enum.CameraType.Custom end
+    if not engine.assigned(cam,'@{api_CameraType}') then cam.CameraType=Enum.CameraType.Custom end
     cam.CameraSubject=h
     local params=RaycastParams.new()
     params.FilterDescendantsInstances={c}
@@ -61,8 +61,8 @@ function engine.camera(c,h)
         if kind=='Scriptable' or kind=='Fixed' then return end
         local subject=current.CameraSubject
         if not subject then return end
-        local part=subject:IsA('Humanoid') and subject.RootPart or subject
-        if not part:IsA('BasePart') then return end
+        local part=subject:IsA('@{api_Humanoid}') and subject.RootPart or subject
+        if not part:IsA('@{api_BasePart}') then return end
         local target=part.Position+V(0,1.5,0)
         local alpha=1-math.exp(-22*dt)
         focus=focus and (focus-target).Magnitude<zoom and focus:Lerp(target,alpha) or target
@@ -79,7 +79,7 @@ function engine.camera(c,h)
         current.CFrame=CFrame.lookAt(focus+arm,focus)
     end
     update(0)
-    local conn=game:GetService('RunService').RenderStepped:Connect(update)
+    local conn=game:GetService('@{api_RunService}').RenderStepped:Connect(update)
     return function() conn:Disconnect() end
 end
 end

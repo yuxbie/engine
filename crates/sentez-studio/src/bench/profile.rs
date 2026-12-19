@@ -24,7 +24,10 @@ fn studio_profile() {
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
-                        egui::vec2(350., 650.),
+                        egui::vec2(
+                            sentez_render::ui_data::BENCH_PANEL_X,
+                            sentez_render::ui_data::BENCH_PANEL_Y,
+                        ),
                     )),
                     ..Default::default()
                 },

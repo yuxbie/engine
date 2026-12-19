@@ -18,7 +18,12 @@ fn ambient_at(dir_y: f32) -> vec3<f32> {
 // Reflection lookup: rough surfaces fall back to the smooth ambient gradient.
 fn sky_blur(dir: vec3<f32>, rough: f32) -> vec3<f32> {
     let k = clamp(rough * 1.5 - 0.15, 0.0, 1.0);
-    return mix(sky_radiance(dir), ambient_at(dir.y) * 1.2, k);
+    var light=sky_radiance(dir);
+    if g.sky_zenith.w>0.0 {
+        let lookup=face((g.sky_rotation*vec4<f32>(dir,0.0)).xyz,rough*f32(textureNumLevels(images)-1u));
+        if lookup.a>0.01 {light=mix(light,lookup.rgb*(0.12+g.to_sun.w),lookup.a);}
+    }
+    return mix(light, ambient_at(dir.y) * 1.2, k);
 }
 
 fn fog_color(dir: vec3<f32>) -> vec3<f32> {

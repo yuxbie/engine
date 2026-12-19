@@ -23,6 +23,7 @@ impl Ema {
 pub struct Perf {
     pub show: bool,
     pub frame: Ema,
+    pub history: std::collections::VecDeque<f32>,
     pub ui: Ema,
     pub extract: Ema,
     pub step: Ema,
@@ -55,6 +56,13 @@ fn count(n: u64) -> String {
 }
 
 impl Perf {
+    pub fn sample(&mut self, ms: f32) {
+        if self.history.len() == 120 {
+            self.history.pop_front();
+        }
+        self.history.push_back(ms);
+        self.frame.push(ms);
+    }
     pub fn fps(&self) -> f32 {
         let ms = self.frame.get();
         if ms > 0.0 {
@@ -145,6 +153,15 @@ impl Perf {
 mod tests {
     use super::*;
 
+    #[test]
+    fn history_is_bounded() {
+        let mut p = Perf::default();
+        for i in 0..150 {
+            p.sample(i as f32);
+        }
+        assert_eq!(p.history.len(), 120);
+        assert_eq!(p.history[0], 30.);
+    }
     #[test]
     fn ema_seeds_then_smooths() {
         let mut e = Ema::default();

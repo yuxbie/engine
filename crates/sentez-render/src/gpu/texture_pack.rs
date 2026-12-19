@@ -235,7 +235,7 @@ pub fn downsample(data: &[u8], size: u32, channels: usize) -> Vec<u8> {
     downsample_kind(data, size, channels, false)
 }
 
-fn downsample_kind(data: &[u8], size: u32, channels: usize, srgb_rgb: bool) -> Vec<u8> {
+pub(super) fn downsample_kind(data: &[u8], size: u32, channels: usize, srgb_rgb: bool) -> Vec<u8> {
     let half = (size / 2).max(1) as usize;
     let size = size as usize;
     let lut = srgb_lut();

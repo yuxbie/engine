@@ -47,7 +47,7 @@ impl Explorer {
             (
                 i.pointer.interact_pos(),
                 i.pointer.any_released() || !i.pointer.any_down(),
-                i.key_pressed(egui::Key::Escape),
+                i.key_pressed(sentez_render::ui_data::TREE_CANCEL),
             )
         });
         if escape {
@@ -87,9 +87,15 @@ impl Explorer {
         let edge = config::explorer().auto_scroll_edge;
         let view = ui.clip_rect();
         if pos.y < view.min.y + edge {
-            ui.scroll_with_delta(egui::vec2(0.0, 8.0));
+            ui.scroll_with_delta(egui::vec2(
+                sentez_render::ui_data::TREE_SCROLL_UP_X,
+                sentez_render::ui_data::TREE_SCROLL_UP_Y,
+            ));
         } else if pos.y > view.max.y - edge {
-            ui.scroll_with_delta(egui::vec2(0.0, -8.0));
+            ui.scroll_with_delta(egui::vec2(
+                sentez_render::ui_data::TREE_SCROLL_DOWN_X,
+                sentez_render::ui_data::TREE_SCROLL_DOWN_Y,
+            ));
         }
         let label = if dragged.len() == 1 {
             s.dm.borrow().name(dragged[0]).to_owned()

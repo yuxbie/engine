@@ -84,7 +84,11 @@ fn main() -> eframe::Result<()> {
         options,
         Box::new(move |cc| {
             ui::install(&cc.egui_ctx);
-            let mut app = app::StudioApp::launch(open.clone()).with_persistent_layout();
+            let mut app = if std::env::var_os("SENTEZ_WINDOW_BENCH").is_some() {
+                bench::window::app()
+            } else {
+                app::StudioApp::launch(open.clone()).with_persistent_layout()
+            };
             if let Some(state) = cc.wgpu_render_state.clone() {
                 app.attach_gpu(state);
             }

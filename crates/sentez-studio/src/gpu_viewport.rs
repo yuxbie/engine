@@ -16,13 +16,13 @@ pub struct GpuViewport {
     renderer: GpuRenderer,
     texture: Option<egui::TextureId>,
     generation: u64,
-    drawn: Option<(u64, u64, u64, u64)>,
+    selected: Vec<sentez_types::InstanceId>,
+    drawn: Option<(u64, u64)>,
     report: AdapterReport,
-    /// Render scale below 1.0 while the user is dragging the camera (dynamic resolution).
-    drag_scale: f32,
+    pose: Option<u64>,
     dynamic: bool,
     base_scale: f32,
-    last_frame: Option<std::time::Instant>,
+    last_motion: Option<std::time::Instant>,
     drawn_scale: f32,
 }
 
@@ -43,12 +43,13 @@ impl GpuViewport {
             renderer,
             texture: None,
             generation: u64::MAX,
+            selected: Vec::new(),
             drawn: None,
             report,
-            drag_scale: settings.render_scale,
+            pose: None,
             dynamic: settings.dynamic_resolution,
             base_scale: settings.render_scale,
-            last_frame: None,
+            last_motion: None,
             drawn_scale: settings.render_scale,
         }
     }
@@ -63,7 +64,7 @@ impl GpuViewport {
         self.base_scale = settings.render_scale;
         self.dynamic = settings.dynamic_resolution;
         if !self.dynamic {
-            self.drag_scale = self.base_scale;
+            self.last_motion = None;
             self.renderer.set_scale(self.base_scale);
             self.drawn = None;
         }
@@ -93,32 +94,23 @@ impl GpuViewport {
         self.generation = self.renderer.generation();
     }
 
-    /// Dynamic resolution: 0.6x while the camera moves, then back to the base scale.
-    fn update_scale(&mut self, dragging: bool, ctx: &egui::Context) {
-        let now = std::time::Instant::now();
-        let since = self
-            .last_frame
-            .replace(now)
-            .map(|t| now.duration_since(t).as_secs_f32())
-            .unwrap_or(0.016);
-        let target = if dragging && self.dynamic {
-            self.base_scale * 0.6
-        } else {
-            self.base_scale
-        };
-        let step = if dragging {
-            1.0
-        } else {
-            (since / 0.15).min(0.5)
-        };
-        let next = self.drag_scale + (target - self.drag_scale) * step;
-        if (next - self.renderer.scale()).abs() > 0.01 || (next - self.drag_scale).abs() > 0.05 {
-            self.renderer.set_scale(next);
+    fn update_scale(&mut self, moving: bool, ctx: &egui::Context) {
+        let style = &sentez_render::style().render;
+        let settle = std::time::Duration::from_millis(style.settle_ms);
+        if moving && self.dynamic {
+            self.last_motion = Some(std::time::Instant::now());
         }
-        self.drag_scale = next;
-        if dragging || (next - self.base_scale).abs() > 0.001 {
-            ctx.request_repaint();
-        }
+        let remaining = self
+            .last_motion
+            .and_then(|t| settle.checked_sub(t.elapsed()));
+        let factor = match remaining.filter(|_| self.dynamic) {
+            Some(wait) => {
+                ctx.request_repaint_after(wait);
+                style.draft_scale
+            }
+            None => 1.,
+        };
+        self.renderer.set_scale(self.base_scale * factor);
     }
 
     /// Resolves so the next paint draws even if nothing changed (Play mode, animation).
@@ -139,19 +131,23 @@ impl GpuViewport {
             ((rect.width() * ppp).round() as u32).max(1),
             ((rect.height() * ppp).round() as u32).max(1),
         ];
-        let dragging =
-            painter.ctx().input(|i| i.pointer.any_down()) && painter.ctx().is_using_pointer();
-        self.update_scale(dragging, painter.ctx());
+        let pose = view_key(camera, [0, 0]);
+        let moving = self.pose.replace(pose).is_some_and(|old| old != pose);
+        self.update_scale(moving, painter.ctx());
         let key = (
             scene.key,
             view_key(camera, [size[0] as usize, size[1] as usize]),
-            selection.len() as u64,
-            selection.first().map(|i| i.0).unwrap_or(0),
         );
         let scale = self.renderer.scale();
-        if self.drawn != Some(key) || self.texture.is_none() || scale != self.drawn_scale {
+        if selection != self.selected
+            || self.drawn != Some(key)
+            || self.texture.is_none()
+            || scale != self.drawn_scale
+        {
             self.renderer
                 .render_selection(scene.scene, camera, size[0], size[1], selection);
+            self.selected.clear();
+            self.selected.extend_from_slice(selection);
             self.drawn = Some(key);
             self.drawn_scale = scale;
         }

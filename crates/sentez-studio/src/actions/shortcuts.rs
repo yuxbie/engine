@@ -4,15 +4,10 @@ use crate::config;
 use egui::{Key, KeyboardShortcut, Modifiers};
 
 fn key_for(name: &str) -> Option<Key> {
-    Some(match name {
-        "Del" => Key::Delete,
-        "=" => Key::Equals,
-        "-" => Key::Minus,
-        "[" => Key::OpenBracket,
-        "]" => Key::CloseBracket,
-        "/" => Key::Slash,
-        other => Key::from_name(other)?,
-    })
+    let alias = sentez_render::ui_data::ALIASES
+        .iter()
+        .find(|(label, _)| *label == name);
+    alias.map(|(_, key)| *key).or_else(|| Key::from_name(name))
 }
 
 /// `"Ctrl+Shift+S"` → shortcut. `Ctrl` maps to the platform command key.

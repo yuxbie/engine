@@ -1,4 +1,5 @@
 mod browser;
+mod thumbnails;
 use browser::L;
 pub(super) struct AssetPath(pub String);
 mod files;
@@ -8,6 +9,7 @@ use sentez_types::Variant;
 use std::{fs, io};
 #[derive(Default)]
 pub struct Assets {
+    worker: Option<thumbnails::Worker>,
     query: String,
     thumbs: std::collections::HashMap<String, Option<egui::TextureHandle>>,
     filter: usize,
@@ -24,12 +26,6 @@ pub struct Assets {
     list: Vec<String>,
     preview: Option<egui::TextureHandle>,
     confirm: bool,
-}
-fn bytes(s: &EditorSession, id: &str) -> Option<Vec<u8>> {
-    if let Some(b) = sentez_render::BUILTINS.iter().find(|x| x.0 == id) {
-        return Some(b.2.to_vec());
-    }
-    fs::read(path(&root(s)?, id)?).ok()
 }
 impl Assets {
     pub(super) fn import_file(&mut self, s: &mut EditorSession) {
@@ -59,6 +55,7 @@ impl Assets {
         }
     }
     fn refresh(&mut self, s: &EditorSession) {
+        self.worker = None;
         self.thumbs.clear();
         self.usages.clear();
         self.list = entries(s);
@@ -79,6 +76,15 @@ impl Assets {
     pub fn show(&mut self, ui: &mut egui::Ui, s: &mut EditorSession) {
         if self.epoch != s.documents.epoch || self.list.is_empty() {
             self.refresh(s);
+        }
+        if let Some(worker) = &self.worker {
+            while let Ok((id, image)) = worker.replies.try_recv() {
+                let handle = thumbnails::upload(ui.ctx(), &id, image);
+                if id == self.selected {
+                    self.preview = handle.clone();
+                }
+                self.thumbs.insert(id, handle);
+            }
         }
         if self.zoom == 0. {
             self.zoom = L.initial;

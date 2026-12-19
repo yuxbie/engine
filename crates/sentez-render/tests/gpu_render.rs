@@ -643,3 +643,24 @@ fn sky_property_capture() {
         "face properties must affect output"
     );
 }
+
+#[test]
+fn exposure_and_global_shadows_reach_the_gpu() {
+    let Some(mut gpu) = headless("High") else {
+        return;
+    };
+    let mut scene = pbr_scene();
+    let cam = camera();
+    scene.sky_settings.lighting.shadows = Some(false);
+    let a = gpu.render_image(&scene, &cam, W, H);
+    assert!(!gpu.renderer.stats().shadow_drawn);
+    scene.sky_settings.lighting.exposure = Some(-2.);
+    let b = gpu.render_image(&scene, &cam, W, H);
+    assert!(luma(px(&b, 4, 4)) < luma(px(&a, 4, 4)));
+    scene.sky_settings.lighting.shadows = Some(true);
+    gpu.render_blocking(&scene, &cam, W, H);
+    assert!(gpu.renderer.stats().shadow_drawn);
+    assert!(!gpu.renderer.stats().shadow_cached);
+    gpu.render_blocking(&scene, &cam, W, H);
+    assert!(gpu.renderer.stats().shadow_cached);
+}

@@ -3,7 +3,7 @@
 
 use super::frame::{encode, tally, FramePlan};
 use super::globals::{build as build_globals, FrameInputs};
-use super::instances::build_selected as build_batches_selected;
+use super::instances::Scratch;
 use super::resources::{QualityBound, Resources};
 use super::settings::{config, default_level, QualityLevel};
 
@@ -36,6 +36,9 @@ pub struct GpuRenderer {
     timer: Option<GpuTimer>,
     stats: FrameStats,
     /// Signature of the last shadow map: scene content, sun direction, quality and framing.
+    scratch: Scratch,
+    visible: Vec<usize>,
+    uploaded: Vec<u8>,
     shadow_signature: u64,
     /// Bumped whenever `render` submits work, so the UI knows when to repaint.
     frame_serial: u64,
@@ -47,7 +50,7 @@ fn shadow_signature(
     scene: &Scene,
     to_sun: Vec3,
     level: &QualityLevel,
-    light_matrix: Mat4,
+    light_matrix: [Mat4; 2],
     bounds: &[(Vec3, f32)],
 ) -> u64 {
     use std::hash::{Hash, Hasher};
@@ -60,6 +63,12 @@ fn shadow_signature(
         for v in [c.x, c.y, c.z, s.x, s.y, s.z, p.transparency, p.reflectance] {
             v.to_bits().hash(&mut h);
         }
+        (p.shape as u8).hash(&mut h);
+        p.cframe
+            .rotation
+            .to_cols_array()
+            .map(f32::to_bits)
+            .hash(&mut h);
         p.material.hash(&mut h);
     }
     for v in to_sun.to_array() {
@@ -67,7 +76,7 @@ fn shadow_signature(
     }
     level.shadow_map.hash(&mut h);
     level.pcf_radius.to_bits().hash(&mut h);
-    for v in light_matrix.to_cols_array() {
+    for v in light_matrix.iter().flat_map(Mat4::to_cols_array) {
         v.to_bits().hash(&mut h);
     }
     for (c, r) in bounds {
@@ -110,6 +119,9 @@ impl GpuRenderer {
             quality,
             targets: None,
             generation: 0,
+            scratch: Scratch::default(),
+            visible: Vec::new(),
+            uploaded: Vec::new(),
             shadow_signature: u64::MAX,
             frame_serial: 0,
             scale: 1.0,
@@ -141,6 +153,7 @@ impl GpuRenderer {
             return;
         }
         self.quality = QualityBound::new(&self.device, &self.res, level, self.max_msaa);
+        self.shadow_signature = u64::MAX;
         self.targets = None;
         self.generation += 1;
     }
@@ -180,7 +193,7 @@ impl GpuRenderer {
         if stale {
             self.targets = Some(Targets::new(
                 &self.device,
-                &self.res.layouts.post,
+                self.res.layouts.post(self.quality.samples),
                 &self.res.globals,
                 &self.res.post_sampler,
                 size,
@@ -215,20 +228,30 @@ impl GpuRenderer {
         let aspect = size.0 as f32 / size.1 as f32;
         let frustum = Frustum::for_camera(camera, aspect);
         let proj_scale = (size.1 as f32 * 0.5) / (camera.fov_degrees.to_radians() * 0.5).tan();
-        let (visible, cull_stats) = cull::visible(&scene.parts, &frustum, camera.eye, proj_scale);
-        let batches = build_batches_selected(scene, camera.eye, Some(&visible), selection);
+        let cull_stats = cull::visible_into(
+            &scene.parts,
+            &frustum,
+            camera.eye,
+            proj_scale,
+            &mut self.visible,
+        );
+        let batches = self
+            .scratch
+            .prepare(scene, camera.eye, Some(&self.visible), selection);
         self.res
             .ensure_instances(&self.device, batches.instances.len());
-        if !batches.instances.is_empty() {
-            self.queue.write_buffer(
-                &self.res.instances,
-                0,
-                bytemuck::cast_slice(&batches.instances),
-            );
+        let bytes = bytemuck::cast_slice(&batches.instances);
+        if let Some(offset) = dirty_offset(&self.uploaded, bytes) {
+            self.queue
+                .write_buffer(&self.res.instances, offset as u64, &bytes[offset..]);
+            self.uploaded.truncate(offset);
+            self.uploaded.extend_from_slice(&bytes[offset..]);
         }
         let to_sun = (-scene.light_dir).normalize();
         let distance = config().atmosphere.shadow_distance;
-        let shadows = to_sun.y > 0.02 && !batches.instances.is_empty();
+        let shadows = scene.sky_settings.lighting.shadows.unwrap_or(true)
+            && to_sun.y > 0.02
+            && !batches.instances.is_empty();
         let (light_matrix, texel_world) = if shadows {
             let focus: Vec3 = camera.eye + camera.forward() * (distance * 0.4);
             let f = fit(
@@ -242,12 +265,25 @@ impl GpuRenderer {
         } else {
             (Mat4::IDENTITY, 1.0)
         };
+        let near = distance * self.quality.level.near_fraction;
+        let near_matrix = if shadows && near > 0. {
+            fit(
+                to_sun,
+                camera.eye + camera.forward() * (near * 0.4),
+                near,
+                self.quality.level.shadow_map,
+                &batches.bounds,
+            )
+            .matrix
+        } else {
+            light_matrix
+        };
         let signature = if shadows {
             shadow_signature(
                 scene,
                 to_sun,
                 &self.quality.level,
-                light_matrix,
+                [light_matrix, near_matrix],
                 &batches.bounds,
             )
         } else {
@@ -262,6 +298,7 @@ impl GpuRenderer {
             size,
             level: &self.quality.level,
             light_matrix,
+            near_matrix,
             texel_world,
             shadows,
             outline: (!selection.is_empty()).then_some(outline_color()),
@@ -272,10 +309,15 @@ impl GpuRenderer {
         let recording = std::time::Instant::now();
         let targets = self.targets.as_ref().expect("targets were just created");
         let plan = FramePlan {
+            effects: globals.post[3] > 0.
+                || globals.screen[1] > 0.
+                || globals.rays[0] > 0.
+                || globals.dof[2] > 0.
+                || globals.dof[3] > 0.,
             res: &self.res,
             quality: &self.quality,
             targets,
-            batches: &batches,
+            batches,
             shadows,
             draw_shadows,
             outline: !selection.is_empty(),
@@ -303,4 +345,30 @@ impl GpuRenderer {
             gpu: self.timer.as_ref().and_then(|t| t.last()),
         };
     }
+}
+
+fn dirty_offset(old: &[u8], new: &[u8]) -> Option<usize> {
+    if old.starts_with(new) {
+        return None;
+    }
+    // Growth can replace the entire GPU buffer.
+    if new.len() > old.len() {
+        return Some(0);
+    }
+    let stride = super::instances::INSTANCE_STRIDE as usize;
+    old.chunks_exact(stride)
+        .zip(new.chunks_exact(stride))
+        .position(|(a, b)| a != b)
+        .map(|n| n * stride)
+}
+#[test]
+fn unchanged_instance_prefix_is_not_uploaded() {
+    let n = super::instances::INSTANCE_STRIDE as usize;
+    let mut bytes = vec![0; n * 2];
+    let prior = bytes.clone();
+    assert_eq!(dirty_offset(&prior, &bytes), None);
+    assert_eq!(dirty_offset(&prior, &bytes[..n]), None);
+    bytes[n + 1] = 1;
+    assert_eq!(dirty_offset(&prior, &bytes), Some(n));
+    assert_eq!(dirty_offset(&prior[..n], &bytes), Some(0));
 }

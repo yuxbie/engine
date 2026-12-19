@@ -15,7 +15,7 @@ impl Images {
                 height: SIDE,
                 depth_or_array_layers: 8,
             },
-            mip_level_count: 1,
+            mip_level_count: SIDE.ilog2() + 1,
             sample_count: 1,
             dimension: TextureDimension::D2,
             format: TextureFormat::Rgba8UnormSrgb,
@@ -38,7 +38,7 @@ impl Images {
             return;
         }
         for (i, id) in s.images.iter().enumerate() {
-            let bytes = load(s, id).unwrap_or_else(|| {
+            let mut bytes = load(s, id).unwrap_or_else(|| {
                 let pixel = match id.as_str() {
                     "builtin://sky/clear" => [0, 0, 0, 1],
                     "builtin://sky/clouds" | "" if i < 6 => [0, 0, 0, 0],
@@ -48,29 +48,36 @@ impl Images {
                 };
                 pixel.repeat((SIDE * SIDE) as usize)
             });
-            queue.write_texture(
-                ImageCopyTexture {
-                    texture: &self.texture,
-                    mip_level: 0,
-                    origin: Origin3d {
-                        x: 0,
-                        y: 0,
-                        z: i as u32,
+            let mut size = SIDE;
+            for mip in 0..=SIDE.ilog2() {
+                queue.write_texture(
+                    ImageCopyTexture {
+                        texture: &self.texture,
+                        mip_level: mip,
+                        origin: Origin3d {
+                            x: 0,
+                            y: 0,
+                            z: i as u32,
+                        },
+                        aspect: TextureAspect::All,
                     },
-                    aspect: TextureAspect::All,
-                },
-                &bytes,
-                ImageDataLayout {
-                    offset: 0,
-                    bytes_per_row: Some(4 * SIDE),
-                    rows_per_image: Some(SIDE),
-                },
-                Extent3d {
-                    width: SIDE,
-                    height: SIDE,
-                    depth_or_array_layers: 1,
-                },
-            );
+                    &bytes,
+                    ImageDataLayout {
+                        offset: 0,
+                        bytes_per_row: Some(4 * size),
+                        rows_per_image: Some(size),
+                    },
+                    Extent3d {
+                        width: size,
+                        height: size,
+                        depth_or_array_layers: 1,
+                    },
+                );
+                if size > 1 {
+                    bytes = super::texture_pack::downsample_kind(&bytes, size, 4, true);
+                    size /= 2;
+                }
+            }
         }
         self.last = Some(s.clone());
     }

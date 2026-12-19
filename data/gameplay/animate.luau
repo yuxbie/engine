@@ -1,5 +1,5 @@
 -- Public locomotion state for character cosmetics; no animation assets required.
-local humanoid=script.Parent:FindFirstChildOfClass('Humanoid')
+local humanoid=script.Parent:FindFirstChildOfClass('@{api_Humanoid}')
 if humanoid then
     local function sync(state)
         script:SetAttribute('LocomotionState',state.Name)

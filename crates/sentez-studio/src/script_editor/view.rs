@@ -256,12 +256,7 @@ impl Frame<'_> {
                 );
             };
             for (a, b) in self.found {
-                span(
-                    painter,
-                    *a,
-                    *b,
-                    Color32::from_rgba_unmultiplied(220, 170, 60, 70),
-                );
+                span(painter, *a, *b, sentez_render::ui_data::MATCH_COLOR);
             }
             for c in &self.buf.cursors {
                 let (a, b) = c.range();
@@ -284,7 +279,10 @@ impl Frame<'_> {
             if self.folded.contains(&line) {
                 let x = text_x + galley.size().x + 6.0;
                 painter.rect_stroke(
-                    Rect::from_min_size(Pos2::new(x, y + 3.0), Vec2::new(22.0, m.line_h - 6.0)),
+                    Rect::from_min_size(
+                        Pos2::new(x, y + 3.0),
+                        Vec2::new(sentez_render::ui_data::SCRIPT_GUTTER_X, m.line_h - 6.0),
+                    ),
                     3.0,
                     Stroke::new(1.0_f32, rgb(col.gutter)),
                 );

@@ -30,14 +30,23 @@ impl eframe::App for Player {
                         (i.key_down(p) as i32 - i.key_down(n) as i32) as f32
                     };
                     (
-                        ax(egui::Key::W, egui::Key::S),
-                        ax(egui::Key::D, egui::Key::A),
-                        ax(egui::Key::E, egui::Key::Q),
+                        ax(
+                            sentez_render::ui_data::PLAYER_FORWARD,
+                            sentez_render::ui_data::PLAYER_BACK,
+                        ),
+                        ax(
+                            sentez_render::ui_data::PLAYER_RIGHT,
+                            sentez_render::ui_data::PLAYER_LEFT,
+                        ),
+                        ax(
+                            sentez_render::ui_data::PLAYER_ASCEND,
+                            sentez_render::ui_data::PLAYER_DESCEND,
+                        ),
                         i.modifiers.shift,
                     )
                 });
                 self.camera.fly(Vec3::new(right, up, fwd), dt, fast);
-                if ctx.input(|i| i.key_pressed(egui::Key::F9)) {
+                if ctx.input(|i| i.key_pressed(sentez_render::ui_data::PLAYER_STATS)) {
                     self.console = !self.console;
                 }
                 let scene = sentez_render::extract(&self.game.dm.borrow());
@@ -54,7 +63,11 @@ impl eframe::App for Player {
                             .join("\n")
                     });
                     painter.text(
-                        resp.rect.left_top() + egui::vec2(8.0, 8.0),
+                        resp.rect.left_top()
+                            + egui::vec2(
+                                sentez_render::ui_data::PLAYER_STATS_OFFSET_X,
+                                sentez_render::ui_data::PLAYER_STATS_OFFSET_Y,
+                            ),
                         egui::Align2::LEFT_TOP,
                         text,
                         egui::FontId::monospace(12.0),

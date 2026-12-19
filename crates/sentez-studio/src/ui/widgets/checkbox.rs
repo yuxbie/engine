@@ -46,16 +46,34 @@ pub fn checkbox(ui: &mut Ui, rect: Rect, state: CheckState, enabled: bool) -> Re
     match state {
         CheckState::On => {
             let pts = [
-                m + Vec2::new(-4.0, 0.0),
-                m + Vec2::new(-1.0, 3.0),
-                m + Vec2::new(4.5, -3.5),
+                m + Vec2::new(
+                    sentez_render::ui_data::CHECK_START_X,
+                    sentez_render::ui_data::CHECK_START_Y,
+                ),
+                m + Vec2::new(
+                    sentez_render::ui_data::CHECK_JOINT_X,
+                    sentez_render::ui_data::CHECK_JOINT_Y,
+                ),
+                m + Vec2::new(
+                    sentez_render::ui_data::CHECK_END_X,
+                    sentez_render::ui_data::CHECK_END_Y,
+                ),
             ];
             p.line_segment([pts[0], pts[1]], Stroke::new(1.8_f32, ink));
             p.line_segment([pts[1], pts[2]], Stroke::new(1.8_f32, ink));
         }
         CheckState::Mixed => {
             p.line_segment(
-                [m + Vec2::new(-4.0, 0.0), m + Vec2::new(4.0, 0.0)],
+                [
+                    m + Vec2::new(
+                        sentez_render::ui_data::MIXED_LEFT_X,
+                        sentez_render::ui_data::MIXED_LEFT_Y,
+                    ),
+                    m + Vec2::new(
+                        sentez_render::ui_data::MIXED_RIGHT_X,
+                        sentez_render::ui_data::MIXED_RIGHT_Y,
+                    ),
+                ],
                 Stroke::new(1.8_f32, ink),
             );
         }

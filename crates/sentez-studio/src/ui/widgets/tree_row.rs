@@ -39,7 +39,10 @@ pub fn tree_row(ui: &mut Ui, spec: &TreeRowSpec) -> TreeRowResponse {
         painter.rect_filled(rect, 0.0, rgb(c.hover_bg));
     }
     let x = rect.min.x + 4.0 + spec.depth as f32 * config::explorer().indent;
-    let arrow = Rect::from_min_size(egui::pos2(x, rect.min.y), Vec2::new(14.0, rect.height()));
+    let arrow = Rect::from_min_size(
+        egui::pos2(x, rect.min.y),
+        Vec2::new(sentez_render::ui_data::TREE_EXPANDER_X, rect.height()),
+    );
     if spec.has_children {
         icons::paint(
             &painter,

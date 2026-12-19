@@ -35,6 +35,13 @@ roughness = 0.4
 tile_studs = 0.0
 emissive = 2.6
 
+[material.Water]
+kind = "glass"
+roughness = 0.12
+reflectance = 0.55
+tile_studs = 0.0
+casts_shadow = false
+
 [material.Glass]
 kind = "glass"
 roughness = 0.04
@@ -200,4 +207,4 @@ tile_studs = 4.0
 
 [alias]
 Air = "Plastic"
-Water = "Plastic"
+

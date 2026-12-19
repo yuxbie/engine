@@ -2,6 +2,7 @@
 
 mod camera_input;
 pub(crate) mod camera_sync;
+mod capture;
 mod outline;
 mod play_input;
 mod stats_overlay;
@@ -24,10 +25,13 @@ pub struct Viewport {
     pub flag: Option<&'static str>,
     pub grid: bool,
     pub camera: Camera,
+    pub(crate) capture: capture::Capture,
+    motion: camera_input::Motion,
     scene_texture: SceneTexture,
     scene_cache: SceneCache,
     gpu: Option<GpuViewport>,
     tool: TransformTool,
+    highlight: outline::Highlight,
     camera_sync: CameraSync,
     game_view: Camera,
     pub perf: Perf,
@@ -59,7 +63,17 @@ impl Viewport {
             .as_ref()
             .filter(|play| play.runtime.mode() == sentez_luau::RunMode::Play);
         if let Some(play) = client.filter(|p| !p.paused) {
-            play_input::update(ui, &resp, &play.runtime);
+            let (visible, mode) = play.runtime.cursor().unwrap_or((true, String::new()));
+            let drag = self.capture.update(&resp, Some(&mode));
+            if !visible && resp.hovered() {
+                ui.ctx().set_cursor_icon(egui::CursorIcon::None);
+            }
+            play_input::update(
+                ui,
+                &resp,
+                &play.runtime,
+                self.capture.active() || drag.is_some(),
+            );
         }
         let game_view = client.is_some();
         if game_view {
@@ -67,7 +81,8 @@ impl Viewport {
                 self.game_view = cam;
             }
         } else {
-            camera_input::update(ui, &resp, &mut self.camera, s);
+            let drag = self.capture.update(&resp, None);
+            self.motion.update(ui, &resp, &mut self.camera, s, drag);
             self.camera_sync
                 .sync(&mut s.dm.borrow_mut(), &mut self.camera);
         }
@@ -91,13 +106,22 @@ impl Viewport {
         self.perf.selected = s.selection.len();
         self.perf.gpu_path = self.gpu.is_some();
         let outline = !s.selection.is_empty();
+        self.highlight.sync(s, scene, self.scene_cache.view().key);
+        let view = View {
+            camera: &camera,
+            rect,
+        };
+        let pointer = resp
+            .hover_pos()
+            .filter(|_| !playing && !ui.input(|i| i.pointer.any_down()));
+        self.highlight.hover(scene, &view, pointer);
         match &mut self.gpu {
             Some(gpu) => gpu.paint(
                 &painter,
                 rect,
                 &self.scene_cache.view(),
                 &camera,
-                &s.selection,
+                &self.highlight.ids,
             ),
             None => self
                 .scene_texture
@@ -112,7 +136,9 @@ impl Viewport {
                 ui.visuals().weak_text_color(),
             );
         }
-        if self.flag.is_some() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+        if self.flag.is_some()
+            && ui.input(|i| i.key_pressed(sentez_render::ui_data::VIEWPORT_CANCEL))
+        {
             self.flag = None;
         }
         if let Some(prop) = self.flag {
@@ -124,13 +150,8 @@ impl Viewport {
                 ui.visuals().strong_text_color(),
             );
         }
-        let view = View {
-            camera: &camera,
-            rect,
-        };
-        if outline {
-            outline::paint(&painter, &view, self.scene_cache.scene(), &s.selection);
-        }
+        self.highlight
+            .paint(&painter, &view, scene, s, self.gpu.is_some());
         let over_gizmo =
             self.flag.is_none() && self.tool.show(ui, &resp, &painter, &view, s, scene);
 

@@ -6,6 +6,9 @@ use std::sync::OnceLock;
 #[derive(Deserialize, Clone, Debug, PartialEq)]
 pub struct QualityLevel {
     pub name: String,
+    pub near_fraction: f32,
+    pub occlusion: f32,
+    pub contact: f32,
     pub msaa: u32,
     pub shadow_map: u32,
     pub pcf_radius: f32,
@@ -22,6 +25,9 @@ pub struct MeshDetail {
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct Atmosphere {
+    pub density_scale: f32,
+    pub softness_scale: f32,
+    pub reference_height: f32,
     pub fog_density: f32,
     pub exposure: f32,
     pub bloom_strength: f32,

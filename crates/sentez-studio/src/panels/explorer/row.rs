@@ -111,7 +111,10 @@ impl Explorer {
         );
         let edit = ui.put(
             edit_rect,
-            TextEdit::singleline(text).margin(Vec2::new(2.0, 0.0)),
+            TextEdit::singleline(text).margin(Vec2::new(
+                sentez_render::ui_data::TREE_INPUT_PADDING_X,
+                sentez_render::ui_data::TREE_INPUT_PADDING_Y,
+            )),
         );
         if *fresh {
             edit.request_focus();
@@ -127,8 +130,8 @@ impl Explorer {
         }
         let (enter, esc) = ui.input(|i| {
             (
-                i.key_pressed(egui::Key::Enter),
-                i.key_pressed(egui::Key::Escape),
+                i.key_pressed(sentez_render::ui_data::TREE_ACCEPT),
+                i.key_pressed(sentez_render::ui_data::TREE_CANCEL),
             )
         });
         let id = *id;

@@ -167,7 +167,14 @@ pub fn value(
             } else {
                 CheckState::Off
             };
-            let inset = Rect::from_min_max(rect.min + Vec2::new(6.0, 0.0), rect.max);
+            let inset = Rect::from_min_max(
+                rect.min
+                    + Vec2::new(
+                        sentez_render::ui_data::PROPERTY_INSET_X,
+                        sentez_render::ui_data::PROPERTY_INSET_Y,
+                    ),
+                rect.max,
+            );
             checkbox(ui, inset, state, enabled)
                 .clicked()
                 .then_some(Edit::Whole(Variant::Bool(mixed || !*b)))
@@ -248,7 +255,14 @@ pub fn value(
                 enabled,
             )
             .map(|v| Edit::Whole(Variant::Color3(Color3::new(v[0], v[1], v[2]))));
-            let text_rect = Rect::from_min_max(rect.min + Vec2::new(24.0, 0.0), rect.max);
+            let text_rect = Rect::from_min_max(
+                rect.min
+                    + Vec2::new(
+                        sentez_render::ui_data::PROPERTY_TEXT_X,
+                        sentez_render::ui_data::PROPERTY_TEXT_Y,
+                    ),
+                rect.max,
+            );
             picked.or_else(|| compound_cell(ui, id, rect, row, text_rect))
         }
         (Variant::Enum(e), ValueCategory::Enum) => enum_dropdown(ui, id, rect, row, e),

@@ -85,8 +85,9 @@ impl RenderSettings {
         base: &sentez_render::gpu::QualityLevel,
         software: bool,
     ) -> sentez_render::gpu::QualityLevel {
-        let mut level = base.clone();
-        level.name = self.level_name(software).to_string();
+        let mut level = sentez_render::gpu::level(self.level_name(software))
+            .unwrap_or(base)
+            .clone();
         match self.shadow_map.as_str() {
             "512" => level.shadow_map = 512,
             "1024" => level.shadow_map = 1024,
@@ -146,6 +147,10 @@ mod tests {
         let s = RenderSettings::default();
         assert_eq!(s.level_name(false), "High");
         assert_eq!(s.level_name(true), "Low");
+        assert_eq!(
+            s.level(sentez_render::gpu::default_level(), true),
+            *sentez_render::gpu::level("Low").unwrap()
+        );
         let explicit = RenderSettings {
             quality: "Ultra".into(),
             ..RenderSettings::default()

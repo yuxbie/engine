@@ -48,7 +48,10 @@ pub fn menu_row(
     if checked {
         let icon = egui::Rect::from_center_size(
             egui::pos2(rect.min.x + 12.0, rect.center().y),
-            egui::vec2(14.0, 14.0),
+            egui::vec2(
+                sentez_render::ui_data::MENU_GLYPH_X,
+                sentez_render::ui_data::MENU_GLYPH_Y,
+            ),
         );
         icons::paint(painter, icon, "check", color);
     }
@@ -143,7 +146,9 @@ fn items(ui: &mut Ui, list: &[MenuItem], state: ActionStateFn, out: &mut Option<
                 label,
                 &ui.ctx()
                     .data(|d| {
-                        d.get_temp::<crate::shortcuts::Keys>(egui::Id::new("shortcut_labels"))
+                        d.get_temp::<std::sync::Arc<crate::shortcuts::Keys>>(egui::Id::new(
+                            "shortcut_labels",
+                        ))
                     })
                     .and_then(|m| m.get(action).cloned())
                     .or_else(|| item.shortcut.clone())

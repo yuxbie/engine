@@ -208,6 +208,7 @@ action = "view.focus"
 
 [[menu.item]]
 label = "Render Stats"
+shortcut = "F7"
 action = "view.stats"
 
 [[menu.item]]

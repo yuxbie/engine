@@ -178,19 +178,19 @@ impl Explorer {
         }
         let pressed = |k| ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, k));
         let shift_pressed = |k| ui.input_mut(|i| i.consume_key(egui::Modifiers::SHIFT, k));
-        if pressed(egui::Key::F2) {
+        if pressed(sentez_render::ui_data::TREE_RENAME) {
             if let Some(id) = s.primary() {
                 out.push(TreeAction::StartRename(id));
             }
             return;
         }
         let navs = [
-            (egui::Key::ArrowUp, keys::Nav::Up),
-            (egui::Key::ArrowDown, keys::Nav::Down),
-            (egui::Key::ArrowLeft, keys::Nav::Left),
-            (egui::Key::ArrowRight, keys::Nav::Right),
-            (egui::Key::Home, keys::Nav::Home),
-            (egui::Key::End, keys::Nav::End),
+            (sentez_render::ui_data::TREE_ARROWUP, keys::Nav::Up),
+            (sentez_render::ui_data::TREE_ARROWDOWN, keys::Nav::Down),
+            (sentez_render::ui_data::TREE_ARROWLEFT, keys::Nav::Left),
+            (sentez_render::ui_data::TREE_ARROWRIGHT, keys::Nav::Right),
+            (sentez_render::ui_data::TREE_HOME, keys::Nav::Home),
+            (sentez_render::ui_data::TREE_END, keys::Nav::End),
         ];
         for (key, nav) in navs {
             let extend = shift_pressed(key);

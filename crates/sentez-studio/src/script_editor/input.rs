@@ -76,10 +76,12 @@ fn key_event(
 ) {
     if popup_open {
         let k = match key {
-            Key::ArrowUp => Some(CompletionKey::Up),
-            Key::ArrowDown => Some(CompletionKey::Down),
-            Key::Enter | Key::Tab => Some(CompletionKey::Accept),
-            Key::Escape => Some(CompletionKey::Close),
+            sentez_render::ui_data::SCRIPT_ARROWUP => Some(CompletionKey::Up),
+            sentez_render::ui_data::SCRIPT_ARROWDOWN => Some(CompletionKey::Down),
+            sentez_render::ui_data::SCRIPT_ACCEPT | sentez_render::ui_data::SCRIPT_TAB => {
+                Some(CompletionKey::Accept)
+            }
+            sentez_render::ui_data::SCRIPT_CANCEL => Some(CompletionKey::Close),
             _ => None,
         };
         if k.is_some() {
@@ -93,8 +95,10 @@ fn key_event(
         out.moved = true;
     };
     match key {
-        Key::ArrowLeft => motion(if cmd { Motion::WordLeft } else { Motion::Left }, buf, out),
-        Key::ArrowRight => motion(
+        sentez_render::ui_data::SCRIPT_ARROWLEFT => {
+            motion(if cmd { Motion::WordLeft } else { Motion::Left }, buf, out)
+        }
+        sentez_render::ui_data::SCRIPT_ARROWRIGHT => motion(
             if cmd {
                 Motion::WordRight
             } else {
@@ -103,56 +107,60 @@ fn key_event(
             buf,
             out,
         ),
-        Key::ArrowUp if m.alt => {
+        sentez_render::ui_data::SCRIPT_ARROWUP if m.alt => {
             super::actions::move_lines(buf, true);
             out.edited = true;
         }
-        Key::ArrowDown if m.alt => {
+        sentez_render::ui_data::SCRIPT_ARROWDOWN if m.alt => {
             super::actions::move_lines(buf, false);
             out.edited = true;
         }
-        Key::ArrowUp => motion(Motion::Up, buf, out),
-        Key::ArrowDown => motion(Motion::Down, buf, out),
-        Key::Home => motion(if cmd { Motion::DocStart } else { Motion::Home }, buf, out),
-        Key::End => motion(if cmd { Motion::DocEnd } else { Motion::End }, buf, out),
-        Key::PageUp => motion(Motion::PageUp(page), buf, out),
-        Key::PageDown => motion(Motion::PageDown(page), buf, out),
-        Key::Enter => {
+        sentez_render::ui_data::SCRIPT_ARROWUP => motion(Motion::Up, buf, out),
+        sentez_render::ui_data::SCRIPT_ARROWDOWN => motion(Motion::Down, buf, out),
+        sentez_render::ui_data::SCRIPT_HOME => {
+            motion(if cmd { Motion::DocStart } else { Motion::Home }, buf, out)
+        }
+        sentez_render::ui_data::SCRIPT_END => {
+            motion(if cmd { Motion::DocEnd } else { Motion::End }, buf, out)
+        }
+        sentez_render::ui_data::SCRIPT_PAGEUP => motion(Motion::PageUp(page), buf, out),
+        sentez_render::ui_data::SCRIPT_PAGEDOWN => motion(Motion::PageDown(page), buf, out),
+        sentez_render::ui_data::SCRIPT_ACCEPT => {
             buf.newline();
             out.edited = true;
         }
-        Key::Backspace => {
+        sentez_render::ui_data::SCRIPT_BACKSPACE => {
             buf.backspace();
             out.edited = true;
         }
-        Key::Delete => {
+        sentez_render::ui_data::SCRIPT_DELETE => {
             buf.delete();
             out.edited = true;
         }
-        Key::Tab => {
+        sentez_render::ui_data::SCRIPT_TAB => {
             buf.tab(m.shift);
             out.edited = true;
         }
-        Key::A if cmd => {
+        sentez_render::ui_data::SCRIPT_SELECT_ALL if cmd => {
             buf.select_all();
             out.moved = true;
         }
-        Key::D if cmd => {
+        sentez_render::ui_data::SCRIPT_DUPLICATE if cmd => {
             buf.select_next_occurrence();
             out.moved = true;
         }
-        Key::Slash if cmd => {
+        sentez_render::ui_data::SCRIPT_COMMENT if cmd => {
             buf.toggle_comment();
             out.edited = true;
         }
-        Key::Z if cmd && m.shift => out.redo = true,
-        Key::Z if cmd => out.undo = true,
-        Key::Y if cmd => out.redo = true,
-        Key::F if cmd => out.open_find = Some(false),
-        Key::H if cmd => out.open_find = Some(true),
-        Key::Space if cmd => out.forced_completion = true,
-        Key::OpenBracket if cmd && m.shift => out.fold = Some(true),
-        Key::CloseBracket if cmd && m.shift => out.fold = Some(false),
+        sentez_render::ui_data::SCRIPT_UNDO if cmd && m.shift => out.redo = true,
+        sentez_render::ui_data::SCRIPT_UNDO if cmd => out.undo = true,
+        sentez_render::ui_data::SCRIPT_REDO if cmd => out.redo = true,
+        sentez_render::ui_data::SCRIPT_FIND if cmd => out.open_find = Some(false),
+        sentez_render::ui_data::SCRIPT_REPLACE if cmd => out.open_find = Some(true),
+        sentez_render::ui_data::SCRIPT_COMPLETE if cmd => out.forced_completion = true,
+        sentez_render::ui_data::SCRIPT_FOLD if cmd && m.shift => out.fold = Some(true),
+        sentez_render::ui_data::SCRIPT_UNFOLD if cmd && m.shift => out.fold = Some(false),
         _ => {}
     }
 }

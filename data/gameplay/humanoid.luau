@@ -34,7 +34,7 @@ function api.ChangeState(h,state)
     end
 end
 function api.TakeDamage(h,amount)
-    if h.Parent and h.Parent:FindFirstChildOfClass('ForceField') then return end
+    if h.Parent and h.Parent:FindFirstChildOfClass('@{api_ForceField}') then return end
     h.Health=math.clamp(h.Health-amount,0,h.MaxHealth)
 end
 function engine.watch(h,c,p)
@@ -49,9 +49,9 @@ function engine.watch(h,c,p)
         end
         if hp<=0 then h:ChangeState(states.Dead) end
     end
-    h:GetPropertyChangedSignal('Health'):Connect(update)
-    h:GetPropertyChangedSignal('MaxHealth'):Connect(update)
-    engine.set(h,'RootPart',c.PrimaryPart)
+    h:GetPropertyChangedSignal('@{api_Health}'):Connect(update)
+    h:GetPropertyChangedSignal('@{api_MaxHealth}'):Connect(update)
+    engine.set(h,'@{api_RootPart}',c.PrimaryPart)
     update()
 end
 engine.record=record

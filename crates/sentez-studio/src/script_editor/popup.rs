@@ -74,14 +74,22 @@ pub fn show_completion(
                         }
                         let (g, col) = glyph(item.kind);
                         ui.painter().text(
-                            rect.left_center() + Vec2::new(8.0, 0.0),
+                            rect.left_center()
+                                + Vec2::new(
+                                    sentez_render::ui_data::POPUP_ICON_X,
+                                    sentez_render::ui_data::POPUP_ICON_Y,
+                                ),
                             Align2::CENTER_CENTER,
                             g,
                             font.clone(),
                             rgb(col),
                         );
                         ui.painter().text(
-                            rect.left_center() + Vec2::new(20.0, 0.0),
+                            rect.left_center()
+                                + Vec2::new(
+                                    sentez_render::ui_data::POPUP_TEXT_X,
+                                    sentez_render::ui_data::POPUP_TEXT_Y,
+                                ),
                             Align2::LEFT_CENTER,
                             &item.label,
                             font.clone(),
@@ -89,7 +97,11 @@ pub fn show_completion(
                         );
                         let detail: String = item.detail.chars().take(34).collect();
                         ui.painter().text(
-                            rect.right_center() - Vec2::new(6.0, 0.0),
+                            rect.right_center()
+                                - Vec2::new(
+                                    sentez_render::ui_data::POPUP_HINT_X,
+                                    sentez_render::ui_data::POPUP_HINT_Y,
+                                ),
                             Align2::RIGHT_CENTER,
                             detail,
                             FontId::proportional(font.size - 2.0),

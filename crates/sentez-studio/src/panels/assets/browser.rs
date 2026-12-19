@@ -4,6 +4,8 @@ use egui::{Button, ScrollArea, Ui};
 pub(super) struct Layout {
     pub min: f32,
     pub max: f32,
+    pub queue_capacity: usize,
+    pub max_image_side: u32,
     pub initial: f32,
     sidebar: f32,
     details: f32,
@@ -13,7 +15,7 @@ pub(super) struct Layout {
 pub(super) static L: std::sync::LazyLock<Layout> = std::sync::LazyLock::new(|| {
     toml::from_str(include_str!("../../../../../data/theme/assets.toml")).unwrap()
 });
-fn kind(id: &str) -> usize {
+pub(super) fn kind(id: &str) -> usize {
     match id
         .rsplit('.')
         .next()
@@ -47,7 +49,15 @@ impl Assets {
         self.rename = id.rsplit('/').next().unwrap_or_default().into();
         self.confirm = false;
         self.preview = self.thumbs.get(id).cloned().flatten();
-        self.size = bytes(s, id).map(|b| b.len());
+        self.size = sentez_render::BUILTINS
+            .iter()
+            .find(|b| b.0 == id)
+            .map(|b| b.2.len())
+            .or_else(|| {
+                fs::metadata(path(&root(s)?, id)?)
+                    .ok()
+                    .map(|m| m.len() as usize)
+            });
         self.usages = uses(s, id);
     }
     fn browse(&mut self, ui: &mut Ui, s: &mut EditorSession) {
@@ -81,30 +91,32 @@ impl Assets {
                 if !ui.is_rect_visible(r) {
                     continue;
                 }
-                let texture = self.thumbs.entry(id.clone()).or_insert_with(|| {
-                    if kind(&id) != 1 {
-                        return None;
+                if kind(&id) == 1 && !self.thumbs.contains_key(&id) {
+                    if ui
+                        .ctx()
+                        .data(|d| d.get_temp::<bool>(egui::Id::new("snapshot_assets")))
+                        .unwrap_or(false)
+                    {
+                        let image = thumbnails::decode(&id, root(s).as_deref());
+                        self.thumbs
+                            .insert(id.clone(), thumbnails::upload(ui.ctx(), &id, image));
+                    } else {
+                        let worker = self
+                            .worker
+                            .get_or_insert_with(|| thumbnails::Worker::new(ui.ctx().clone()));
+                        if worker.submit(&id, root(s)) {
+                            self.thumbs.insert(id.clone(), None);
+                        }
                     }
-                    let tex = image::load_from_memory(&bytes(s, &id)?)
-                        .ok()?
-                        .thumbnail(L.max as u32, L.max as u32)
-                        .into_rgba8();
-                    Some(ui.ctx().load_texture(
-                        &id,
-                        egui::ColorImage::from_rgba_unmultiplied(
-                            [tex.width() as usize, tex.height() as usize],
-                            &tex,
-                        ),
-                        Default::default(),
-                    ))
-                });
+                }
+                let texture = self.thumbs.get(&id).and_then(Option::as_ref);
                 let v = ui.style().interact_selectable(&res, self.selected == id);
                 let p = ui.painter_at(r);
                 p.rect_filled(r, 4., v.weak_bg_fill);
                 let edge = if self.rows { r.height() } else { r.width() };
                 let img = egui::Rect::from_min_size(r.min, egui::Vec2::splat(edge)).shrink(3.);
                 if let Some(t) = texture {
-                    egui::Image::new(&*t).paint_at(ui, img);
+                    egui::Image::new(t).paint_at(ui, img);
                 } else {
                     p.text(
                         img.center(),
@@ -117,7 +129,11 @@ impl Assets {
                 let pos = if self.rows {
                     r.left_center() + egui::vec2(edge + 5., 0.)
                 } else {
-                    r.left_bottom() + egui::vec2(5., -12.)
+                    r.left_bottom()
+                        + egui::vec2(
+                            sentez_render::ui_data::ASSET_LABEL_X,
+                            sentez_render::ui_data::ASSET_LABEL_Y,
+                        )
                 };
                 p.text(
                     pos,

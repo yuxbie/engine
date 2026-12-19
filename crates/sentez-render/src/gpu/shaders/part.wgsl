@@ -111,10 +111,10 @@ fn fs_part(in: VOut) -> @location(0) vec4<f32> {
     let a = rough * rough;
     let spec_sun = ggx_d(n_dot_h, a) * smith_vis(n_dot_v, n_dot_l, a) * fresnel(f0, v_dot_h);
     let sun = g.sun_color.xyz * n_dot_l * shadow;
-    let direct = (diffuse / PI + spec_sun) * sun;
+    let direct = (diffuse * (vec3<f32>(1.0)-fresnel(f0,v_dot_h)) / PI + spec_sun) * sun;
     let r = reflect(-v, n);
     let horizon_fade = clamp(r.y * 4.0 + 1.0, 0.0, 1.0);
-    let ambient = diffuse * ambient_at(n.y) + sky_blur(r, rough) * env_brdf(f0, rough, n_dot_v) * mix(0.35, 1.0, horizon_fade);
+    let ambient = diffuse * (vec3<f32>(1.0)-fresnel(f0,n_dot_v)) * ambient_at(n.y) + sky_blur(r, rough) * env_brdf(f0, rough, n_dot_v) * mix(0.35, 1.0, horizon_fade);
 
     var rgb = direct + ambient;
     if kind == 0u && p1.y > 0.0 && has_tex {
@@ -140,7 +140,8 @@ fn fs_part(in: VOut) -> @location(0) vec4<f32> {
 
     let to_eye = in.world - g.eye.xyz;
     let dist = length(to_eye);
-    let fog = 1.0 - exp(-dist * g.eye.w);
+    let fog = 1.0 - exp(-dist * g.eye.w * max(0.0,1.0-g.tint.w*to_eye.y/max(dist,1e-4)));
     premult = mix(premult, fog_color(to_eye / max(dist, 1e-4)) * out_alpha, fog);
-    return vec4<f32>(premult, out_alpha);
+    let linear_fog = clamp((dist-g.rays.z)/max(0.001,g.rays.w-g.rays.z),0.0,1.0)*g.fog.w;
+    return vec4<f32>(mix(premult,g.fog.rgb*out_alpha,linear_fog),out_alpha);
 }

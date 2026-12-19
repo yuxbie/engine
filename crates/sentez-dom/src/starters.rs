@@ -19,7 +19,7 @@ pub static CONFIG: LazyLock<Defaults> = LazyLock::new(|| {
 });
 macro_rules! source {
     ($file:literal) => {
-        include_str!(concat!("../../../data/gameplay/", $file, ".luau"))
+        include_str!(concat!(env!("OUT_DIR"), "/", $file, ".luau"))
     };
 }
 pub fn bootstrap() -> impl Iterator<Item = (&'static str, &'static str)> {
@@ -88,4 +88,15 @@ pub fn populate(dm: &mut DataModel) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+#[test]
+fn starter_symbols_are_resolved_before_editing() {
+    for (_, source) in bootstrap().chain([
+        ("controls", source!("controls")),
+        ("animate", source!("animate")),
+    ]) {
+        assert!(!source.contains("@{"));
+        assert!(!source.trim().is_empty());
+    }
 }

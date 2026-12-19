@@ -65,8 +65,14 @@ pub fn ribbon_button(ui: &mut Ui, spec: &ButtonSpec) -> Response {
     }
     icons::paint(painter, icon_rect, spec.icon, tint);
     if spec.dropdown {
-        let arrow =
-            Rect::from_min_size(rect.right_top() + Vec2::new(-13.0, 18.0), Vec2::splat(10.0));
+        let arrow = Rect::from_min_size(
+            rect.right_top()
+                + Vec2::new(
+                    sentez_render::ui_data::RIBBON_BADGE_X,
+                    sentez_render::ui_data::RIBBON_BADGE_Y,
+                ),
+            Vec2::splat(10.0),
+        );
         icons::paint(painter, arrow, "chevron-down", rgb(c.text_dim));
     }
     painter.text(

@@ -103,6 +103,18 @@ pub fn visible(
     proj_scale: f32,
 ) -> (Vec<usize>, CullStats) {
     let mut keep = Vec::with_capacity(parts.len());
+    let stats = visible_into(parts, frustum, eye, proj_scale, &mut keep);
+    (keep, stats)
+}
+
+pub fn visible_into(
+    parts: &[DrawPart],
+    frustum: &Frustum,
+    eye: Vec3,
+    proj_scale: f32,
+    keep: &mut Vec<usize>,
+) -> CullStats {
+    keep.clear();
     let mut stats = CullStats {
         input: parts.len(),
         ..CullStats::default()
@@ -126,7 +138,7 @@ pub fn visible(
         keep.push(i);
     }
     stats.kept = keep.len();
-    (keep, stats)
+    stats
 }
 
 /// Which unit mesh a kept part draws.

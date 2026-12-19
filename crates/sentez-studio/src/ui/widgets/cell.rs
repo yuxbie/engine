@@ -54,7 +54,8 @@ pub fn cell(
             state.store(ui.ctx(), edit_id);
             ui.memory_mut(|m| m.data.insert_temp(id.with("started"), true));
         }
-        let escape = r.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape));
+        let escape =
+            r.has_focus() && ui.input(|i| i.key_pressed(sentez_render::ui_data::CELL_CANCEL));
         let finished = r.lost_focus() || escape;
         if finished {
             ui.memory_mut(|m| {

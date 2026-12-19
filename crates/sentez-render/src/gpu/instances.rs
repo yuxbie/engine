@@ -22,6 +22,7 @@ pub struct Instance {
 
 pub const INSTANCE_STRIDE: u64 = std::mem::size_of::<Instance>() as u64;
 
+#[derive(Default)]
 pub struct Batches {
     pub instances: Vec<Instance>,
     pub opaque: [Range<u32>; 4],
@@ -32,11 +33,6 @@ pub struct Batches {
     /// Instance index and shape index of every selected part (selection outline).
     pub selected: Vec<(u32, usize)>,
     pub bounds: Vec<(Vec3, f32)>,
-}
-
-/// Slot the part will occupy in its shape group once all opaque parts are collected.
-fn opaque_slots(opaque: &[Vec<Instance>; 4], shape: usize) -> usize {
-    opaque.iter().take(shape).map(|g| g.len()).sum::<usize>() + opaque[shape].len()
 }
 
 fn srgb_to_linear(c: f32) -> f32 {
@@ -79,76 +75,100 @@ pub fn build_selected(
     visible: Option<&[usize]>,
     selection: &[sentez_types::InstanceId],
 ) -> Batches {
-    let t = table();
-    let mut opaque: [Vec<Instance>; 4] = Default::default();
-    let mut transparent: Vec<(f32, Instance, usize, bool, bool)> = Vec::new();
-    let mut bounds = Vec::with_capacity(scene.parts.len());
-    let mut selected = Vec::new();
-    let candidates: Box<dyn Iterator<Item = &DrawPart> + '_> = match visible {
-        Some(keep) => Box::new(keep.iter().map(|&i| &scene.parts[i])),
-        None => Box::new(scene.parts.iter()),
-    };
-    for part in candidates {
-        let mat = t.index_of(&part.material);
-        let entry = t.entry(mat);
-        let inst = instance_of(part, mat);
-        let shape = shape_index(part.shape);
-        let center = Vec3::new(inst.pos_mat[0], inst.pos_mat[1], inst.pos_mat[2]);
-        let size = Vec3::new(part.size.x, part.size.y, part.size.z);
-        bounds.push((center, size.length() * 0.5));
-        let is_selected = !selection.is_empty() && selection.contains(&part.id);
-        let alpha = 1.0 - part.transparency;
-        let see_through = alpha < 0.999 || entry.kind == Kind::Forcefield;
-        if see_through {
-            let casts = alpha > 0.5 && entry.casts_shadow;
-            transparent.push((
-                (center - eye).length_squared(),
-                inst,
-                shape,
-                casts,
-                is_selected,
-            ));
-        } else {
-            selected.push(if is_selected {
-                Some((opaque_slots(&opaque, shape), shape))
+    let mut scratch = Scratch::default();
+    scratch.prepare(scene, eye, visible, selection);
+    scratch.output
+}
+
+#[derive(Default)]
+pub(super) struct Scratch {
+    output: Batches,
+    opaque: [Vec<Instance>; 4],
+    transparent: Vec<(f32, Instance, usize, bool, bool)>,
+    selected: Vec<(usize, usize)>,
+}
+impl Scratch {
+    pub fn prepare(
+        &mut self,
+        scene: &Scene,
+        eye: Vec3,
+        visible: Option<&[usize]>,
+        selection: &[sentez_types::InstanceId],
+    ) -> &Batches {
+        let t = table();
+        let Self {
+            opaque,
+            transparent,
+            selected,
+            output,
+        } = self;
+        for group in opaque.iter_mut() {
+            group.clear();
+        }
+        transparent.clear();
+        selected.clear();
+        let Batches {
+            instances,
+            opaque: ranges,
+            transparent: list,
+            transparent_casters: casters,
+            selected: outline,
+            bounds,
+        } = output;
+        instances.clear();
+        list.clear();
+        casters.clear();
+        outline.clear();
+        bounds.clear();
+        for i in 0..visible.map_or(scene.parts.len(), <[usize]>::len) {
+            let part = &scene.parts[visible.map_or(i, |v| v[i])];
+            let mat = t.index_of(&part.material);
+            let entry = t.entry(mat);
+            let inst = instance_of(part, mat);
+            let shape = shape_index(part.shape);
+            let center = Vec3::new(inst.pos_mat[0], inst.pos_mat[1], inst.pos_mat[2]);
+            let size = Vec3::new(part.size.x, part.size.y, part.size.z);
+            bounds.push((center, size.length() * 0.5));
+            let is_selected = !selection.is_empty() && selection.contains(&part.id);
+            let alpha = 1.0 - part.transparency;
+            let see_through = alpha < 0.999 || entry.kind == Kind::Forcefield;
+            if see_through {
+                let casts = alpha > 0.5 && entry.casts_shadow;
+                transparent.push((
+                    (center - eye).length_squared(),
+                    inst,
+                    shape,
+                    casts,
+                    is_selected,
+                ));
             } else {
-                None
-            });
-            opaque[shape].push(inst);
+                if is_selected {
+                    selected.push((opaque[shape].len(), shape));
+                }
+                opaque[shape].push(inst);
+            }
         }
-    }
-    transparent.sort_by(|a, b| b.0.total_cmp(&a.0));
-    let mut instances = Vec::new();
-    let mut outline = Vec::new();
-    for s in selected.into_iter().flatten() {
-        outline.push((s.0 as u32, s.1));
-    }
-    let mut ranges = Vec::new();
-    for group in &opaque {
-        let start = instances.len() as u32;
-        instances.extend_from_slice(group);
-        ranges.push(start..instances.len() as u32);
-    }
-    let mut list = Vec::new();
-    let mut casters = Vec::new();
-    for (i, (_, inst, shape, casts, is_selected)) in transparent.into_iter().enumerate() {
-        if is_selected {
-            outline.push((instances.len() as u32, shape));
+        transparent.sort_unstable_by(|a, b| b.0.total_cmp(&a.0));
+        for (range, group) in ranges.iter_mut().zip(opaque.iter()) {
+            let start = instances.len() as u32;
+            instances.extend_from_slice(group);
+            *range = start..instances.len() as u32;
         }
-        list.push((instances.len() as u32, shape));
-        instances.push(inst);
-        if casts {
-            casters.push(i);
+        for &(index, shape) in selected.iter() {
+            outline.push((ranges[shape].start + index as u32, shape));
         }
-    }
-    debug_assert_eq!(SHAPES.len(), 4);
-    Batches {
-        instances,
-        opaque: ranges.try_into().unwrap(),
-        transparent: list,
-        transparent_casters: casters,
-        selected: outline,
-        bounds,
+        for (i, (_, inst, shape, casts, is_selected)) in transparent.iter().copied().enumerate() {
+            if is_selected {
+                outline.push((instances.len() as u32, shape));
+            }
+            list.push((instances.len() as u32, shape));
+            instances.push(inst);
+            if casts {
+                casters.push(i);
+            }
+        }
+        debug_assert_eq!(SHAPES.len(), 4);
+        output
     }
 }
 
@@ -186,6 +206,35 @@ mod tests {
         }
     }
 
+    #[test]
+    fn repeated_camera_build_reuses_storage_and_clears_selection() {
+        let mut scratch = Scratch::default();
+        let scene = scene(vec![
+            part(1, 0., Shape::Block, "Plastic", 0.),
+            part(2, 4., Shape::Ball, "Glass", 0.4),
+        ]);
+        let a = scratch.prepare(&scene, Vec3::ZERO, None, &[InstanceId(1)]);
+        let ptr = a.instances.as_ptr();
+        assert_eq!(a.selected.len(), 1);
+        let b = scratch.prepare(&scene, Vec3::X, None, &[]);
+        assert!(b.selected.is_empty());
+        assert_eq!(b.instances.as_ptr(), ptr);
+        assert_eq!(b.bounds.len(), 2);
+    }
+    #[test]
+    fn selection_uses_final_shape_offsets() {
+        let s = scene(vec![
+            part(1, 2., Shape::Ball, "Plastic", 0.),
+            part(2, 4., Shape::Block, "Plastic", 0.),
+            part(3, 8., Shape::Ball, "Glass", 0.4),
+        ]);
+        let batch = build_selected(&s, Vec3::ZERO, None, &[InstanceId(1), InstanceId(3)]);
+        assert_eq!(batch.selected.len(), 2);
+        assert_eq!(batch.instances[batch.selected[0].0 as usize].pos_mat[0], 2.);
+        assert!(build_selected(&s, Vec3::ZERO, Some(&[1]), &[InstanceId(1)])
+            .selected
+            .is_empty());
+    }
     #[test]
     fn opaque_instances_are_grouped_by_shape() {
         let b = build(

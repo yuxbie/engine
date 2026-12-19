@@ -17,6 +17,7 @@ pub struct FramePlan<'a> {
     pub draw_shadows: bool,
     /// Selection outline; only when something is selected.
     pub outline: bool,
+    pub effects: bool,
     pub timer: Option<&'a GpuTimer>,
 }
 
@@ -35,22 +36,31 @@ fn draw_opaque(pass: &mut RenderPass<'_>, plan: &FramePlan) {
     }
 }
 
-fn shadow_pass(enc: &mut CommandEncoder, plan: &FramePlan) {
+fn shadow_pass(enc: &mut CommandEncoder, plan: &FramePlan, layer: usize) {
     let mut pass = enc.begin_render_pass(&RenderPassDescriptor {
         label: Some("sun-shadow"),
         color_attachments: &[],
         depth_stencil_attachment: Some(RenderPassDepthStencilAttachment {
-            view: &plan.quality.shadow_view,
+            view: &plan.quality.shadow_view[layer],
             depth_ops: Some(Operations {
                 load: LoadOp::Clear(1.0),
                 store: StoreOp::Store,
             }),
             stencil_ops: None,
         }),
-        timestamp_writes: plan.timer.map(|t| t.writes(PASS_SHADOW)),
+        timestamp_writes: plan.timer.map(|t| {
+            let mut writes = t.writes(PASS_SHADOW);
+            if layer > 0 {
+                writes.beginning_of_pass_write_index = None;
+            }
+            if layer + 1 < plan.quality.shadow_view.len() {
+                writes.end_of_pass_write_index = None;
+            }
+            writes
+        }),
         occlusion_query_set: None,
     });
-    pass.set_pipeline(&plan.quality.pipelines.shadow);
+    pass.set_pipeline(&plan.quality.pipelines.shadow[layer]);
     pass.set_bind_group(0, &plan.quality.shadow_bind, &[]);
     bind_geometry(&mut pass, plan.res);
     draw_opaque(&mut pass, plan);
@@ -88,7 +98,7 @@ fn scene_pass(enc: &mut CommandEncoder, plan: &FramePlan) {
             view: &t.depth,
             depth_ops: Some(Operations {
                 load: LoadOp::Clear(0.0),
-                store: StoreOp::Discard,
+                store: StoreOp::Store,
             }),
             stencil_ops: None,
         }),
@@ -140,7 +150,7 @@ fn post_pass(enc: &mut CommandEncoder, plan: &FramePlan) {
         timestamp_writes: plan.timer.map(|t| t.writes(PASS_POST)),
         occlusion_query_set: None,
     });
-    pass.set_pipeline(&plan.quality.pipelines.post);
+    pass.set_pipeline(&plan.quality.pipelines.post[usize::from(plan.effects)]);
     pass.set_bind_group(0, &plan.targets.post_bind, &[]);
     pass.draw(0..3, 0..1);
 }
@@ -150,7 +160,9 @@ pub fn encode(device: &Device, plan: &FramePlan) -> CommandBuffer {
         label: Some("viewport-frame"),
     });
     if plan.shadows && plan.draw_shadows {
-        shadow_pass(&mut enc, plan);
+        for i in 0..plan.quality.shadow_view.len() {
+            shadow_pass(&mut enc, plan, i);
+        }
     }
     scene_pass(&mut enc, plan);
     post_pass(&mut enc, plan);
@@ -172,7 +184,7 @@ pub fn tally(plan: &FramePlan) -> (u32, u64) {
         let n = opaque.len() as u64;
         if n > 0 {
             let passes = if plan.shadows && plan.draw_shadows {
-                2
+                1 + plan.quality.shadow_view.len() as u32
             } else {
                 1
             };
@@ -186,8 +198,8 @@ pub fn tally(plan: &FramePlan) -> (u32, u64) {
     }
     if plan.shadows && plan.draw_shadows {
         for &i in &b.transparent_casters {
-            draws += 1;
-            triangles += tris(b.transparent[i].1, 1);
+            draws += plan.quality.shadow_view.len() as u32;
+            triangles += tris(b.transparent[i].1, plan.quality.shadow_view.len() as u64);
         }
     }
     (draws, triangles)

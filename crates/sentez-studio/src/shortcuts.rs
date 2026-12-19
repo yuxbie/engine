@@ -32,7 +32,7 @@ fn validate(keys: &Keys) -> Result<(), String> {
     Ok(())
 }
 pub struct Editor {
-    pub keys: Keys,
+    pub keys: std::sync::Arc<Keys>,
     draft: Option<Keys>,
     search: String,
     error: String,
@@ -51,7 +51,7 @@ impl Editor {
             }
         }
         Self {
-            keys,
+            keys: keys.into(),
             draft: None,
             search: String::new(),
             error: String::new(),
@@ -64,7 +64,7 @@ impl Editor {
         self.draft = None;
     }
     pub fn open(&mut self) {
-        self.draft = Some(self.keys.clone());
+        self.draft = Some((*self.keys).clone());
         self.error.clear()
     }
     pub fn show(&mut self, ctx: &egui::Context) {
@@ -114,7 +114,7 @@ impl Editor {
                         match validate(draft).and_then(|()| save(draft).map_err(|e| e.to_string()))
                         {
                             Ok(()) => {
-                                self.keys = draft.clone();
+                                self.keys = draft.clone().into();
                                 close = true
                             }
                             Err(e) => self.error = e,

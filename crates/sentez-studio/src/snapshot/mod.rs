@@ -43,6 +43,7 @@ fn click_events(at: Pos2) -> [Vec<Event>; 3] {
 /// Renders the editor as configured by `args` and returns the finished canvas.
 pub fn render(args: &Args) -> Canvas {
     let ctx = egui::Context::default();
+    ctx.data_mut(|d| d.insert_temp(egui::Id::new("snapshot_assets"), true));
     ctx.set_pixels_per_point(args.pixels_per_point);
     crate::ui::install(&ctx);
     let mut app = if args.home {

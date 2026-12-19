@@ -83,8 +83,11 @@ pub fn navigate(ctx: &egui::Context, state: &mut State, s: &mut EditorSession, e
     }
     let (cycle, close) = ctx.input_mut(|i| {
         (
-            i.consume_key(egui::Modifiers::CTRL, egui::Key::Tab),
-            i.consume_key(egui::Modifiers::CTRL, egui::Key::W),
+            i.consume_key(egui::Modifiers::CTRL, sentez_render::ui_data::DOCUMENTS_TAB),
+            i.consume_key(
+                egui::Modifiers::CTRL,
+                sentez_render::ui_data::DOCUMENTS_CLOSE_TAB,
+            ),
         )
     });
     if cycle {

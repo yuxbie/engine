@@ -3,7 +3,7 @@ local player, players, stopMotion, stopCamera
 local function spawnFor(p)
     local fallback
     for _, s in workspace:GetDescendants() do
-        if s:IsA('SpawnLocation') and s.Enabled and (s.Neutral or s.TeamColor == p.TeamColor) then
+        if s:IsA('@{api_SpawnLocation}') and s.Enabled and (s.Neutral or s.TeamColor == p.TeamColor) then
             if p.RespawnLocation == s then return s end
             fallback = fallback or s
         end
@@ -51,8 +51,8 @@ function methods.Player.LoadCharacter(p)
     c.Parent = workspace
     p.Character = c
     if s and s.Duration > 0 then
-        local shield = Instance.new('ForceField',c)
-        game:GetService('Debris'):AddItem(shield,s.Duration)
+        local shield = Instance.new('@{api_ForceField}',c)
+        game:GetService('@{api_Debris}'):AddItem(shield,s.Duration)
     end
     h.Died:Once(function()
         if players.CharacterAutoLoads then
@@ -65,19 +65,19 @@ function methods.Player.LoadCharacter(p)
     stopMotion=engine.motion(h,c)
     stopCamera=engine.camera(c,h)
     engine.fire(p,'CharacterAdded',c)
-    refill(p,'StarterGui','PlayerGui')
-    refill(p,'StarterPack','Backpack')
+    refill(p,'@{api_StarterGui}','@{api_PlayerGui}')
+    refill(p,'@{api_StarterPack}','@{api_Backpack}')
     engine.scripts(c)
     engine.fire(p,'CharacterAppearanceLoaded',c)
 end
 methods.Player.LoadCharacterAsync = methods.Player.LoadCharacter
 function engine.join()
     if player then return end
-    players = game:GetService('Players')
-    player = engine.create('Player')
+    players = game:GetService('@{api_Players}')
+    player = engine.create('@{api_Player}')
     player.Name = 'Player1'
     player.Parent = players
-    engine.set(players,'LocalPlayer',player)
+    engine.set(players,'@{api_LocalPlayer}',player)
     engine.inputSetup(player)
     engine.fire(players,'PlayerAdded',player)
     engine.playerScripts(player)
@@ -87,7 +87,7 @@ function engine.leave()
     if not player then return end
     remove(player)
     engine.fire(players,'PlayerRemoving',player)
-    engine.set(players,'LocalPlayer',nil)
+    engine.set(players,'@{api_LocalPlayer}',nil)
     player:Destroy()
     player = nil
 end

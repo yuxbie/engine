@@ -171,7 +171,9 @@ fn load_target_sizes(materials_toml: &Path) -> (u32, HashMap<String, u32>) {
     (default_size, map)
 }
 
+mod ui_tokens;
 fn main() {
+    ui_tokens::generate();
     catalog();
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let tex_dir = manifest.join("../../data/materials/textures");

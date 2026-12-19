@@ -21,6 +21,7 @@ pub mod depth;
 pub mod egui_paint;
 #[cfg(feature = "gpu")]
 pub mod gpu;
+pub mod lighting;
 pub mod mesh;
 pub mod pick;
 pub mod raster;
@@ -34,3 +35,8 @@ pub use scene::{extract, DrawPart, Scene, Shape};
 pub use style::{style, Style};
 
 pub static BUILTINS: &[(&str, &str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
+
+/// Compile-time bindings, dimensions, palette and embedded previews.
+pub mod ui_data {
+    include!(concat!(env!("OUT_DIR"), "/ui_tokens.rs"));
+}

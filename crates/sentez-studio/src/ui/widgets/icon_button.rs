@@ -35,6 +35,14 @@ pub fn tinted_icon_button(ui: &mut Ui, icon: &str, color: Color32, enabled: bool
     } else {
         color.gamma_multiply(0.35)
     };
-    icons::paint(ui.painter(), rect.shrink2(Vec2::new(6.0, 4.0)), icon, tint);
+    icons::paint(
+        ui.painter(),
+        rect.shrink2(Vec2::new(
+            sentez_render::ui_data::ICON_INSET_X,
+            sentez_render::ui_data::ICON_INSET_Y,
+        )),
+        icon,
+        tint,
+    );
     resp
 }

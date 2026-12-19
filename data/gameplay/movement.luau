@@ -10,7 +10,7 @@ function api.Move(h,v,relative)
     if relative and workspace.CurrentCamera then v=workspace.CurrentCamera.CFrame:VectorToWorldSpace(v) end
     v=flat(v)
     d.direction=v.Magnitude>1 and v.Unit or v
-    engine.set(h,'MoveDirection',d.direction)
+    engine.set(h,'@{api_MoveDirection}',d.direction)
 end
 function api.MoveTo(h,point,part)
     local d=engine.record(h)
@@ -29,7 +29,7 @@ local function advance(c,h,d,dt)
             engine.fire(h,'MoveToFinished',delta.Magnitude<.5)
         else
             d.direction=delta.Unit
-            engine.set(h,'MoveDirection',d.direction)
+            engine.set(h,'@{api_MoveDirection}',d.direction)
         end
     end
     local idle=h.Sit or h.PlatformStand
@@ -91,8 +91,8 @@ function engine.motion(h,c)
     d.params=RaycastParams.new()
     d.params.FilterDescendantsInstances={c}
     d.params.RespectCanCollide=true
-    for _,part in c:GetDescendants() do if part:IsA('BasePart') then part.Anchored=true end end
-    local conn=game:GetService('RunService').PreSimulation:Connect(function(dt)
+    for _,part in c:GetDescendants() do if part:IsA('@{api_BasePart}') then part.Anchored=true end end
+    local conn=game:GetService('@{api_RunService}').PreSimulation:Connect(function(dt)
         local left=math.min(dt,.25)
         while left>0 do
             local step=math.min(left,1/120)

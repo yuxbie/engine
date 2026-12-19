@@ -181,8 +181,13 @@ pub fn color_sequence_editor(
                                         .range(0.0..=1.0),
                                 )
                                 .changed();
-                            let swatch =
-                                Rect::from_min_size(ui.cursor().min, egui::vec2(170.0, 20.0));
+                            let swatch = Rect::from_min_size(
+                                ui.cursor().min,
+                                egui::vec2(
+                                    sentez_render::ui_data::SEQUENCE_STRIP_X,
+                                    sentez_render::ui_data::SEQUENCE_STRIP_Y,
+                                ),
+                            );
                             ui.allocate_rect(swatch, Sense::hover());
                             if let Some(color) = swatch_picker(
                                 ui,

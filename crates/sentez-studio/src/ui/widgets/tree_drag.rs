@@ -35,7 +35,11 @@ pub fn drag_label(ui: &Ui, position: egui::Pos2, label: &str, valid: bool) {
     let c = &config::theme().colors;
     let layer = LayerId::new(Order::Tooltip, Id::new("explorer_drag_label"));
     ui.ctx().layer_painter(layer).text(
-        position + egui::vec2(14.0, 10.0),
+        position
+            + egui::vec2(
+                sentez_render::ui_data::TREE_DRAG_OFFSET_X,
+                sentez_render::ui_data::TREE_DRAG_OFFSET_Y,
+            ),
         Align2::LEFT_TOP,
         label,
         FontId::proportional(config::theme().metrics.explorer_font_size),

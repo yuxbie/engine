@@ -4,8 +4,8 @@ local mouse,player,uis
 local location=Vector2.new(0,0)
 local function setup(p)
     player=p
-    uis=game:GetService('UserInputService')
-    mouse=engine.create('PlayerMouse')
+    uis=game:GetService('@{api_UserInputService}')
+    mouse=engine.create('@{api_PlayerMouse}')
 end
 engine.inputSetup=setup
 function methods.Player.GetMouse(p) return mouse end
@@ -50,11 +50,11 @@ local function interact(item)
     if not c or not c.PrimaryPart then return end
     local pos=c.PrimaryPart.Position
     if item.UserInputType==Enum.UserInputType.MouseButton1 and mouse.Target then
-        local d=mouse.Target:FindFirstChildOfClass('ClickDetector')
+        local d=mouse.Target:FindFirstChildOfClass('@{api_ClickDetector}')
         if d and (pos-mouse.Hit.Position).Magnitude<=d.MaxActivationDistance then engine.fire(d,'MouseClick',player) end
     elseif item.UserInputType==Enum.UserInputType.Keyboard then
         for _,v in workspace:GetDescendants() do
-            if v:IsA('ProximityPrompt') and v.Enabled and v.KeyboardKeyCode==item.KeyCode and v.Parent:IsA('BasePart') and (v.Parent.Position-pos).Magnitude<=v.MaxActivationDistance then
+            if v:IsA('@{api_ProximityPrompt}') and v.Enabled and v.KeyboardKeyCode==item.KeyCode and v.Parent:IsA('@{api_BasePart}') and (v.Parent.Position-pos).Magnitude<=v.MaxActivationDistance then
                 engine.fire(v,'Triggered',player);break
             end
         end
@@ -66,26 +66,26 @@ function engine.input(kind,name,state,x,y,z)
         for key in table.clone(keys) do engine.input('Keyboard',key,'End',x,y,0) end
         return
     end
-    local code=Enum.KeyCode:FromName(name) or Enum.KeyCode.None
+    local code=Enum.KeyCode:FromName(name) or Enum.KeyCode['@{key_none}']
     local delta=Vector3.new(x-location.X,y-location.Y,0)
     location=Vector2.new(x,y)
     local item={UserInputType=Enum.UserInputType[kind],KeyCode=code,UserInputState=Enum.UserInputState[state],Position=Vector3.new(x,y,z),Delta=delta}
     if kind=='Keyboard' then
         if state=='Begin' then keys[name]=item else keys[name]=nil end
     else
-        engine.set(mouse,'X',math.floor(x));engine.set(mouse,'Y',math.floor(y))
+        engine.set(mouse,'@{api_X}',math.floor(x));engine.set(mouse,'@{api_Y}',math.floor(y))
         local cam=workspace.CurrentCamera
         if cam then
             local ray=cam:ViewportPointToRay(x,y)
             local params=RaycastParams.new()
             params.FilterDescendantsInstances={player.Character}
             local hit=workspace:Raycast(ray.Origin,ray.Direction*1000,params)
-            engine.set(mouse,'Hit',CFrame.new(hit and hit.Position or ray.Origin+ray.Direction*1000))
-            engine.set(mouse,'Target',hit and hit.Instance or nil)
+            engine.set(mouse,'@{api_Hit}',CFrame.new(hit and hit.Position or ray.Origin+ray.Direction*1000))
+            engine.set(mouse,'@{api_Target}',hit and hit.Instance or nil)
         end
         if kind=='MouseMovement' then engine.fire(mouse,'Move')
         elseif kind=='MouseWheel' then engine.fire(mouse,z>0 and 'WheelForward' or 'WheelBackward')
-        else engine.fire(mouse,string.sub(kind,6)..(state=='Begin' and 'Down' or 'Up')) end
+        else engine.fire(mouse,string.sub(kind,6)..(state=='Begin' and '@{api_Down}' or '@{api_Up}')) end
     end
     local consumed=dispatch(item)
     engine.fire(uis,({Begin='InputBegan',End='InputEnded',Change='InputChanged'})[state],item,consumed)

@@ -10,8 +10,16 @@ diffuse = 0.62
 night_ambient = 0.18
 
 [selection]
-outline = [13, 153, 255]   # Studio's selection blue
-outline_width = 2.0
+outline = [25, 153, 255]   # Studio's selection blue
+outline_width = 2.5
+hover = [179, 230, 255]
+hover_width = 4.0
+hover_opacity = 0.44
+hidden_opacity = 0.23
+fill_opacity = 0.015
+locked = [236, 149, 88]
+anchored = [109, 213, 255]
+corner_radius = 2.25
 
 [camera]
 fov_degrees = 70.0
@@ -21,6 +29,14 @@ move_speed = 32.0          # studs per second, Shift multiplies
 fast_multiplier = 3.0
 look_sensitivity = 0.0035
 scroll_zoom = 0.02
+acceleration = 14.0
+damping = 18.0
+transition = 15.0
+max_step = 0.05
+pan_speed = 0.035
+wheel_gain = 8.0
+fly_keys = ["D", "A", "E", "Q", "W", "S"]
+insert_distance = 16.0
 
 [mesh]
 cylinder_segments = 24
@@ -30,6 +46,9 @@ sphere_segments = 18
 [render]
 ssaa = 2
 draft_scale = 0.5
+settle_ms = 140
+graph_height = 44.0
+budget_ms = 16.67
 shadow_map = 1024
 shadow_range = 90.0
 shadow_bias = 0.2

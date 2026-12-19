@@ -16,6 +16,14 @@ pub struct LightingStyle {
 pub struct SelectionStyle {
     pub outline: [u8; 3],
     pub outline_width: f32,
+    pub hover: [u8; 3],
+    pub hover_width: f32,
+    pub hover_opacity: f32,
+    pub hidden_opacity: f32,
+    pub fill_opacity: f32,
+    pub locked: [u8; 3],
+    pub anchored: [u8; 3],
+    pub corner_radius: f32,
 }
 #[derive(Deserialize, Clone)]
 pub struct CameraStyle {
@@ -26,6 +34,14 @@ pub struct CameraStyle {
     pub fast_multiplier: f32,
     pub look_sensitivity: f32,
     pub scroll_zoom: f32,
+    pub acceleration: f32,
+    pub damping: f32,
+    pub transition: f32,
+    pub max_step: f32,
+    pub pan_speed: f32,
+    pub wheel_gain: f32,
+    pub fly_keys: [String; 6],
+    pub insert_distance: f32,
 }
 #[derive(Deserialize, Clone)]
 pub struct MeshStyle {
@@ -37,6 +53,9 @@ pub struct MeshStyle {
 pub struct RenderStyle {
     pub ssaa: usize,
     pub draft_scale: f32,
+    pub settle_ms: u64,
+    pub graph_height: f32,
+    pub budget_ms: f32,
     pub shadow_map: usize,
     pub shadow_range: f32,
     pub shadow_bias: f32,

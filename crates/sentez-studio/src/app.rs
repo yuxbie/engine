@@ -36,6 +36,7 @@ pub struct StudioApp {
     /// Stops the Play clock (headless screenshots).
     pub(crate) frozen: bool,
     fps_limit: Option<std::time::Duration>,
+    pub(crate) probe: Option<crate::bench::window::Probe>,
     last_frame: Option<std::time::Instant>,
 }
 
@@ -82,6 +83,7 @@ impl StudioApp {
             quit: false,
             frozen: false,
             fps_limit: crate::settings::RenderSettings::load().frame_interval(),
+            probe: None,
             last_frame: None,
         }
     }
@@ -151,7 +153,9 @@ impl StudioApp {
             || self.bindings.is_open();
         if modal
             && !ctx.memory(|m| m.any_popup_open())
-            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
+            && ctx.input_mut(|i| {
+                i.consume_key(egui::Modifiers::NONE, sentez_render::ui_data::APP_CANCEL)
+            })
         {
             if self.picker.open {
                 self.picker.open = false;
@@ -173,7 +177,7 @@ impl StudioApp {
                     gpu.invalidate();
                 }
             }
-        } else if let Some(limit) = self.fps_limit {
+        } else if let Some(limit) = self.fps_limit.filter(|_| self.viewport.perf.show) {
             ctx.request_repaint_after(limit);
         }
 
@@ -311,7 +315,7 @@ impl StudioApp {
         let perf = &mut self.viewport.perf;
         perf.ui.push(frame_started.elapsed().as_secs_f32() * 1000.0);
         if let Some(gap) = since_last.filter(|g| *g < 0.25) {
-            perf.frame.push(gap * 1000.0);
+            perf.sample(gap * 1000.0);
         }
         if perf.show {
             ctx.request_repaint_after(std::time::Duration::from_millis(500));
@@ -321,6 +325,14 @@ impl StudioApp {
 
 impl eframe::App for StudioApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if let Some(probe) = &mut self.probe {
+            probe.start(ctx, &mut self.viewport.camera);
+        }
+        self.viewport.capture.begin_frame();
         self.ui(ctx);
+        self.viewport.capture.end_frame(ctx);
+        if let Some(probe) = &mut self.probe {
+            probe.end(&self.viewport.perf);
+        }
     }
 }

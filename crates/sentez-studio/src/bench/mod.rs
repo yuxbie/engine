@@ -2,6 +2,7 @@
 
 pub mod report;
 pub mod scene;
+pub mod window;
 
 use report::{mean, p95, Row};
 use sentez_dom::DataModel;

@@ -35,6 +35,7 @@ pub(crate) fn scene_key(scene: &Scene) -> u64 {
         p.material.hash(&mut h);
     }
     scene.light_dir.to_array().map(f32::to_bits).hash(&mut h);
+    scene.sky_settings.lighting.hash_into(&mut h);
     scene.sky_settings.images.hash(&mut h);
     scene.sky_settings.assets.hash(&mut h);
     scene.sky_settings.celestial.map(f32::to_bits).hash(&mut h);
@@ -55,6 +56,7 @@ pub(crate) fn view_key(camera: &Camera, size: [usize; 2]) -> u64 {
         camera.eye.z,
         camera.yaw,
         camera.pitch,
+        camera.fov_degrees,
     ] {
         v.to_bits().hash(&mut h);
     }

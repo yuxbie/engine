@@ -63,11 +63,16 @@ impl CommandBar {
                             .hint_text("Run Luau")
                             .return_key(Some(egui::KeyboardShortcut::new(
                                 egui::Modifiers::SHIFT,
-                                egui::Key::Enter,
+                                sentez_render::ui_data::COMMAND_BAR_ACCEPT,
                             ))),
                     );
                     let enter = r.has_focus()
-                        && ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Enter));
+                        && ui.input_mut(|i| {
+                            i.consume_key(
+                                egui::Modifiers::NONE,
+                                sentez_render::ui_data::COMMAND_BAR_ACCEPT,
+                            )
+                        });
                     let cmd = self.text.trim().to_owned();
                     if (ui.button("Run").clicked() || enter) && !cmd.is_empty() {
                         s.info(format!("> {cmd}"));

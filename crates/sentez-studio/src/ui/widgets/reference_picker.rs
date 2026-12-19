@@ -17,7 +17,12 @@ pub fn reference_picker(
     query: &mut String,
     candidates: &[Candidate],
 ) -> Option<ReferenceChoice> {
-    if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+    if ctx.input_mut(|i| {
+        i.consume_key(
+            egui::Modifiers::NONE,
+            sentez_render::ui_data::REFERENCE_PICKER_CANCEL,
+        )
+    }) {
         *open = false;
         return None;
     }

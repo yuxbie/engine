@@ -16,6 +16,13 @@ pub fn grid_side(parts: usize) -> usize {
 
 pub fn build(parts: usize) -> DataModel {
     let mut dm = DataModel::new(sentez_reflection::embedded());
+    let lighting = dm.get_service(sentez_types::names::Lighting).unwrap();
+    dm.set_property(
+        lighting,
+        sentez_types::names::GlobalShadows,
+        Variant::Bool(true),
+    )
+    .unwrap();
     let ws = dm
         .get_service(sentez_types::names::Workspace)
         .expect("Workspace exists");

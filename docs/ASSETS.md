@@ -9,3 +9,6 @@ The v0.10.4 browser separates search, import and DOM usage discovery. This local
 Verification: `asset_round_trip` checks invalid bytes and path traversal, duplicate import prevention, binding to a Sky face, scene save/reload, usage discovery and a missing image. Desktop file selection and non-image previews are not covered by this test.
 
 Rustudio v0.10.4 asset_manager/ui.rs separates scope, search, grid/list and details. Here the roots are built-in and project, not online accounts. Browse nested path prefixes, resize previews and drag an ID to an editable Content field. Right-click Rename focuses the inspector; Delete requires confirmation; Find Usages refreshes the selection and paths. Import validates PNG/JPEG, WAV or OBJ before creating a file. `--assets --screenshot path` isolates the real panel.
+
+### Browser staging
+v0.10.4 requests asynchronous previews from a service. Studio stays offline: a bounded local worker reads visible project or built-in images, decodes and downsizes them, and requests repaint. The UI registers completed textures; project refresh drops both queues. Selection size uses metadata. The deterministic screenshot harness alone decodes synchronously. Limits and queue capacity: `data/theme/assets.toml`.

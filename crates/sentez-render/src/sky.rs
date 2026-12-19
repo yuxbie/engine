@@ -16,6 +16,7 @@ pub static FIELDS: std::sync::LazyLock<Fields> = std::sync::LazyLock::new(|| {
 });
 #[derive(Clone, Debug, Default)]
 pub struct Settings {
+    pub lighting: crate::lighting::Lighting,
     pub images: [String; 8],
     pub assets: Option<std::path::PathBuf>,
     pub celestial: [f32; 4],
@@ -57,6 +58,7 @@ pub fn read(dm: &DataModel) -> (Option<Vector3>, Settings) {
             images,
             celestial,
             assets: None,
+            lighting: Default::default(),
         },
     )
 }

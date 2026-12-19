@@ -109,7 +109,10 @@ impl Properties {
                     .desired_width(width),
             );
             if ui.input_mut(|i| {
-                i.consume_key(egui::Modifiers::CTRL | egui::Modifiers::SHIFT, egui::Key::P)
+                i.consume_key(
+                    egui::Modifiers::CTRL | egui::Modifiers::SHIFT,
+                    sentez_render::ui_data::PROPERTIES_FILTER,
+                )
             }) {
                 filter.request_focus();
             }

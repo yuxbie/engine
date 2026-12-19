@@ -8,6 +8,9 @@ sphere_segments = 48
 
 [[level]]
 name = "Low"
+near_fraction = 0.0
+occlusion = 0
+contact = 0
 msaa = 1
 shadow_map = 1024
 pcf_radius = 0.0
@@ -16,6 +19,9 @@ anisotropy = 1
 
 [[level]]
 name = "Medium"
+near_fraction = 0.0
+occlusion = 0.2
+contact = 0.12
 msaa = 4
 shadow_map = 2048
 pcf_radius = 1.0
@@ -24,6 +30,9 @@ anisotropy = 4
 
 [[level]]
 name = "High"
+near_fraction = 0.3
+occlusion = 0.35
+contact = 0.2
 msaa = 4
 shadow_map = 2048
 pcf_radius = 1.5
@@ -32,6 +41,9 @@ anisotropy = 8
 
 [[level]]
 name = "Ultra"
+near_fraction = 0.35
+occlusion = 0.45
+contact = 0.25
 msaa = 4
 shadow_map = 4096
 pcf_radius = 2.0
@@ -39,6 +51,9 @@ bloom = true
 anisotropy = 16
 
 [atmosphere]
+density_scale = 0.007
+softness_scale = 5.0
+reference_height = 1080.0
 fog_density = 0.00045
 exposure = 1.0
 bloom_strength = 0.35

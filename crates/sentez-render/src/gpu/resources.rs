@@ -53,7 +53,7 @@ impl Resources {
                     view_formats: &[],
                 },
                 wgpu::util::TextureDataOrder::LayerMajor,
-                include_bytes!("../../../../data/skies/clouds.r8"),
+                crate::ui_data::PANORAMA,
             )
             .create_view(&Default::default());
         let pack = TexturePack::load(device, queue);
@@ -106,7 +106,7 @@ pub struct QualityBound {
     pub level: QualityLevel,
     pub samples: u32,
     pub pipelines: Pipelines,
-    pub shadow_view: TextureView,
+    pub shadow_view: Vec<TextureView>,
     pub shadow_bind: BindGroup,
     pub scene_bind: BindGroup,
 }
@@ -122,12 +122,13 @@ impl QualityBound {
         } else {
             1
         };
+        let count = 1 + u32::from(level.near_fraction > 0.);
         let shadow = device.create_texture(&TextureDescriptor {
             label: Some("sun-shadow"),
             size: Extent3d {
                 width: level.shadow_map,
                 height: level.shadow_map,
-                depth_or_array_layers: 1,
+                depth_or_array_layers: count,
             },
             mip_level_count: 1,
             sample_count: 1,
@@ -136,7 +137,20 @@ impl QualityBound {
             usage: TextureUsages::RENDER_ATTACHMENT | TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
         });
-        let shadow_view = shadow.create_view(&Default::default());
+        let array = shadow.create_view(&TextureViewDescriptor {
+            dimension: Some(TextureViewDimension::D2Array),
+            ..Default::default()
+        });
+        let shadow_view = (0..count)
+            .map(|i| {
+                shadow.create_view(&TextureViewDescriptor {
+                    dimension: Some(TextureViewDimension::D2),
+                    base_array_layer: i,
+                    array_layer_count: Some(1),
+                    ..Default::default()
+                })
+            })
+            .collect();
         let cmp = device.create_sampler(&SamplerDescriptor {
             label: Some("shadow-cmp"),
             mag_filter: FilterMode::Linear,
@@ -160,7 +174,7 @@ impl QualityBound {
             entries: &[
                 entry(0, res.globals.as_entire_binding()),
                 entry(1, res.materials.as_entire_binding()),
-                entry(2, BindingResource::TextureView(&shadow_view)),
+                entry(2, BindingResource::TextureView(&array)),
                 entry(3, BindingResource::Sampler(&cmp)),
                 entry(4, BindingResource::TextureView(&res.pack.albedo)),
                 entry(5, BindingResource::TextureView(&res.pack.normal)),

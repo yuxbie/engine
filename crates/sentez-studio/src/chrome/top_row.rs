@@ -13,7 +13,10 @@ pub fn top_row(ui: &mut Ui, ui_state: &mut UiState, state: StateFn) -> Option<St
     let mut action = None;
     let full = ui.max_rect();
     ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing = Vec2::new(4.0, 0.0);
+        ui.spacing_mut().item_spacing = Vec2::new(
+            sentez_render::ui_data::TOP_ROW_SPACING_X,
+            sentez_render::ui_data::TOP_ROW_SPACING_Y,
+        );
         ui.spacing_mut().interact_size.y = m.top_row_height;
         let run_types = &rb.top_row.run_types;
         egui::ComboBox::from_id_salt("run_type")

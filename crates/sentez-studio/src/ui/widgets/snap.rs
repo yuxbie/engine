@@ -62,18 +62,45 @@ fn step_row(
     id: &str,
 ) {
     let c = &config::theme().colors;
-    let check = Rect::from_min_size(top.min + Vec2::new(2.0, 4.0), Vec2::new(14.0, 14.0));
+    let check = Rect::from_min_size(
+        top.min
+            + Vec2::new(
+                sentez_render::ui_data::SNAP_CHECK_X,
+                sentez_render::ui_data::SNAP_CHECK_Y,
+            ),
+        Vec2::new(
+            sentez_render::ui_data::SNAP_CHECK_SIZE_X,
+            sentez_render::ui_data::SNAP_CHECK_SIZE_Y,
+        ),
+    );
     let state = if *on { CheckState::On } else { CheckState::Off };
     if checkbox(ui, check, state, true).clicked() {
         *on = !*on;
     }
     icons::paint(
         ui.painter(),
-        Rect::from_min_size(top.min + Vec2::new(20.0, 4.0), Vec2::splat(14.0)),
+        Rect::from_min_size(
+            top.min
+                + Vec2::new(
+                    sentez_render::ui_data::SNAP_ICON_X,
+                    sentez_render::ui_data::SNAP_ICON_Y,
+                ),
+            Vec2::splat(14.0),
+        ),
         icon,
         rgb(c.text_dim),
     );
-    let field = Rect::from_min_size(top.min + Vec2::new(38.0, 2.0), Vec2::new(64.0, 18.0));
+    let field = Rect::from_min_size(
+        top.min
+            + Vec2::new(
+                sentez_render::ui_data::SNAP_FIELD_X,
+                sentez_render::ui_data::SNAP_FIELD_Y,
+            ),
+        Vec2::new(
+            sentez_render::ui_data::SNAP_FIELD_SIZE_X,
+            sentez_render::ui_data::SNAP_FIELD_SIZE_Y,
+        ),
+    );
     ui.painter().rect_filled(field, 3.0, rgb(c.panel_alt));
     let text = format!("{:.*}{}", decimals, value, suffix);
     match cell(ui, ui.id().with(id), field, &text, rgb(c.text), true, true) {
@@ -93,13 +120,23 @@ pub fn snap_widget(ui: &mut Ui, controls: &mut RibbonControls) {
     let cfg = &config::ribbon().snap;
     pivot_button(ui, controls.pivot);
     let (rect, _) = ui.allocate_exact_size(
-        Vec2::new(108.0, config::theme().metrics.ribbon_button_height),
+        Vec2::new(
+            sentez_render::ui_data::SNAP_WIDTH_X,
+            config::theme().metrics.ribbon_button_height,
+        ),
         Sense::hover(),
     );
     let row = |n: f32| {
         Rect::from_min_size(
-            rect.min + Vec2::new(0.0, 2.0 + n * 23.0),
-            Vec2::new(108.0, 22.0),
+            rect.min
+                + Vec2::new(
+                    sentez_render::ui_data::SNAP_ROW_OFFSET_X,
+                    sentez_render::ui_data::SNAP_ROW_OFFSET_Y + n * 23.0,
+                ),
+            Vec2::new(
+                sentez_render::ui_data::SNAP_ROW_SIZE_X,
+                sentez_render::ui_data::SNAP_ROW_SIZE_Y,
+            ),
         )
     };
     let snap = &mut *controls.snap;

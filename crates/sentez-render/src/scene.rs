@@ -113,7 +113,8 @@ pub fn extract(dm: &DataModel) -> Scene {
         .unwrap_or(14.0) as f32;
     let angle = (clock - 6.0) / 12.0 * std::f32::consts::PI; // sunrise 6h, noon 12h, sunset 18h
     let to_sun = Vec3::new(angle.cos() * 0.8, angle.sin(), 0.35).normalize();
-    let (sky, sky_settings) = crate::sky::read(dm);
+    let (sky, mut sky_settings) = crate::sky::read(dm);
+    sky_settings.lighting = crate::lighting::read(dm);
     Scene {
         parts,
         sky,

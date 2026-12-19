@@ -104,10 +104,10 @@ impl InsertPopup {
                             });
                     });
             });
-        if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+        if ctx.input(|i| i.key_pressed(sentez_render::ui_data::TREE_CANCEL)) {
             return PopupResult::Close;
         }
-        if ctx.input(|i| i.key_pressed(egui::Key::Enter)) {
+        if ctx.input(|i| i.key_pressed(sentez_render::ui_data::TREE_ACCEPT)) {
             if let Some(class) = first {
                 return PopupResult::Pick(class);
             }

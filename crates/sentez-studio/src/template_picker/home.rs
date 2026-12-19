@@ -49,17 +49,12 @@ impl Picker {
  }} });});
     }
     pub(super) fn cards(&mut self, ui: &mut Ui, templates: &[sentez_project::templates::Template]) {
-        macro_rules! thumb {
-            ($f:literal) => {
-                include_bytes!(concat!("../../../../data/templates/", $f, ".png")).as_slice()
-            };
-        }
         if self.previews.is_empty() {
             for (t, b) in templates.iter().zip([
-                thumb!("baseplate"),
-                thumb!("classic_baseplate"),
-                thumb!("flat_terrain"),
-                thumb!("empty"),
+                sentez_render::ui_data::BASEPLATE_PREVIEW,
+                sentez_render::ui_data::CLASSIC_PREVIEW,
+                sentez_render::ui_data::TERRAIN_PREVIEW,
+                sentez_render::ui_data::EMPTY_PREVIEW,
             ]) {
                 let im = image::load_from_memory(b).unwrap().into_rgba8();
                 self.previews.push(ui.ctx().load_texture(
@@ -96,7 +91,8 @@ impl Picker {
                         .rounding(5.)
                         .paint_at(ui, image.shrink(2.));
                     p.text(
-                        r.center_bottom() - egui::vec2(0., L.padding / 2.),
+                        r.center_bottom()
+                            - egui::vec2(sentez_render::ui_data::HOME_FOOTER_X, L.padding / 2.),
                         egui::Align2::CENTER_CENTER,
                         &t.name,
                         egui::TextStyle::Button.resolve(ui.style()),

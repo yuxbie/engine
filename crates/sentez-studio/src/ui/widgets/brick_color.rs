@@ -36,7 +36,14 @@ pub fn brick_color_editor(
         1.0,
         Stroke::new(1.0_f32, rgb(config::theme().colors.divider)),
     );
-    let field = Rect::from_min_max(rect.min + egui::vec2(23.0, 0.0), rect.max);
+    let field = Rect::from_min_max(
+        rect.min
+            + egui::vec2(
+                sentez_render::ui_data::BRICK_LABEL_X,
+                sentez_render::ui_data::BRICK_LABEL_Y,
+            ),
+        rect.max,
+    );
     dropdown(
         ui,
         id,

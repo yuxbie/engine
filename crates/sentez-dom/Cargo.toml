@@ -11,3 +11,6 @@ sentez-reflection.workspace = true
 serde.workspace = true
 toml.workspace = true
 thiserror.workspace = true
+
+[build-dependencies]
+toml.workspace = true

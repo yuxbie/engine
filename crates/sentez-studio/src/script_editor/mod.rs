@@ -169,7 +169,9 @@ fn find_bar(ui: &mut Ui, st: &mut EditorState) {
                 if widgets::icon_button(ui, "chevron-down", 22.0, "Next match (Enter)").clicked() {
                     step(st, true);
                 }
-                if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                if r.lost_focus()
+                    && ui.input(|i| i.key_pressed(sentez_render::ui_data::SCRIPT_ACCEPT))
+                {
                     let back = ui.input(|i| i.modifiers.shift);
                     step(st, !back);
                     r.request_focus();
@@ -181,7 +183,8 @@ fn find_bar(ui: &mut Ui, st: &mut EditorState) {
                 });
                 ui.toggle_value(&mut st.find.replace, "Replace").clicked();
                 if widgets::icon_button(ui, "x", 22.0, "Close (Esc)").clicked()
-                    || (r.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape)))
+                    || (r.has_focus()
+                        && ui.input(|i| i.key_pressed(sentez_render::ui_data::SCRIPT_CANCEL)))
                 {
                     st.find.open = false;
                 }
@@ -413,7 +416,8 @@ fn code_area(ui: &mut Ui, s: &mut EditorSession, id: InstanceId, st: &mut Editor
             if reveal {
                 if let Some(p) = caret_screen {
                     ui.scroll_to_rect(
-                        Rect::from_min_size(p, vec2(char_w, line_h)).expand2(vec2(60.0, line_h)),
+                        Rect::from_min_size(p, vec2(char_w, line_h))
+                            .expand2(vec2(sentez_render::ui_data::SCRIPT_SCROLL_MARGIN_X, line_h)),
                         None,
                     );
                 }
@@ -483,10 +487,23 @@ fn code_area(ui: &mut Ui, s: &mut EditorSession, id: InstanceId, st: &mut Editor
             .request_repaint_after(std::time::Duration::from_millis(500));
         if let Some(p) = caret_screen {
             if let Some(c) = st.completion.as_mut() {
-                picked = popup::show_completion(ui.ctx(), p + vec2(0.0, line_h), c, &font)
-                    .and_then(|it| c.completion.items.iter().position(|x| x.label == it.label));
+                picked = popup::show_completion(
+                    ui.ctx(),
+                    p + vec2(sentez_render::ui_data::SCRIPT_COMPLETION_OFFSET_X, line_h),
+                    c,
+                    &font,
+                )
+                .and_then(|it| c.completion.items.iter().position(|x| x.label == it.label));
             } else if let Some(sig) = signature::signature_at(&st.analysis, caret, &db) {
-                popup::show_signature(ui.ctx(), p - vec2(0.0, 2.0), &sig, &font);
+                popup::show_signature(
+                    ui.ctx(),
+                    p - vec2(
+                        sentez_render::ui_data::SCRIPT_SIGNATURE_OFFSET_X,
+                        sentez_render::ui_data::SCRIPT_SIGNATURE_OFFSET_Y,
+                    ),
+                    &sig,
+                    &font,
+                );
             }
         }
     }
@@ -575,7 +592,13 @@ fn scroll_markers(
     let mark = |line: usize, color: egui::Color32, x: f32| {
         let y = avail.min.y + (line as f32 + 0.5) / total.max(1) as f32 * avail.height();
         painter.rect_filled(
-            Rect::from_center_size(pos2(avail.max.x - x, y), vec2(4.0, 3.0)),
+            Rect::from_center_size(
+                pos2(avail.max.x - x, y),
+                vec2(
+                    sentez_render::ui_data::SCRIPT_MARKER_X,
+                    sentez_render::ui_data::SCRIPT_MARKER_Y,
+                ),
+            ),
             0.0,
             color,
         );
@@ -583,7 +606,7 @@ fn scroll_markers(
     for (a, _) in found {
         mark(
             st.buf.line_of(*a),
-            egui::Color32::from_rgb(200, 160, 60),
+            sentez_render::ui_data::DIAGNOSTIC_COLOR,
             11.0,
         );
     }

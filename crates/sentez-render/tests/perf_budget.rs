@@ -8,6 +8,13 @@ use sentez_types::{CFrame, Variant, Vector3};
 
 fn grid(parts: usize) -> DataModel {
     let mut dm = DataModel::new(sentez_reflection::embedded());
+    let lighting = dm.get_service(sentez_types::names::Lighting).unwrap();
+    dm.set_property(
+        lighting,
+        sentez_types::names::GlobalShadows,
+        Variant::Bool(true),
+    )
+    .unwrap();
     let ws = dm.find_service("Workspace").expect("Workspace");
     let side = (parts as f32).sqrt().ceil() as usize;
     for i in 0..parts {

@@ -61,8 +61,15 @@ impl Targets {
             attach | TextureUsages::TEXTURE_BINDING,
         )
         .create_view(&Default::default());
-        let depth = texture(device, "depth", size, samples, DEPTH_FORMAT, attach)
-            .create_view(&Default::default());
+        let depth = texture(
+            device,
+            "depth",
+            size,
+            samples,
+            DEPTH_FORMAT,
+            attach | TextureUsages::TEXTURE_BINDING,
+        )
+        .create_view(&Default::default());
         let output = texture(
             device,
             "viewport-output",
@@ -76,6 +83,10 @@ impl Targets {
             label: Some("post-bind"),
             layout: post_layout,
             entries: &[
+                BindGroupEntry {
+                    binding: 3,
+                    resource: BindingResource::TextureView(&depth),
+                },
                 BindGroupEntry {
                     binding: 0,
                     resource: globals.as_entire_binding(),
