@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Args {
+    pub assets: bool,
     pub home: bool,
     pub open: Option<PathBuf>,
     pub screenshot: Option<PathBuf>,
@@ -22,6 +23,7 @@ pub struct Args {
 impl Default for Args {
     fn default() -> Self {
         Self {
+            assets: false,
             home: false,
             open: None,
             screenshot: None,
@@ -53,6 +55,7 @@ pub fn parse(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
         let mut value = |name: &str| args.next().ok_or_else(|| format!("{name} needs a value"));
         match arg.as_str() {
             "--screenshot" => out.screenshot = Some(value("--screenshot")?.into()),
+            "--assets" => out.assets = true,
             "--home" => out.home = true,
             "--size" => out.size = pair(&value("--size")?, 'x')?,
             "--scale" => {

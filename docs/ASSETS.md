@@ -7,3 +7,5 @@ The v0.10.4 browser separates search, import and DOM usage discovery. This local
 - Select an image for a thumbnail. Find uses selects referencing instances. Rename updates matching content properties in the open scene; save the scene after renaming. Filesystem operations are not covered by scene undo. Deleting an in-use file is blocked. Missing sky images use analytic shading. References survive serialization even when the file is missing.
 
 Verification: `asset_round_trip` checks invalid bytes and path traversal, duplicate import prevention, binding to a Sky face, scene save/reload, usage discovery and a missing image. Desktop file selection and non-image previews are not covered by this test.
+
+Rustudio v0.10.4 asset_manager/ui.rs separates scope, search, grid/list and details. Here the roots are built-in and project, not online accounts. Browse nested path prefixes, resize previews and drag an ID to an editable Content field. Right-click Rename focuses the inspector; Delete requires confirmation; Find Usages refreshes the selection and paths. Import validates PNG/JPEG, WAV or OBJ before creating a file. `--assets --screenshot path` isolates the real panel.
