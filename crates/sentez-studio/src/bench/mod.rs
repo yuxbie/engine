@@ -56,6 +56,7 @@ fn camera_for(parts: usize, frame: usize) -> Camera {
         eye: sentez_types::glam::Vec3::new(0.0, extent * 0.45 + 20.0, extent * 0.5 + 30.0),
         yaw: (frame as f32 * 0.02).sin() * 0.3,
         pitch: -0.5,
+        ..Camera::default()
     }
 }
 

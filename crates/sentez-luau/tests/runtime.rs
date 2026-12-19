@@ -573,3 +573,38 @@ h.MaxSlopeAngle=30;frames(20);print('climb',h.RootPart.Position.Y>4)
         ["Running", "Seated", "blocked true", "climb true"]
     );
 }
+#[test]
+fn camera_projection_and_modes() {
+    let (rt, log) = rt();
+    rt.run_scripts();
+    rt.viewport(800., 600., 0., 0., 0.).unwrap();
+    rt.run_source(
+        r#"
+local cam=workspace.CurrentCamera
+local v,ok=cam:WorldToViewportPoint(cam.Focus.Position)
+print(ok,math.abs(v.X-400)<.01,math.abs(v.Y-300)<.01)
+local r=cam:ScreenPointToRay(400,300)
+print(r.Direction:Dot(cam.CFrame.LookVector)>.999)
+cam.CameraType=Enum.CameraType.Scriptable
+cam.CFrame=CFrame.new(12,3,4)
+"#,
+        "test",
+        None,
+    )
+    .unwrap();
+    rt.step(0.016);
+    rt.run_source(
+        "print(workspace.CurrentCamera.CFrame.Position)",
+        "test",
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        log.lines()
+            .into_iter()
+            .take(5)
+            .map(|l| l.text)
+            .collect::<Vec<_>>(),
+        ["true true true", "true", "12, 3, 4"]
+    );
+}

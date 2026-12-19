@@ -140,6 +140,7 @@ mod tests {
             eye: Vec3::new(0.0, 0.0, 30.0),
             yaw: 0.0,
             pitch: 0.0,
+            ..Camera::default()
         }
     }
 

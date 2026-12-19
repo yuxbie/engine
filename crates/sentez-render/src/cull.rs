@@ -40,7 +40,7 @@ impl Frustum {
 
     /// Frustum of the editor camera; the same projection the GPU viewport uses.
     pub fn for_camera(camera: &Camera, aspect: f32) -> Self {
-        let fov = crate::style::style().camera.fov_degrees.to_radians();
+        let fov = camera.fov_degrees.to_radians();
         let near = crate::style::style().camera.near;
         let vp = Mat4::perspective_infinite_reverse_rh(fov, aspect, near) * camera.view();
         Self::from_view_proj(vp)
@@ -163,6 +163,7 @@ mod tests {
             eye: Vec3::ZERO,
             yaw: 0.0,
             pitch: 0.0,
+            ..Camera::default()
         }
     }
 

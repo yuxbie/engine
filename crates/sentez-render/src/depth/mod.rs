@@ -52,7 +52,7 @@ struct Target {
 
 fn background(camera: &Camera, scene: &Scene, w: usize, h: usize) -> Vec<Vec3> {
     let inv = camera.view().inverse();
-    let f = 1.0 / (style().camera.fov_degrees.to_radians() * 0.5).tan();
+    let f = 1.0 / (camera.fov_degrees.to_radians() * 0.5).tan();
     let aspect = w as f32 / h as f32;
     let to_sun = -scene.light_dir.normalize();
     let mut out = Vec::with_capacity(w * h);

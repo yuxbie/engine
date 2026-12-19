@@ -73,6 +73,7 @@ fn camera() -> Camera {
         eye: Vec3::new(0.0, 7.0, 16.0),
         yaw: 0.0,
         pitch: -0.28,
+        ..Camera::default()
     }
 }
 
@@ -228,6 +229,7 @@ fn sun_shadow_darkens_the_ground_behind_a_tall_block() {
         eye: Vec3::new(0.0, 24.0, 18.0),
         yaw: 0.0,
         pitch: -0.9,
+        ..Camera::default()
     };
     let img = gpu.render_image(&scene, &cam, W, H);
     save(
@@ -370,6 +372,7 @@ fn msaa_smooths_geometry_edges() {
         eye: Vec3::new(0.0, 3.0, 4.0),
         yaw: 0.0,
         pitch: -0.3,
+        ..Camera::default()
     };
     let (a, bimg) = (
         high.render_image(&scene, &cam, W, H),
@@ -454,6 +457,7 @@ fn brick_normal_relief_faces_top_light() {
         eye: Vec3::new(0.0, 0.0, 5.5),
         yaw: 0.0,
         pitch: 0.0,
+        ..Camera::default()
     };
     let img = gpu.render_image(&scene, &cam, W, H);
     save("brick-normal", &img, None);
@@ -520,6 +524,7 @@ fn all_materials_color_grid_renders_clean_tints() {
         eye: Vec3::new(0.0, 0.0, 38.0),
         yaw: 0.0,
         pitch: 0.0,
+        ..Camera::default()
     };
     let (gw, gh) = (1000u32, 1200u32);
     let img = gpu.render_image(&scene, &cam, gw, gh);

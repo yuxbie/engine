@@ -1,5 +1,5 @@
 local engine, methods = ...
-local player, players, stopMotion
+local player, players, stopMotion, stopCamera
 local function spawnFor(p)
     local fallback
     for _, s in workspace:GetDescendants() do
@@ -13,6 +13,7 @@ end
 local function remove(p)
     local old = p.Character
     if old then
+        if stopCamera then stopCamera();stopCamera=nil end
         if stopMotion then stopMotion();stopMotion=nil end
         engine.fire(p,'CharacterRemoving',old)
         p.Character = nil
@@ -45,6 +46,7 @@ function methods.Player.LoadCharacter(p)
     end)
     engine.watch(h,c,p)
     stopMotion=engine.motion(h,c)
+    stopCamera=engine.camera(c,h)
     engine.fire(p,'CharacterAdded',c)
     engine.scripts(c)
     engine.fire(p,'CharacterAppearanceLoaded',c)

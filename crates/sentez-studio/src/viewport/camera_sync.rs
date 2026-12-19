@@ -46,6 +46,9 @@ pub fn game_camera(dm: &DataModel) -> Option<Camera> {
     let cf = dm.property(id, "CFrame")?.as_cframe()?;
     let mut camera = Camera::default();
     apply_cframe(&mut camera, cf);
+    if let Some(fov) = dm.property(id, "FieldOfView").and_then(|v| v.as_f64()) {
+        camera.fov_degrees = fov.clamp(1., 120.) as f32;
+    }
     Some(camera)
 }
 

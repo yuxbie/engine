@@ -77,11 +77,8 @@ pub struct FrameInputs<'a> {
 
 pub fn view_proj(camera: &Camera, aspect: f32) -> Mat4 {
     let st = style();
-    Mat4::perspective_infinite_reverse_rh(
-        st.camera.fov_degrees.to_radians(),
-        aspect,
-        st.camera.near,
-    ) * camera.view()
+    Mat4::perspective_infinite_reverse_rh(camera.fov_degrees.to_radians(), aspect, st.camera.near)
+        * camera.view()
 }
 
 pub fn build(f: &FrameInputs) -> Globals {
