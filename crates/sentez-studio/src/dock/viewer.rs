@@ -76,29 +76,6 @@ impl egui_dock::TabViewer for Viewer<'_> {
         }
     }
 
-    fn add_popup(
-        &mut self,
-        ui: &mut Ui,
-        _surface: egui_dock::SurfaceIndex,
-        _node: egui_dock::NodeIndex,
-    ) {
-        use crate::session::Tab;
-        for target in std::iter::once(Tab::Viewport)
-            .chain(self.session.open_scripts.iter().copied().map(Tab::Script))
-        {
-            let name = match target {
-                Tab::Viewport => self.session.title(),
-                Tab::Script(id) => self.session.dm.borrow().name(id).to_owned(),
-            };
-            if ui
-                .selectable_label(target == self.session.tab, name)
-                .clicked()
-            {
-                self.session.documents.focus = Some(target);
-                ui.close_menu();
-            }
-        }
-    }
     fn allowed_in_windows(&self, tab: &mut DockTab) -> bool {
         !matches!(tab, DockTab::Viewport)
     }

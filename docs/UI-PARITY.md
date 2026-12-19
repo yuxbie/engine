@@ -117,3 +117,4 @@ Native main frame, minimum 900×560. Detached OS windows have a 160×100 minimum
 | Explorer / Properties | reference UI-PARITY: right dock 298 px; 48% split, 21 px rows + rule, 25 px categories and indent | ~306 px right dock; row height 21 |
 | Theme, scroll, transition | engine theme: solid scrollbar, 6×4 spacing, 6×2 padding, zero animation | same; Inter replaces non-redistributable Builder Sans; Tabler instead of proprietary art |
 | Workspace children and property slider | ExplorerOrder precedes names; 65 px numeric box | Added data ranks for Camera, Terrain and SpawnLocation; reserved numeric space to prevent right clipping. Other classes retain name ordering until full metadata is available. |
+| Document screenshot | Viewport leaf owns the document strip | The first capture exposed duplicate document menus on side panels and an uninitialized part count. The list now belongs only to the viewport leaf; scene metrics are hidden while editing scripts. |
