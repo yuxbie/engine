@@ -584,6 +584,7 @@ local cam=workspace.CurrentCamera
 local v,ok=cam:WorldToViewportPoint(cam.Focus.Position)
 print(ok,math.abs(v.X-400)<.01,math.abs(v.Y-300)<.01)
 local r=cam:ScreenPointToRay(400,300)
+assert(typeof(r)=="Ray" and r.Unit.Direction.Magnitude>0.999)
 print(r.Direction:Dot(cam.CFrame.LookVector)>.999)
 cam.CameraType=Enum.CameraType.Scriptable
 cam.CFrame=CFrame.new(12,3,4)

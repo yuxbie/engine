@@ -18,13 +18,13 @@ pub fn variant_to_lua(lua: &Lua, shared: &Rc<Shared>, v: &Variant) -> mlua::Resu
         | Variant::NumberSequence(_)
         | Variant::ColorSequence(_)
         | Variant::Rect(_)
-        | Variant::Ray(_)
         | Variant::Faces(_)
         | Variant::Axes(_) => Value::Nil,
         Variant::Bool(b) => Value::Boolean(*b),
         Variant::Int(i) => Value::Number(*i as f64),
         Variant::Float(f) => Value::Number(*f),
         Variant::String(s) | Variant::Content(s) => Value::String(lua.create_string(s)?),
+        Variant::Ray(x) => Value::UserData(lua.create_userdata(crate::datatypes::LRay(*x))?),
         Variant::Vector2(x) => Value::UserData(lua.create_userdata(LVector2(*x))?),
         Variant::Vector3(x) => Value::UserData(lua.create_userdata(LVector3(*x))?),
         Variant::CFrame(x) => Value::UserData(lua.create_userdata(LCFrame(*x))?),
@@ -60,6 +60,8 @@ pub fn lua_to_variant(v: &Value, expected: Option<&ValueType>) -> mlua::Result<V
         Value::UserData(u) => {
             if let Ok(x) = u.borrow::<LVector3>() {
                 Variant::Vector3(x.0)
+            } else if let Ok(x) = u.borrow::<crate::datatypes::LRay>() {
+                Variant::Ray(x.0)
             } else if let Ok(x) = u.borrow::<LVector2>() {
                 Variant::Vector2(x.0)
             } else if let Ok(x) = u.borrow::<LCFrame>() {

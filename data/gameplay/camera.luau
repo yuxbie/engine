@@ -17,7 +17,7 @@ api.WorldToScreenPoint=api.WorldToViewportPoint
 function api.ViewportPointToRay(cam,u,v,depth)
     local x,y,f=lens(cam)
     local dir=cam.CFrame:VectorToWorldSpace(V(u-x,y-v,-f)).Unit
-    return {Origin=cam.CFrame.Position+dir*(depth or 0),Direction=dir}
+    return Ray.new(cam.CFrame.Position+dir*(depth or 0),dir)
 end
 api.ScreenPointToRay=api.ViewportPointToRay
 local yaw,pitch,zoom=0,.31,12

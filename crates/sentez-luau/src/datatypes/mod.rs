@@ -6,6 +6,8 @@ mod cframe;
 mod color3;
 mod enums;
 mod physics;
+mod ray;
+pub use ray::LRay;
 mod udim;
 mod vector;
 
@@ -24,6 +26,7 @@ use std::sync::Arc;
 
 pub fn install(lua: &Lua, db: &Arc<ClassDb>) -> mlua::Result<()> {
     vector::install(lua)?;
+    ray::install(lua)?;
     cframe::install(lua)?;
     color3::install(lua)?;
     udim::install(lua)?;
