@@ -116,6 +116,12 @@ impl LuauRuntime {
     pub fn set_mode(&self, mode: RunMode) {
         self.shared.mode.set(mode);
     }
+    pub fn viewport(&self, w: f32, h: f32, dx: f32, dy: f32, wheel: f32) -> mlua::Result<()> {
+        self.lua
+            .named_registry_value::<Table>("gameplay")?
+            .get::<Function>("view")?
+            .call((w, h, dx, dy, wheel))
+    }
     pub fn time(&self) -> f64 {
         self.shared.time.get()
     }

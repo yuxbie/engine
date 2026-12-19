@@ -52,6 +52,16 @@ pub fn install(lua: &Lua, shared: &Rc<Shared>, prelude: &Table) -> mlua::Result<
             Ok(())
         })?,
     )?;
+    engine.set(
+        "assigned",
+        lua.create_function(|_, (o, key): (UserDataRef<InstanceRef>, String)| {
+            Ok(o.shared
+                .dm
+                .borrow()
+                .instance(o.id)
+                .is_some_and(|i| i.props.contains_key(&key)))
+        })?,
+    )?;
     let methods = prelude.get::<Table>("methods")?;
     for (name, src) in [
         (
@@ -67,6 +77,7 @@ pub fn install(lua: &Lua, shared: &Rc<Shared>, prelude: &Table) -> mlua::Result<
             "movement",
             include_str!("../../../data/gameplay/movement.luau"),
         ),
+        ("camera", include_str!("../../../data/gameplay/camera.luau")),
     ] {
         lua.load(src)
             .set_name(format!("={name}"))

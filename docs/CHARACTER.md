@@ -11,3 +11,7 @@ The reference keeps custom StarterCharacter motors and copies starter scripts at
 `mech.rs` records WalkSpeed 16, JumpHeight 7.2, JumpPower take-off factor 1.06 and estimated step height 1.1. The embedded state machine emits old/new states, honours disabled states and makes Dead terminal per spawn. Direct health changes bypass shields; TakeDamage respects them.
 
 Movement uses kinematic model pivots with anchored rig parts, a filtered Rapier floor ray and swept torso box, not full dynamic joint response. Tests exercise falling, walking, a one-stud step, slope limits, disabling jumps, seating, JumpHeight and MoveTo. Swimming and climbing are explicit states, not automatic terrain or ladder detection.
+
+## Camera
+
+The reference `runtime_ext.rs` projection tests distinguish full viewport and inset screen coordinates. Sentez currently has zero game GUI inset. The spring uses exponential time decay. Scriptable and Fixed preserve the assigned frame; Follow aligns behind its subject and Orbital bounds elevation. A filtered ray shortens the boom against collidable geometry.

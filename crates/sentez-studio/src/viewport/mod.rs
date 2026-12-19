@@ -51,6 +51,25 @@ impl Viewport {
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         let rect = resp.rect;
         let playing = s.is_playing();
+        if let Some(play) = &s.play {
+            let (delta, wheel) = ui.input(|i| {
+                (
+                    if resp.dragged_by(egui::PointerButton::Secondary) {
+                        i.pointer.delta()
+                    } else {
+                        egui::Vec2::ZERO
+                    },
+                    if resp.hovered() {
+                        i.raw_scroll_delta.y
+                    } else {
+                        0.
+                    },
+                )
+            });
+            let _ = play
+                .runtime
+                .viewport(rect.width(), rect.height(), delta.x, delta.y, wheel);
+        }
         if playing {
             if let Some(cam) = camera_sync::game_camera(&s.dm.borrow()) {
                 self.game_view = cam;

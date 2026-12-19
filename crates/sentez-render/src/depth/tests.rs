@@ -48,6 +48,7 @@ fn depth_buffer_makes_draw_order_irrelevant() {
         eye: Vec3::ZERO,
         yaw: 0.0,
         pitch: 0.0,
+        ..Camera::default()
     };
     let sun = Vec3::new(0.3, -1.0, 0.2);
     let a = render(
@@ -79,6 +80,7 @@ fn a_block_casts_a_shadow_on_the_ground() {
         eye: Vec3::new(0.0, 25.0, 35.0),
         yaw: 0.0,
         pitch: -0.62,
+        ..Camera::default()
     };
     let (w, h) = (320, 200);
     let img = render(
@@ -109,6 +111,7 @@ fn empty_scene_shows_a_sky_gradient() {
         eye: Vec3::ZERO,
         yaw: 0.0,
         pitch: 0.4,
+        ..Camera::default()
     };
     let img = render(
         &scene(vec![], Vec3::new(0.3, -1.0, 0.2)),
@@ -129,6 +132,7 @@ fn camera_inside_geometry_does_not_break_the_near_clip() {
         eye: Vec3::ZERO,
         yaw: 0.3,
         pitch: 0.1,
+        ..Camera::default()
     };
     let img = render(
         &scene(vec![big], Vec3::new(0.1, -1.0, 0.1)),

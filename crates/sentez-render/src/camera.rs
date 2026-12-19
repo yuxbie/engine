@@ -10,6 +10,7 @@ pub struct Ray {
 /// Studio-style free camera: right mouse look, WASD/QE move, wheel dolly.
 #[derive(Clone, Debug)]
 pub struct Camera {
+    pub fov_degrees: f32,
     pub eye: Vec3,
     pub yaw: f32,
     pub pitch: f32,
@@ -18,6 +19,7 @@ pub struct Camera {
 impl Default for Camera {
     fn default() -> Self {
         Self {
+            fov_degrees: style().camera.fov_degrees,
             eye: Vec3::new(18.0, 14.0, 26.0),
             yaw: 0.6,
             pitch: -0.35,
@@ -63,7 +65,7 @@ impl Camera {
 
     /// `f` such that `x_ndc = f / aspect * x / -z`, `y_ndc = f * y / -z`.
     fn focal(&self) -> f32 {
-        1.0 / (style().camera.fov_degrees.to_radians() * 0.5).tan()
+        1.0 / (self.fov_degrees.to_radians() * 0.5).tan()
     }
 
     /// View-space point (camera looks down -Z) → pixels inside a viewport of `size`.

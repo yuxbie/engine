@@ -16,9 +16,6 @@ fn outline_color() -> [f32; 3] {
     ]
 }
 
-fn camera_fov() -> f32 {
-    crate::style::style().camera.fov_degrees
-}
 use super::shadow_fit::fit;
 use super::stats::{FrameStats, GpuTimer};
 use super::targets::Targets;
@@ -217,7 +214,7 @@ impl GpuRenderer {
         self.ensure_targets(size);
         let aspect = size.0 as f32 / size.1 as f32;
         let frustum = Frustum::for_camera(camera, aspect);
-        let proj_scale = (size.1 as f32 * 0.5) / (camera_fov().to_radians() * 0.5).tan();
+        let proj_scale = (size.1 as f32 * 0.5) / (camera.fov_degrees.to_radians() * 0.5).tan();
         let (visible, cull_stats) = cull::visible(&scene.parts, &frustum, camera.eye, proj_scale);
         let batches = build_batches_selected(scene, camera.eye, Some(&visible), selection);
         self.res
