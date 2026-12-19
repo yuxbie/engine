@@ -19,3 +19,7 @@ The reference `runtime_ext.rs` projection tests distinguish full viewport and in
 ## Input
 
 Reference input probes enumerate held keys as input objects. Sentez tracks pressed keys, releases on blur and evaluates context bindings by descending priority then newest first. Input records are Luau tables. Studio text focus blocks viewport dispatch. Mouse queries exclude the local character; prompts currently support immediate interaction on a nearby part.
+
+## Controls
+
+The reference starts its player modules at join. Sentez supplies its own low-priority context action from `controls.luau`: camera-relative WASD, Space to jump and Shift for precise half-speed movement. Supply a `ControlScript`, `PlayerScriptsLoader` or `PlayerModule` in StarterPlayerScripts to replace the built-in mapping.

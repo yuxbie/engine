@@ -639,3 +639,30 @@ game.Players.LocalPlayer:GetMouse().Button1Down:Connect(function() print('click'
         ]
     );
 }
+#[test]
+fn replaceable_controller() {
+    for custom in [false, true] {
+        let (rt, log) = rt();
+        if custom {
+            rt.run_source("local s=Instance.new('LocalScript',game.StarterPlayer.StarterPlayerScripts);s.Name='ControlScript';s.Source='print(42)'","test",None).unwrap();
+        }
+        rt.run_scripts();
+        rt.input("Keyboard", "W", "Begin", 0., 0., 0.).unwrap();
+        rt.step(0.05);
+        rt.run_source(
+            "print(game.Players.LocalPlayer.Character.PrimaryPart.Position.Z < -0.6)",
+            "test",
+            None,
+        )
+        .unwrap();
+        let lines = log.lines().into_iter().map(|l| l.text).collect::<Vec<_>>();
+        assert_eq!(
+            lines,
+            if custom {
+                vec!["42", "false"]
+            } else {
+                vec!["true"]
+            }
+        );
+    }
+}
