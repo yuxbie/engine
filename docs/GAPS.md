@@ -56,7 +56,10 @@ Animation Editor (`anim_editor/*`, 30 files in the reference), Rig Builder (`cha
 | Command Bar, Customize Shortcuts, Studio Settings | done for local controls (4.4); see UI-PARITY for supported settings and tests |
 | New from template | done; local catalogue only |
 | Start page | open (not required by the task) |
-| Side-by-side screenshot scan against the reference | open |
+| A — central documents | implemented and headless-tested; duplicate full paths, pointer feel and GPU timings remain verification limits |
+| G — frames | partial: constrained egui Float, not a detached OS window; real focus and resize unverified |
+| B — editor scan | measured ribbon, panels, status and property changes; local-only catalogues and font substitution documented in UI-PARITY |
+| Side-by-side screenshot scan against the reference | four Sentez captures; reference build blocked by missing pkg-config for ALSA |
 
 ## E. Panels and tools (Phase 3 in the task)
 

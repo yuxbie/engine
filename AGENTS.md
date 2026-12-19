@@ -35,6 +35,7 @@ SENTEZ_SHOTS_DIR=shots cargo test -p sentez-render --features gpu --test gpu_ren
 | Fire a script event from Rust         | `sentez_luau::signals::fire(lua, shared, owner_id, "EventName", args)`               |
 | Change the menu bar                   | `data/config/menus.toml` (+ a handler arm in `sentez-studio/src/actions/dispatch.rs`) |
 | Change the top row / ribbon buttons   | `data/config/ribbon.toml`; icon tints in `data/theme/icon_colors.toml`           |
+| Verify a central script tab | `cargo run -p sentez-studio -- examples/hello-world/game.snplace --open-script ServerScriptService.Main --screenshot shots/ours-script.png`; navigation and snapshots in `dock/documents.rs` |
 | Change the default dock layout        | `data/config/layout.toml`                                                         |
 | Change an Explorer class icon         | `data/theme/class_icons.toml` (Tabler glyph name + colour)                        |
 | Add an editor panel                   | file in `sentez-studio/src/panels/`, field + arm in `panels/mod.rs`, `[[panel]]` in `layout.toml` |
