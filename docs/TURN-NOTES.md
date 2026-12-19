@@ -19,3 +19,19 @@ The sandbox had no cargo; verification is the CI run (`scripts/check.sh`) on eve
 | 11 | Release | see git tags | triggered after the docs commit |
 
 Next: Animator, AnimationTrack, Animate and an own animation set; then GUI (M6) and services (M7).
+
+## Local project and runtime audit · baseline 2303aef
+
+Reference a57bc23 (v0.10.4), read only. `src/start_page.rs` returns to templates and local history on Close; `src/project_ui.rs` separates parent folder and export options. `src/asset_manager/mod.rs` indexes DOM uses separately from browsing and import. `crates/rustudio-core/src/mech.rs` sets a 5 s respawn default; `docs/ENGINE-GAPS.md` distinguishes spawn placement from shield visuals. No `docs/MECHANICS.md` at this tag. No reference code or assets imported.
+
+| Finding | Root cause / inspection | Remediation status |
+|---|---|---|
+| Launch silently opens a place | EditorSession::new always instantiates the first template | Pending Home and folder workflow |
+| Stop restores the tree but not edit history | PlayState stores only model and runtime | Pending edit-state isolation |
+| Default controls have no editable source instance | gameplay.rs evaluates seven sources directly | Pending source browser and overrides |
+| Sky IDs have no effect on scene | API exposes six ContentId faces; scene.rs only reads orientation | Pending renderer binding |
+| No project asset index | Studio session only stores place path | Pending local catalog |
+| Placeholder file commands | menus.toml lists disabled actions | Pending command audit |
+
+These are source findings, not claims of interactive reproduction. No unpushed local commits in the fresh clone.
+Baseline check.sh passed including Clippy -D warnings. CLI hello-world 2 started one script and produced SpinningCube, Player1, Camera and Marker. Both runtime character tests passed. CLI reflection parity: 137/3186 functions.
