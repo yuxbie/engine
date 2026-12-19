@@ -1,7 +1,7 @@
 //! Keyboard and clipboard handling for the editor (only runs while it has focus).
 
 use super::buffer::{Buffer, Motion};
-use super::fold::FoldRange;
+
 use egui::{Event, Key, Modifiers, Ui};
 
 #[derive(Default)]
@@ -30,41 +30,38 @@ pub fn handle(
     buf: &mut Buffer,
     popup_open: bool,
     page_lines: usize,
-    _folds: &[FoldRange],
+    ev: Event,
 ) -> Outcome {
     let mut out = Outcome::default();
-    let events = ui.input(|i| i.events.clone());
-    for ev in events {
-        match ev {
-            Event::Text(t) => {
-                for ch in t.chars().filter(|c| !c.is_control()) {
-                    buf.type_char(ch);
-                    out.edited = true;
-                    out.typed_trigger = ch.is_alphanumeric()
-                        || matches!(ch, '_' | '.' | ':' | '"' | '\'' | '(' | ',');
-                }
-            }
-            Event::Paste(t) => {
-                buf.insert(&t.replace("\r\n", "\n"));
+    match ev {
+        Event::Text(t) => {
+            for ch in t.chars().filter(|c| !c.is_control()) {
+                buf.type_char(ch);
                 out.edited = true;
+                out.typed_trigger =
+                    ch.is_alphanumeric() || matches!(ch, '_' | '.' | ':' | '"' | '\'' | '(' | ',');
             }
-            Event::Copy => ui.ctx().copy_text(buf.selected_text()),
-            Event::Cut => {
-                ui.ctx().copy_text(buf.selected_text());
-                if buf.cursors.iter().all(|c| c.is_empty()) {
-                    super::actions::select_current_lines(buf);
-                }
-                buf.insert("");
-                out.edited = true;
-            }
-            Event::Key {
-                key,
-                pressed: true,
-                modifiers,
-                ..
-            } => key_event(buf, key, modifiers, popup_open, page_lines, &mut out),
-            _ => {}
         }
+        Event::Paste(t) => {
+            buf.insert(&t.replace("\r\n", "\n"));
+            out.edited = true;
+        }
+        Event::Copy => ui.ctx().copy_text(buf.selected_text()),
+        Event::Cut => {
+            ui.ctx().copy_text(buf.selected_text());
+            if buf.cursors.iter().all(|c| c.is_empty()) {
+                super::actions::select_current_lines(buf);
+            }
+            buf.insert("");
+            out.edited = true;
+        }
+        Event::Key {
+            key,
+            pressed: true,
+            modifiers,
+            ..
+        } => key_event(buf, key, modifiers, popup_open, page_lines, &mut out),
+        _ => {}
     }
     out
 }
