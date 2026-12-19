@@ -35,12 +35,13 @@ fn rows_of(s: &EditorSession, id: InstanceId) -> Vec<Row> {
             ty,
             read_only,
             category,
+            studio_readable: true,
             ..
         } = &m.kind
         else {
             continue;
         };
-        let hidden = ["NotScriptable", "Hidden", "NotBrowsable", "Deprecated"]
+        let hidden = ["Hidden", "NotBrowsable", "Deprecated"]
             .iter()
             .any(|t| m.has_tag(t));
         if hidden || layout.hidden.contains(&m.name) {

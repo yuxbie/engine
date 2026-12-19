@@ -5,6 +5,8 @@ mod components;
 mod editors;
 mod format;
 mod reference;
+#[cfg(test)]
+mod reflected_tests;
 
 pub(crate) use reference::Candidate;
 

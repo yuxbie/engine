@@ -54,6 +54,10 @@ fn member(raw: RawMember) -> Option<MemberInfo> {
         "Property" => MemberKind::Property {
             ty: value_type(raw.value_type.as_ref()?),
             read_only: raw.tags.iter().any(|t| t == "ReadOnly"),
+            studio_readable: matches!(
+                raw.security["Read"].as_str(),
+                None | Some("None" | "PluginSecurity")
+            ),
             can_save: raw
                 .serialization
                 .as_ref()
