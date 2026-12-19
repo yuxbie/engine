@@ -42,7 +42,7 @@ impl StudioApp {
             }
             "file.shortcuts" => self.bindings.open(),
             "window.command_bar" => self.commands.open = !self.commands.open,
-            "file.open" => self.dialog = Some(Dialog::open()),
+            "file.open" => self.picker.begin(id, s),
             "file.save" => match s.path.clone() {
                 Some(p) => s.save_to(p),
                 None => self.dialog = Some(Dialog::save_as("MyGame.snplace".into())),
@@ -76,6 +76,9 @@ impl StudioApp {
                 if let Some(play) = &mut s.play {
                     play.paused = !play.paused;
                     let paused = play.paused;
+                    if paused && play.runtime.mode() == sentez_luau::RunMode::Play {
+                        let _ = play.runtime.input("Blur", "", "End", 0., 0., 0.);
+                    }
                     s.info(if paused { "Paused" } else { "Resumed" });
                 }
             }

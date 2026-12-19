@@ -58,3 +58,31 @@ fn obby_checkpoint_and_kill() {
     frames(&g, 40);
     assert_eq!(lines(&g), ["died", "checkpoint -17"]);
 }
+#[test]
+fn tilted_pad_respawns_upright() {
+    let dm =
+        templates::instantiate(sentez_reflection::embedded(), &templates::builtin()[0]).unwrap();
+    let g = Game::from_json(&place::to_json(&dm).unwrap()).unwrap();
+    g.start();
+    lua(
+        &g,
+        r#"
+local pad=Instance.new('SpawnLocation',workspace)
+pad.Anchored=true
+pad.Size=Vector3.new(12,2,12)
+pad.CFrame=CFrame.new(28,8,12)*CFrame.Angles(0,0,0.2)
+local p=game.Players.LocalPlayer
+p.RespawnLocation=pad
+p:LoadCharacter()
+local root=p.Character.PrimaryPart
+assert(root.CFrame.UpVector.Y>0.999)
+assert(math.abs(root.Position.Y-(pad.Position.Y+pad.CFrame.UpVector.Y+root.Size.Y/2+p.Character.Humanoid.HipHeight))<0.001)
+print('upright')
+"#,
+    );
+    assert!(
+        lines(&g).iter().any(|l| l.contains("upright")),
+        "{:?}",
+        lines(&g)
+    );
+}

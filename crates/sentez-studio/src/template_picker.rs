@@ -91,6 +91,22 @@ impl Picker {
             }
             return;
         }
+        if self.mode == "file.open" || self.mode == "file.open_folder" {
+            let path = if self.mode == "file.open" {
+                rfd::FileDialog::new()
+                    .add_filter("Place", &["snplace"])
+                    .pick_file()
+            } else {
+                rfd::FileDialog::new().pick_folder()
+            };
+            self.mode.clear();
+            if let Some(p) = path {
+                self.load(s, p);
+            } else {
+                self.open = false;
+            }
+            return;
+        }
         if self.mode == "file.close" {
             *s = empty();
             *self = Self {
@@ -221,4 +237,13 @@ fn close_returns_to_empty_home() {
         .borrow()
         .find_service(sentez_types::names::Workspace)
         .is_none());
+}
+#[test]
+fn legacy_open_respects_unsaved_edits() {
+    let mut a = crate::app::StudioApp::new(None);
+    a.session.dirty = true;
+    a.run_action("file.open");
+    let ctx = egui::Context::default();
+    let _ = ctx.run(Default::default(), |ctx| a.picker.show(ctx, &mut a.session));
+    assert!(a.picker.open && !a.picker.confirmed && a.session.dirty);
 }
