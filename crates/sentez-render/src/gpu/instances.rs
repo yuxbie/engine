@@ -182,6 +182,7 @@ mod tests {
             light_dir: -Vec3::Y,
             daylight: 1.0,
             sky: None,
+            sky_settings: Default::default(),
         }
     }
 

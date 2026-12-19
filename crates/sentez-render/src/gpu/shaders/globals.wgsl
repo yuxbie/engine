@@ -19,6 +19,7 @@ struct Globals {
     shadow2: vec4<f32>,
     post: vec4<f32>,
     viewport: vec4<f32>,
+    celestial: vec4<f32>,
     sel_color: vec4<f32>,
 };
 

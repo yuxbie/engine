@@ -64,6 +64,7 @@ impl Builder {
             light_dir: -Vec3::new(0.45, 0.8, 0.35).normalize(),
             daylight: 1.0,
             sky: None,
+            sky_settings: Default::default(),
         }
     }
 }
@@ -452,6 +453,7 @@ fn brick_normal_relief_faces_top_light() {
         light_dir: -Vec3::new(0.0, 0.95, 0.31).normalize(),
         daylight: 1.0,
         sky: None,
+        sky_settings: Default::default(),
     };
     let cam = Camera {
         eye: Vec3::new(0.0, 0.0, 5.5),
@@ -519,6 +521,7 @@ fn all_materials_color_grid_renders_clean_tints() {
         light_dir: -Vec3::new(0.25, 0.75, 0.60).normalize(),
         daylight: 1.0,
         sky: None,
+        sky_settings: Default::default(),
     };
     let cam = Camera {
         eye: Vec3::new(0.0, 0.0, 38.0),
@@ -607,4 +610,36 @@ fn panorama_times() {
     }
     assert!(values[0] > values[2]);
     assert_ne!(values[1], values[2]);
+}
+#[test]
+fn sky_property_capture() {
+    let Some(mut gpu) = headless("High") else {
+        return;
+    };
+    let k = &*sentez_render::sky::FIELDS;
+    let mut dm = sentez_dom::DataModel::new(sentez_reflection::embedded());
+    let l = dm.get_service(&k.service).unwrap();
+    let id = dm
+        .find_first_child_of_class(l, &k.class)
+        .unwrap_or_else(|| {
+            let id = dm.create(&k.class).unwrap();
+            dm.set_parent(id, Some(l)).unwrap();
+            id
+        });
+    let mut cam = camera();
+    cam.pitch = 0.25;
+    let initial = gpu.render_image(&sentez_render::extract(&dm), &cam, W, H);
+    for key in &k.images[..6] {
+        dm.set_property(
+            id,
+            key,
+            sentez_types::Variant::Content("builtin://sky/clear".into()),
+        )
+        .unwrap();
+    }
+    let after = gpu.render_image(&sentez_render::extract(&dm), &cam, W, H);
+    assert_ne!(
+        initial.rgba, after.rgba,
+        "face properties must affect output"
+    );
 }

@@ -72,3 +72,23 @@ fn gameplay_rows_match_raw_api_including_ancestors() {
         );
     }
 }
+#[test]
+fn sky_images_are_editable() {
+    let s = EditorSession::new();
+    let k = &*sentez_render::sky::FIELDS;
+    let id = s.dm.borrow_mut().create(&k.class).unwrap();
+    let groups = collect::collect(&s, &[id]);
+    let rows: Vec<_> = groups.iter().flat_map(|(_, v)| v).collect();
+    for key in k.images.iter().chain([&k.shown, &k.stars, &k.sun, &k.moon]) {
+        let row = rows
+            .iter()
+            .find(|r| r.name == *key)
+            .unwrap_or_else(|| panic!("missing {key}"));
+        assert!(!row.read_only);
+        if k.images.contains(key) {
+            assert!(
+                matches!(row.first(),sentez_types::Variant::Content(v) if v.starts_with("builtin://"))
+            );
+        }
+    }
+}

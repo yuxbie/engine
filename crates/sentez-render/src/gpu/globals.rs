@@ -27,6 +27,7 @@ pub struct Globals {
     pub post: [f32; 4],
     pub viewport: [f32; 4],
     /// Selection outline colour (linear rgb, alpha = strength).
+    pub celestial: [f32; 4],
     pub sel_color: [f32; 4],
 }
 
@@ -132,6 +133,7 @@ pub fn build(f: &FrameInputs) -> Globals {
             if f.level.bloom { 1.0 } else { 0.0 },
         ],
         viewport: [w, h, 1.0 / w, 1.0 / h],
+        celestial: f.scene.sky_settings.celestial,
         sel_color: match f.outline {
             Some(c) => {
                 let k = |v: f32| v.clamp(0.0, 1.0).powf(2.2);

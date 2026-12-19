@@ -5,7 +5,7 @@ fn sky_radiance(dir: vec3<f32>) -> vec3<f32> {
     c = mix(g.sky_ground.xyz, c, smoothstep(-0.25, 0.0, up));
     let sd = max(dot(dir, g.to_sun.xyz), 0.0);
     let glow = pow(sd, 8.0) * 0.06 + pow(sd, 64.0) * 0.22 + pow(sd, 512.0) * g.sky_ground.w;
-    let disc = smoothstep(g.sky_horizon.w - 0.00005, g.sky_horizon.w, sd) * 14.0;
+    let disc = (1.0-g.sky_zenith.w) * smoothstep(g.sky_horizon.w - 0.00005, g.sky_horizon.w, sd) * 14.0;
     let haze = smoothstep(0.0, 0.5, sd) * (1.0 - smoothstep(0.0, 0.35, abs(up)));
     let tint = g.sun_color.xyz / max(max(g.sun_color.x, max(g.sun_color.y, g.sun_color.z)), 0.001);
     return c + tint * (glow + disc + haze * 0.05) * g.to_sun.w;

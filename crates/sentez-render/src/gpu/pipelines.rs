@@ -58,6 +58,7 @@ impl Layouts {
                 entry(3, f, BindingType::Sampler(SamplerBindingType::Comparison)),
                 entry(4, f, texture(TextureViewDimension::D2Array, float)),
                 entry(5, f, texture(TextureViewDimension::D2Array, float)),
+                entry(8, f, texture(TextureViewDimension::D2Array, float)),
                 entry(7, f, texture(TextureViewDimension::D2, float)),
                 entry(6, f, BindingType::Sampler(SamplerBindingType::Filtering)),
             ],

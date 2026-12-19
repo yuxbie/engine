@@ -71,6 +71,8 @@ impl Viewport {
         };
 
         let extract_started = std::time::Instant::now();
+        self.scene_cache
+            .project(s.documents.epoch, s.path.as_deref());
         if self.scene_cache.refresh(&s.dm.borrow()) {
             self.perf
                 .extract

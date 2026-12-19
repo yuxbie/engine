@@ -1,0 +1,8 @@
+service="Lighting"
+class="Sky"
+orientation="SkyboxOrientation"
+images=["SkyboxBk","SkyboxDn","SkyboxFt","SkyboxLf","SkyboxRt","SkyboxUp","SunTextureId","MoonTextureId"]
+shown="CelestialBodiesShown"
+stars="StarCount"
+sun="SunAngularSize"
+moon="MoonAngularSize"

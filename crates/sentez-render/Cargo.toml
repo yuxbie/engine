@@ -6,6 +6,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+image.workspace = true
 sentez-types.workspace = true
 sentez-reflection.workspace = true
 sentez-dom.workspace = true
@@ -23,7 +24,6 @@ flate2.workspace = true
 toml.workspace = true
 
 [dev-dependencies]
-image.workspace = true
 png.workspace = true
 naga = { version = "22", features = ["wgsl-in"] }
 
