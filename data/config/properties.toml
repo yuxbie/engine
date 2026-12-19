@@ -3,7 +3,7 @@ category_order = ["Appearance", "Data", "Transform", "Pivot", "Behavior", "Colli
 collapsed = ["Surface", "Surface Inputs", "Assembly"]
 hidden = ["Parent", "Source"]
 priority = ["Name", "Archivable", "Anchored", "CanCollide", "CanQuery", "CanTouch"]
-name_column_fraction = 0.42
+name_column_fraction = 0.48
 
 [category_override]
 Position = "Transform"

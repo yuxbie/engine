@@ -19,7 +19,11 @@ pub fn ribbon_button(ui: &mut Ui, spec: &ButtonSpec) -> Response {
             .size()
             .x
     });
-    let width = (label_w + 10.0).max(m.ribbon_button_min_width);
+    let width = (label_w + m.ribbon_pad).max(if spec.dropdown {
+        m.ribbon_dropdown_width
+    } else {
+        m.ribbon_button_min_width
+    });
     let sense = if spec.enabled {
         Sense::click()
     } else {
@@ -28,20 +32,28 @@ pub fn ribbon_button(ui: &mut Ui, spec: &ButtonSpec) -> Response {
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, m.ribbon_button_height), sense);
     let painter = ui.painter();
     let icon_rect = Rect::from_center_size(
-        rect.center() - Vec2::new(0.0, 8.0),
+        rect.center()
+            - Vec2::new(
+                if spec.dropdown { m.dropdown_shift } else { 0. },
+                m.ribbon_lift,
+            ),
         Vec2::splat(m.ribbon_icon_size),
     );
     if spec.active {
         painter.rect_filled(
-            icon_rect.expand(5.0),
-            4.0,
-            rgb(c.active_tab).gamma_multiply(1.5),
+            icon_rect.expand(if spec.dropdown {
+                m.dropdown_border
+            } else {
+                m.tool_border
+            }),
+            m.dock_corner,
+            rgb(c.active_tab).gamma_multiply(m.active_gain),
         );
     } else if spec.enabled && resp.hovered() {
-        painter.rect_filled(rect, 4.0, rgb(c.hover_bg));
+        painter.rect_filled(rect, m.dock_corner, rgb(c.hover_bg));
     }
     let label_color = if !spec.enabled {
-        rgb(c.text_dim).gamma_multiply(0.8)
+        rgb(c.text_dim).gamma_multiply(m.label_dim)
     } else if spec.active {
         Color32::WHITE
     } else {
@@ -49,7 +61,7 @@ pub fn ribbon_button(ui: &mut Ui, spec: &ButtonSpec) -> Response {
     };
     let mut tint = rgb(config::ribbon_icon_color(spec.icon));
     if !spec.enabled {
-        tint = tint.gamma_multiply(0.55);
+        tint = tint.gamma_multiply(m.icon_dim);
     }
     icons::paint(painter, icon_rect, spec.icon, tint);
     if spec.dropdown {

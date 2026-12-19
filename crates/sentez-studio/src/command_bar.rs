@@ -36,7 +36,7 @@ impl CommandBar {
         }
         egui::TopBottomPanel::bottom("commands")
             .resizable(true)
-            .default_height(36.)
+            .default_height(crate::config::theme().metrics.command_height)
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     for (title, entries) in [("History", &self.history), ("Saved", &self.saved)] {

@@ -92,11 +92,16 @@ impl Properties {
         ui.horizontal(|ui| {
             let clear = !self.filter.is_empty();
             let width = ui.available_width() - if clear { 26.0 } else { 0.0 };
-            ui.add(
+            let filter = ui.add(
                 egui::TextEdit::singleline(&mut self.filter)
                     .hint_text("Filter Properties (Ctrl+Shift+P)")
                     .desired_width(width),
             );
+            if ui.input_mut(|i| {
+                i.consume_key(egui::Modifiers::CTRL | egui::Modifiers::SHIFT, egui::Key::P)
+            }) {
+                filter.request_focus();
+            }
             if clear && icon_button(ui, "x", 22.0, "Clear filter").clicked() {
                 self.filter.clear();
             }

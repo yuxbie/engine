@@ -7,7 +7,7 @@ pub fn section_header(ui: &mut Ui, label: &str, open: bool) -> bool {
     let t = config::theme();
     let (c, m) = (&t.colors, &t.metrics);
     let (rect, resp) = ui.allocate_exact_size(
-        Vec2::new(ui.available_width(), m.properties_row_height + 2.0),
+        Vec2::new(ui.available_width(), m.category_height),
         Sense::click(),
     );
     let fill = if resp.hovered() {

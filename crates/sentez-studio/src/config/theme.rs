@@ -72,6 +72,22 @@ pub struct Metrics {
     pub properties_row_height: f32,
     pub properties_font_size: f32,
     pub output_font_size: f32,
+    pub category_height: f32,
+    pub property_indent: f32,
+    pub command_height: f32,
+    pub output_row: f32,
+    pub ribbon_dropdown_width: f32,
+    pub dropdown_shift: f32,
+    pub ribbon_lift: f32,
+    pub ribbon_pad: f32,
+    pub dropdown_border: f32,
+    pub tool_border: f32,
+    pub tab_gap: f32,
+    pub plus_gap: f32,
+    pub inactive_alpha: f32,
+    pub active_gain: f32,
+    pub label_dim: f32,
+    pub icon_dim: f32,
 }
 
 #[derive(Deserialize)]
