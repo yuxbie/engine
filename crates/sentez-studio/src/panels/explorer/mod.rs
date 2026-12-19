@@ -105,6 +105,34 @@ impl Explorer {
     }
 
     pub fn show(&mut self, ui: &mut Ui, s: &mut EditorSession) {
+        ui.collapsing("Built-in defaults", |ui| {
+            for &(name, src) in sentez_luau::GAMEPLAY_DEFAULTS {
+                ui.collapsing(name, |ui| {
+                    ui.horizontal(|ui| {
+                        if ui.button("Copy").clicked() {
+                            ui.ctx().copy_text(src.to_owned());
+                        }
+                        if ui
+                            .add_enabled(!s.is_playing(), egui::Button::new("Fork / edit"))
+                            .clicked()
+                        {
+                            match s.edit("Fork default", None, |dm| {
+                                sentez_luau::fork_default(dm, name)
+                            }) {
+                                Ok(id) => {
+                                    s.select(id, false);
+                                    s.open_script(id);
+                                }
+                                Err(e) => s.error(e),
+                            }
+                        }
+                    });
+                    egui::ScrollArea::both().max_height(180.).show(ui, |ui| {
+                        ui.monospace(src);
+                    });
+                });
+            }
+        });
         self.search_box(ui);
         ui.add_space(2.0);
         self.reveal_external_selection(s);

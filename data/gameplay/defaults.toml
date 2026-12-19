@@ -1,0 +1,6 @@
+service = "StarterPlayer"
+container = "StarterPlayerScripts"
+class = "ModuleScript"
+source = "Source"
+name = "Name"
+prefix = "SentezDefault_"

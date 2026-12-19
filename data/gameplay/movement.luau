@@ -82,7 +82,7 @@ local function advance(c,h,d,dt)
         nextPos+=up*dy
     end
     local cf=CFrame.new(nextPos)*root.CFrame.Rotation
-    if h.AutoRotate and offset.Magnitude>.0001 then cf=CFrame.lookAt(nextPos,nextPos+offset) end
+    if h.AutoRotate and offset.Magnitude>.0001 then cf=cf:Lerp(CFrame.lookAt(nextPos,nextPos+offset),1-math.exp(-24*dt)) end
     if (nextPos-pos).Magnitude>.00001 then c:PivotTo(cf) end
     if nextPos.Y<workspace.FallenPartsDestroyHeight then h.Health=0 end
 end

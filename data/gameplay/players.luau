@@ -30,6 +30,14 @@ function methods.Player.LoadCharacter(p)
     local s = spawnFor(p)
     local cf = s and s.CFrame * CFrame.new(0,s.Size.Y/2+3,0) or CFrame.new(0,10,0)
     local c,h = engine.avatar(cf)
+    if s and c.PrimaryPart then
+        local clearance = h.HipHeight + c.PrimaryPart.Size.Y/2
+        local top = s.Position + s.CFrame.UpVector*(s.Size.Y/2)
+        local dir = s.CFrame.LookVector
+        local forward = Vector3.new(dir.X,0,dir.Z)
+        local pos = top + Vector3.new(0,clearance,0)
+        c:PivotTo(forward.Magnitude > .001 and CFrame.lookAt(pos,pos+forward) or CFrame.new(pos))
+    end
     c.Name = p.Name
     c.Parent = workspace
     p.Character = c
