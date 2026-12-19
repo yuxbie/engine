@@ -1,10 +1,10 @@
 @group(0) @binding(1) var hdr: texture_2d<f32>;
 @group(0) @binding(2) var hdr_samp: sampler;
 
-@group(0) @binding(3) var depth_buffer: texture_depth_2d;
+@group(0) @binding(3) var depth_buffer: texture_2d<f32>;
 fn depth_at(p:vec2<f32>)->f32 {
     let coord=vec2<i32>(clamp(p,vec2<f32>(0.0),g.viewport.xy-vec2<f32>(1.0)));
-    return g.screen.x / max(1e-7,textureLoad(depth_buffer,coord,0));
+    return g.screen.x / max(1e-7,textureLoad(depth_buffer,coord,0).x);
 }
 struct PostOut {
     @builtin(position) pos: vec4<f32>,

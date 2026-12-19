@@ -81,7 +81,7 @@ impl Layouts {
                         3,
                         f,
                         BindingType::Texture {
-                            sample_type: TextureSampleType::Depth,
+                            sample_type: TextureSampleType::Float { filterable: false },
                             view_dimension: TextureViewDimension::D2,
                             multisampled,
                         },
@@ -152,7 +152,10 @@ impl Pipelines {
             device,
             "post",
             if samples > 1 {
-                shaders::post_source().replace("texture_depth_2d", "texture_depth_multisampled_2d")
+                shaders::post_source().replace(
+                    "var depth_buffer: texture_2d<f32>;",
+                    "var depth_buffer: texture_multisampled_2d<f32>;",
+                )
             } else {
                 shaders::post_source()
             },
