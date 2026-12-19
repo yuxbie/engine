@@ -118,3 +118,20 @@ Native main frame, minimum 900×560. Detached OS windows have a 160×100 minimum
 | Theme, scroll, transition | engine theme: solid scrollbar, 6×4 spacing, 6×2 padding, zero animation | same; Inter replaces non-redistributable Builder Sans; Tabler instead of proprietary art |
 | Workspace children and property slider | ExplorerOrder precedes names; 65 px numeric box | Added data ranks for Camera, Terrain and SpawnLocation; reserved numeric space to prevent right clipping. Other classes retain name ordering until full metadata is available. |
 | Document screenshot | Viewport leaf owns the document strip | The first capture exposed duplicate document menus on side panels and an uninitialized part count. The list now belongs only to the viewport leaf; scene metrics are hidden while editing scripts. |
+| Output | output_panel: severity + context + filter, 13 px mono, 15 px rows | Adjusted 12 px output to 13/15. Full stack formatting is an engine gap, not changed here. |
+| Command Bar | resizable strip above status, 36 px | Height now theme-driven. Saved commands still session-only. |
+| Status | app status_bar: accent tool, selected count, parts, camera, snap | Added these readings; Sentez keeps pivot. View-only readings suppressed when the document is a script. |
+| Insert Object and Explorer | hover plus, class search, grouped recommendations | Search, categories and row plus present; full recommendation metadata unavailable in the embedded API dump. Context menu width aligned; cloud actions excluded. |
+| New Template, Settings, Shortcuts | local place cards, searchable groups and keyboard actions | Centring, screen constraints, Esc/cancel and title close. Four local templates, no online catalogue. Settings and bindings expose only implemented actions. |
+| Tooltip / enabled and disabled states | studio_ribbon: tint and label dimming, hover fill, stronger active background | Shared palette, 54 px dropdown minimum with icon shifted 8 px; tooltip timing and disabled rendering not compared live. |
+| Window title | native decoration, active place | Sentez name with current place and dirty marker. Native minimise, handles, z-order and focus remain window-manager dependent. |
+
+### Result and evidence
+
+A: central activation verified in the app frame and [script capture](../shots/ours-script.png). The integration test checks shared surface and leaf. The 24 px document bar uses egui_dock's own item spacing and glyphs rather than a pixel-identical reference strip. The + menu lists documents. Layout document restoration needs the same named place; unsaved place contents are not serialized. Real pointer gestures and GPU timings unverified.
+
+G: bounded Float and redock, collapse control, main frame limits, popup constraints, modal shortcut suppression, title close/Esc, divider stroke and overlay tint implemented. Bounds tested. Independent native Pop Out is not provided by the current single-viewport host; its Float surfaces cannot be dragged outside the main window. Native frame parity is partial.
+
+B: [Baseplate](../shots/ours-baseplate.png), [File](../shots/ours-menu.png), [Properties](../shots/ours-properties.png). Right column ~298 px at 1280 width. Name fraction 0.42 → 0.48; categories 23 → 25; row 21 plus divider. Ctrl+Shift+P focuses the visible property filter. Ribbon plus is disabled, as in the pinned UI survey. No copied reference assets.
+
+These findings supersede broad earlier “done” labels. A matching reference PNG was not produced: `cargo run --locked --bin rustudio -- --window 1280x891 --ui-shots ...` stopped during alsa-sys because `pkg-config` was absent. No side-by-side pixel verdict. Reproduce the script capture with `cargo run -p sentez-studio -- examples/hello-world/game.snplace --open-script ServerScriptService.Main --size 1280x891 --screenshot shots/ours-script.png`.

@@ -6,6 +6,9 @@ Legend: ✅ done and tested · 🟡 partial · ⬜ planned. Measured with `sente
 |---|---|---|---|
 | M0 | Foundations: types, reflection, DOM, undo, Luau core, project format, templates, exe packing, editor skeleton, player, CLI | ✅ | 37/3186 reflected functions implemented (`sentez parity`, unchanged since M0) |
 | UI | Editor chrome ported from the reference layout: menu bar, top row + tabs, ribbon, egui_dock panels (Explorer / Properties / Output), Tabler icons, Studio-dark palette, headless screenshots | 🟡 | see docs/UI-PARITY.md |
+| UI-A | Viewport and script navigation, open document layout, caret and scroll | ✅ | keyboard, layout and headless shared-leaf tests; live drag unverified |
+| UI-G | Floating bounds, dialog dismissal, title and dock appearance | 🟡 | native separate-window Pop Out differs |
+| UI-B | Ribbon and panel alignment, property filters and status metrics | 🟡 | reference capture requires pkg-config and ALSA; see UI-PARITY for gaps |
 | M1 | wgpu renderer (depth buffer, PBR materials with CC0 pack, shadows, sky/atmosphere, MSAA, transparency, Neon/Glass), egui_wgpu viewport | ✅ | `sentez_render::gpu`, see docs/RENDERER.md. Verified on lavapipe (headless + real window); not on a hardware GPU. Not in scope yet: clouds, water, light grid, HSR, occlusion |
 | M2 | `.rbxl/.rbxm/.rbxlx` import, Rojo-style project folders, path-based Instance refs in `.snplace` | ⬜ | file formats only, no network |
 | M3 | Physics (rapier3d): anchoring, collisions, `Touched`, joints/constraints, `Raycast`, spatial queries, collision groups | ✅ | `crates/sentez-physics`, checklist below |
