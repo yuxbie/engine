@@ -1,0 +1,226 @@
+{
+  "format": "sentez-engine-place",
+  "version": 1,
+  "api_version": "1",
+  "children": [
+    {
+      "class": "Workspace",
+      "children": [
+        {
+          "class": "SpawnLocation",
+          "props": {
+            "Name": {
+              "String": "Start"
+            },
+            "Anchored": {
+              "Bool": true
+            },
+            "Position": {
+              "Vector3": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              }
+            },
+            "Size": {
+              "Vector3": {
+                "x": 10,
+                "y": 1,
+                "z": 10
+              }
+            },
+            "Color": {
+              "Color3": {
+                "r": 0.20784313725490197,
+                "g": 0.7098039215686275,
+                "b": 0.6196078431372549
+              }
+            },
+            "Duration": {
+              "Float": 0
+            }
+          }
+        },
+        {
+          "class": "Part",
+          "props": {
+            "Name": {
+              "String": "Bridge"
+            },
+            "Anchored": {
+              "Bool": true
+            },
+            "Position": {
+              "Vector3": {
+                "x": 0,
+                "y": 0.5,
+                "z": -9
+              }
+            },
+            "Size": {
+              "Vector3": {
+                "x": 6,
+                "y": 1,
+                "z": 8
+              }
+            },
+            "Color": {
+              "Color3": {
+                "r": 0.26666666666666666,
+                "g": 0.4745098039215686,
+                "b": 0.7176470588235294
+              }
+            }
+          }
+        },
+        {
+          "class": "SpawnLocation",
+          "props": {
+            "Name": {
+              "String": "Checkpoint"
+            },
+            "Anchored": {
+              "Bool": true
+            },
+            "Position": {
+              "Vector3": {
+                "x": 0,
+                "y": 1,
+                "z": -17
+              }
+            },
+            "Size": {
+              "Vector3": {
+                "x": 8,
+                "y": 1,
+                "z": 8
+              }
+            },
+            "Color": {
+              "Color3": {
+                "r": 0.9450980392156862,
+                "g": 0.7019607843137254,
+                "b": 0.21176470588235294
+              }
+            },
+            "Duration": {
+              "Float": 0
+            }
+          }
+        },
+        {
+          "class": "Part",
+          "props": {
+            "Name": {
+              "String": "Lava"
+            },
+            "Anchored": {
+              "Bool": true
+            },
+            "Position": {
+              "Vector3": {
+                "x": 0,
+                "y": 1,
+                "z": -23
+              }
+            },
+            "Size": {
+              "Vector3": {
+                "x": 9,
+                "y": 1,
+                "z": 4
+              }
+            },
+            "Color": {
+              "Color3": {
+                "r": 0.9607843137254902,
+                "g": 0.25098039215686274,
+                "b": 0.1607843137254902
+              }
+            }
+          }
+        },
+        {
+          "class": "Part",
+          "props": {
+            "Name": {
+              "String": "Finish"
+            },
+            "Anchored": {
+              "Bool": true
+            },
+            "Position": {
+              "Vector3": {
+                "x": 0,
+                "y": 1,
+                "z": -30
+              }
+            },
+            "Size": {
+              "Vector3": {
+                "x": 10,
+                "y": 1,
+                "z": 10
+              }
+            },
+            "Color": {
+              "Color3": {
+                "r": 0.3333333333333333,
+                "g": 0.8117647058823529,
+                "b": 0.4666666666666667
+              }
+            }
+          }
+        },
+        {
+          "class": "Part",
+          "props": {
+            "Name": {
+              "String": "Pit"
+            },
+            "Anchored": {
+              "Bool": true
+            },
+            "Position": {
+              "Vector3": {
+                "x": 0,
+                "y": -9,
+                "z": -15
+              }
+            },
+            "Size": {
+              "Vector3": {
+                "x": 90,
+                "y": 1,
+                "z": 90
+              }
+            },
+            "Color": {
+              "Color3": {
+                "r": 0.6666666666666666,
+                "g": 0.1568627450980392,
+                "b": 0.12941176470588237
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "class": "Players"
+    },
+    {
+      "class": "ServerScriptService",
+      "children": [
+        {
+          "class": "Script",
+          "props": {
+            "Source": {
+              "String": "local ps=game:GetService('Players')\nps.RespawnTime=.5\nworkspace.Checkpoint.Touched:Connect(function(hit)\n local p=ps:GetPlayerFromCharacter(hit.Parent)\n if p then p.RespawnLocation=workspace.Checkpoint end\nend)\nfor _,part in {workspace.Lava,workspace.Pit} do\n part.Touched:Connect(function(hit)\n  local h=hit.Parent:FindFirstChildOfClass('Humanoid')\n  if h then h.Health=0 end\n end)\nend"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
