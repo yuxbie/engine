@@ -132,3 +132,6 @@ pub fn run(args: impl Iterator<Item = String>) -> Result<(), String> {
     println!("{}", report::table(&adapter, &rows));
     Ok(())
 }
+
+#[cfg(test)]
+mod profile;

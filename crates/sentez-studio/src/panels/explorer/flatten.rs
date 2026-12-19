@@ -9,10 +9,18 @@ pub struct RowCache {
     revision: Option<u64>,
     filter: String,
     expanded: HashSet<InstanceId>,
+    pub epoch: u64,
     rows: Vec<Row>,
+    order: Vec<InstanceId>,
 }
 
 impl RowCache {
+    pub fn order(&self) -> &[InstanceId] {
+        &self.order
+    }
+    pub fn rows(&self) -> &[Row] {
+        &self.rows
+    }
     /// Rebuilds only when the model, the search text or the expanded set changed.
     pub fn get(&mut self, dm: &DataModel, expanded: &HashSet<InstanceId>, filter: &str) -> &[Row] {
         let stale = self.revision != Some(dm.revision())
@@ -20,6 +28,8 @@ impl RowCache {
             || self.expanded != *expanded;
         if stale {
             self.rows = rows(dm, expanded, filter);
+            self.order.clear();
+            self.order.extend(self.rows.iter().map(|r| r.id));
             self.revision = Some(dm.revision());
             self.filter.clear();
             self.filter.push_str(filter);
