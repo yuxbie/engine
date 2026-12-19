@@ -65,13 +65,13 @@ Legend: ✅ done and tested · 🟡 partial · ⬜ planned. Measured with `sente
 | Errors reaching scripts carry mlua's `runtime error:` prefix and a traceback inside `pcall` | **open** (known fidelity gap; Roblox shows the bare message) |
 | `Vector3` / `CFrame` components print with f32 noise (`0.10000000149`) where Roblox prints `0.1` | **open** |
 
-## Phases not started in this session
+## Phase status
 
-These were not started; nothing in the code claims otherwise. Order of attack suggested by dependency: B (UI) -> D (Players/Humanoid, needs M3, now available) -> E (GUI) -> G (rbxl import, TweenService, Sound, DataStore) -> F -> H -> rest of I.
+Next: physics and render behaviour checks, then side-by-side editor captures and M4 character/Humanoid/input. M1 now uses a 2 MiB offline Sky panorama alongside analytic atmosphere (RENDERER.md).
 
 | Phase | Status |
 |---|---|
-| B  UI remainders (shared widgets for menu/ribbon/dock/context menus, Output context filter, Properties reference picker / sliders / reset / extra editors, gizmo soft-snap and collision-aware drag, Command Bar, Customize Shortcuts, Studio Settings, side-by-side parity scan) | not started (see UI-PARITY.md) |
+| B UI 4.1–4.4 | implemented; desktop comparison pending |
 | D  Players / Humanoid / Camera / input / Animator / default avatar | not started |
 | E  GUI classes and rendering | not started |
 | F  Toolbox, terrain editor, plugin API, type analysis | not started |
@@ -88,7 +88,7 @@ These were not started; nothing in the code claims otherwise. Order of attack su
 | 0b Edit mode: editor camera <-> Camera CFrame/Focus both ways; Play: viewport follows the Camera instance | done (unit-tested; Play viewport not looked at in a real window) |
 | 0b `FieldOfView` drives the editor view | not done (editor camera uses the style constant 70 = Studio default) |
 | 0b Templates Baseplate / Classic Baseplate / Flat Terrain / Empty with Camera, Terrain, Lighting children as Studio | done (tested). Flat Terrain has no voxels (no terrain yet); Roblox-hosted textures omitted |
-| 0b File > New template picker | not done (opens the first template) |
+| 0b File > New template picker | done; tested with all four built-ins |
 | 0c Simulation tests for BallSocket, Prismatic, Cylindrical, Spring, Rope, Rod | done |
 | 0c `Massless` affects mass | done (tested) |
 | 0c Collision groups saved/loaded in `.snplace` | done (tested, incl. Luau `PhysicsService` after load) |
@@ -111,4 +111,4 @@ Up to about 500 simultaneously awake dynamic parts the step fits a 60 fps frame 
 
 ## Phase 1 (UI), Phase 2 (M4 player/character/camera) and Phase 3
 
-**Not started in this session.** Their items are unchanged from the tables above and from `docs/UI-PARITY.md`; the engine has no Players/Character/Humanoid/animation/import code yet, so no part of Phase 2 is claimed. The remaining work, split into reference-derived items, is `docs/GAPS.md` (sections C, D, E).
+UI 4.1–4.4 implemented; live input feel and the reference screenshot sweep remain unverified. See `UI-PARITY.md` for the tested scope and `GAPS.md` C–E for future work. M4 is separate.

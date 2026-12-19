@@ -11,16 +11,16 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 | Top row | done | run-type drop-down, Play / Pause / Stop, six centred ribbon tabs |
 | Ribbon | done | Home / Model / Avatar / UI / Script / Plugins, 24 px icons over 11.5 px labels, dividers, active highlight |
 | Dock | done | Explorer above Properties on the right, Output under the viewport, centred title bars, close buttons |
-| Explorer | partial | search, tree, class icons, selection, collapse; no drag and drop, no context menu, no "+" insert |
-| Properties | partial | Studio category order + collapsible categories (`properties.toml`), draggable name/value splitter, typed editors (checkbox with mixed state, scrub-able numbers, text, enum drop-down, Color3 swatch + picker, Vector2/3, UDim/UDim2, CFrame as expandable component rows), multi-selection (shared properties, blank when values differ), clear-filter button; no Instance-reference picker (shows the id), no slider rows, no per-row reset |
-| Output | partial | message filter, text filter, clear; no context filter |
+| Explorer | done | search, selection, drag/drop, context menu and insertion (Phase 2) |
+| Properties | done | multi-selection, components and Phase 4.2 editors |
+| Output | done | severity, text and context filters; clickable errors |
 | Icons | done | Tabler (MIT), 218 class icons from `class_icons.toml` |
 | Fonts | different | Inter (OFL) instead of the reference's proprietary Builder Sans |
 | Viewport content | done | wgpu renderer (docs/RENDERER.md): PBR materials, shadows, sky, MSAA, transparency, Neon/Glass |
-| Gizmos | partial | Move / Scale / Rotate / Transform tools with both-ended handles, axis colours, hover colour, ring rotate, pivot dot, white guide + distance readout while moving, Local / World / Selection pivot, move / rotate / scale snap (`gizmo.toml`, `gizmo/`); unit-tested math. **Not verified against the original side by side** (no GPU/window in the sandbox; only headless PNGs). Missing: soft snap to neighbouring parts, free part drag, collision-aware drag, Studio's exact handle meshes |
-| Widgets | partial | shared `ui/widgets`: cell (click-to-edit + scrub), checkbox, drop-down, swatch picker, section header, column splitter, icon button. Explorer, Output, menus and dock tabs still use their own drawing code |
+| Gizmos | partial | Move, Scale, Rotate, Transform and 4.3 placement tools. Exact handle geometry and live comparison remain open |
+| Widgets | done | shared controls and editor chrome (4.1) |
 | Docking | done (see checklist) | egui_dock tabs/splits/floating windows, custom drop overlays, per-user saved layout (`dock/`) |
-| Not built | open | Command Bar, Insert Object popup, Customize Shortcuts, undockable/floating panels, Studio Settings |
+| Not built | open | exact reference handle meshes and full side-by-side verification |
 
 ## Phase 1 checklist: Docking
 
@@ -80,20 +80,17 @@ Check with `scripts/shots.sh` and compare `shots/*.png` against the reference sc
 
 Done. Checklist, GPU verification and reference notes: `docs/RENDERER.md`.
 
-## Phase 4 (remaining UI) - status
+## Phase 4 — implementation and verification
 
-Not started in this round. Still open, unchanged from the table above: shared widgets for menu bar / ribbon / tabs / status bar / Output / dock tabs / context menus, Output context filter, Properties reference picker / slider rows / per-row reset / BrickColor, Font, NumberRange, Rect, Ray editors, gizmo soft-snap / free drag / collision-aware drag, Command Bar, Customize Shortcuts, Studio Settings, and the side-by-side screenshot scan. Rows marked partial / not built above are therefore still partial / not built.
-
-## Session update (Phase 1 status)
-
-Phase 1 was **not started** in this session; every row marked partial / open above is still partial / open
-(shared widgets for menus, ribbon and tabs; Output context filter; Properties reference picker, sliders,
-per-row reset and the extra editors; gizmo soft snap and free drag; Command Bar; Customize Shortcuts;
-Studio Settings; side-by-side screenshot scan). The reference's own UI notes (`docs/UI-PARITY.md`,
-`docs/STUDIO-PANELS.md`) were read for this: it additionally has a start page, a template picker, panel
-pop-out buttons and a status bar kept on purpose; the open items are tracked in `docs/GAPS.md` section D.
-Done this session on the viewport side: the Camera instance follows the editor camera (and the reverse),
-and Play draws through the Camera instance.
+- [x] 4.1 Done: menu bar, ribbon, tabs, status bar, Output, dock tabs and context menus share `ui/widgets`.
+- [x] 4.2 Done: reference picker, sliders, per-row reset, BrickColor, Font, NumberRange, NumberSequence, ColorSequence, Rect, Ray, Faces and Axes editors. Output combines context, severity and text filters.
+- [x] 4.3 Done: neighbour face attraction on Move/Scale; oriented-box sweeps for visible collidable targets. Unit tests cover through-motion, sliding and snap distance.
+- [x] 4.3 Implemented, live feel unverified: free dragging, group support on hit faces, last-plane extension and Shift bypass. Grab-offset math tested; exact handle meshes remain different.
+- [x] 4.4 Done: resizable Command Bar with multiline Luau, session history and session bookmarks. Edit commands record undo; Play uses the live VM. Undo tested.
+- [x] 4.4 Done: Keyboard and Mouse searches action IDs and keys; clear, reset, conflict detection and JSON persistence. Duplicate/unbind tested.
+- [x] 4.4 Done: Studio Settings searches Studio, Selection, Diagnostics and Rendering controls; apply, cancel and reset. Preference round trip tested. Not the full reference settings catalogue.
+- [x] 4.4 Done: New from template searches four local places, asks before discarding dirty changes and creates a fresh session. All four creation paths tested.
+- [ ] Live interaction and pixel verification: compare menus, ribbon states and Explorer popups at the reference's 1280 × 891 window size. Headless GPU sky tests are not a desktop comparison.
 
 ### 4.3 interaction notes
 Reference v0.10.4 part_drag: Move/Scale face stops, orientation-preserving placement, Shift bypass and last-plane extension. Sentez uses a six-pixel approach band and swept oriented boxes against visible collidable neighbours; not triangle-level contact. One drag merges into one undo record.

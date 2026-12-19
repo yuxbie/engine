@@ -45,6 +45,9 @@ SENTEZ_SHOTS_DIR=shots cargo test -p sentez-render --features gpu --test gpu_ren
 | Change Explorer order / drag timings | `data/config/explorer.toml` |
 | Script editor completion data the API dump lacks (libraries, globals, signatures) | `data/config/script_types.toml`; editor colours in `data/theme/luau_syntax.toml` |
 | Change a material's look / behaviour | `data/materials/materials.toml`; textures: `data/materials/README.md` + `tools/gen_textures.py` |
+| Update the offline sky | `data/skies/`, `CREDITS.md`, `docs/RENDERER.md`; run GPU test `panorama_times` with `SENTEZ_REQUIRE_GPU=1` |
+| Change placement constraints | `gizmo/part_drag.rs`, `viewport/transform_tool.rs` |
+| Change command input, key bindings, editor preferences or new-place flow | Studio `command_bar.rs`, `shortcuts.rs`, `studio_settings.rs`, `template_picker.rs` |
 | Change render quality levels / atmosphere | `data/config/render_quality.toml`; shaders in `sentez-render/src/gpu/shaders/` |
 | Tune physics, material density/friction, joint class mapping | `data/config/physics.toml`; engine in `crates/sentez-physics/` (world, joints, queries, groups) |
 | Add a physics-facing Luau member | `sentez-luau/src/api/physics_world.rs` (WorldRoot / PhysicsService) or `physics_part.rs` (BasePart) |

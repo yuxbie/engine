@@ -51,12 +51,10 @@ Animation Editor (`anim_editor/*`, 30 files in the reference), Rig Builder (`cha
 
 | Item | Status |
 |---|---|
-| Menu bar, ribbon, tabs, status bar, Output, dock tabs, context menus on the shared `ui/widgets` layer | open (Explorer/Properties/Output/menus still draw themselves) |
-| Output: context filter (Server/Client/Studio) and other filters | open |
-| Properties: Instance reference picker, slider rows, per-row reset, BrickColor/Font/NumberRange/NumberSequence/ColorSequence/Rect/Ray/Faces/Axes editors | open |
-| Gizmos: soft snap to neighbours, free part drag (`part_drag.rs`), collision-aware drag, Studio handle meshes | open |
-| Command Bar (`command_bar.rs`), Customize Shortcuts (`shortcuts.rs`), Studio Settings (`studio_settings.rs`) | open |
-| "New from template" picker (File > New always opens the first template) | open |
+| Shared chrome widgets, Output context filters and Properties editors | done (4.1–4.2) |
+| Move/Scale soft snap, free drag, swept collision | done (4.3); oriented boxes, not mesh contacts; exact handle meshes open |
+| Command Bar, Customize Shortcuts, Studio Settings | done for local controls (4.4); see UI-PARITY for supported settings and tests |
+| New from template | done; local catalogue only |
 | Start page | open (not required by the task) |
 | Side-by-side screenshot scan against the reference | open |
 
