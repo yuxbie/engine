@@ -227,7 +227,8 @@ impl StudioApp {
                         selection: self.session.selection.len(),
                         snap: &snap,
                         pivot: self.session.pivot.label(),
-                        parts: self.viewport.perf.parts,
+                        parts: (self.session.tab == crate::session::Tab::Viewport)
+                            .then_some(self.viewport.perf.parts),
                         eye: self.viewport.camera.eye.to_array(),
                     },
                 );
@@ -249,12 +250,11 @@ impl StudioApp {
                     .style(style)
                     .show_close_buttons(true)
                     .show_tab_name_on_hover(true)
-                    .show_add_buttons(!viewer.session.open_scripts.is_empty())
-                    .show_add_popup(true)
                     .show_window_close_buttons(true)
                     .show_window_collapse_buttons(true)
                     .window_bounds(ui.ctx().screen_rect())
                     .show_inside(ui, &mut viewer);
+                dock::documents::menu(ui, &self.dock, &mut self.session);
             });
         let screen = ctx.screen_rect();
         for command in dock_commands {

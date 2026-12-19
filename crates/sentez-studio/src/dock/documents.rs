@@ -175,6 +175,53 @@ fn restore(text: &str, s: &mut EditorSession) -> Option<State> {
 pub fn load(s: &mut EditorSession) -> Option<State> {
     restore(&std::fs::read_to_string(super::persist::path()?).ok()?, s)
 }
+fn strip(state: &State) -> Option<egui::Rect> {
+    let (surface, node, _) = state.find_tab(&DockTab::Viewport)?;
+    if let Node::Leaf { rect, .. } = &state[surface][node] {
+        Some(*rect)
+    } else {
+        None
+    }
+}
+pub fn menu(ui: &mut egui::Ui, state: &State, s: &mut EditorSession) {
+    if s.open_scripts.is_empty() {
+        return;
+    }
+    let Some(rect) = strip(state) else {
+        return;
+    };
+    let h = crate::config::theme().metrics.dock_tab_bar_height;
+    let button =
+        egui::Rect::from_min_size(rect.right_top() - egui::vec2(h, 0.), egui::Vec2::splat(h));
+    let response = ui.put(
+        button,
+        egui::Button::new("+").fill(crate::ui::rgb(crate::config::theme().colors.panel_dark)),
+    );
+    let popup = response.id.with("documents");
+    if response.clicked() {
+        ui.memory_mut(|m| m.toggle_popup(popup));
+    }
+    egui::popup_below_widget(
+        ui,
+        popup,
+        &response,
+        egui::PopupCloseBehavior::CloseOnClick,
+        |ui| {
+            egui::ScrollArea::vertical().show(ui, |ui| {
+                for t in order(state) {
+                    let title = match t {
+                        Tab::Viewport => s.title(),
+                        Tab::Script(i) => s.dm.borrow().name(i).to_owned(),
+                    };
+                    if ui.selectable_label(t == s.tab, title).clicked() {
+                        s.documents.focus = Some(t);
+                        ui.ctx().request_repaint();
+                    }
+                }
+            });
+        },
+    );
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -251,5 +298,11 @@ mod tests {
             assert_eq!(active(&state), Some(expected));
         }
         assert!(session.open_scripts.is_empty());
+    }
+    #[test]
+    fn no_document_strip_without_viewport() {
+        let panels = State::new(vec![DockTab::Panel(String::new())]);
+        assert!(strip(&panels).is_none());
+        assert!(strip(&super::super::default_state()).is_some());
     }
 }
