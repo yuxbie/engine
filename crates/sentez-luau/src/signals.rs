@@ -129,7 +129,7 @@ pub struct LConnection {
 impl UserData for LConnection {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
         fields.add_meta_field(MetaMethod::Type, "RBXScriptConnection");
-        fields.add_field_method_get("Connected", |_, this| {
+        fields.add_field_method_get(sentez_types::names::Connected, |_, this| {
             Ok(this.shared.signals.borrow().is_connected(this.id))
         });
     }

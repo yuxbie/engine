@@ -35,7 +35,19 @@ fn is_loaded(lua: &Lua, _: &InstanceRef, _: MultiValue) -> R {
 }
 
 pub fn register(r: &mut Registry) {
-    r.method("ServiceProvider", "GetService", get_service);
-    r.method("ServiceProvider", "FindService", find_service);
-    r.method("DataModel", "IsLoaded", is_loaded);
+    r.method(
+        sentez_types::names::ServiceProvider,
+        "GetService",
+        get_service,
+    );
+    r.method(
+        sentez_types::names::ServiceProvider,
+        "FindService",
+        find_service,
+    );
+    r.method(
+        sentez_types::names::DataModel,
+        sentez_types::names::IsLoaded,
+        is_loaded,
+    );
 }

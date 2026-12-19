@@ -31,3 +31,9 @@ pub use spatial::{Ray, Rect};
 pub use udim::{UDim, UDim2};
 pub use variant::Variant;
 pub use vector::{Vector2, Vector3};
+
+/// Exact class and property identifiers from the versioned API dump.
+#[allow(non_upper_case_globals)]
+pub mod names {
+    include!(concat!(env!("OUT_DIR"), "/names.rs"));
+}

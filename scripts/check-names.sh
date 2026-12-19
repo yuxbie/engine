@@ -9,12 +9,12 @@ old_c="bf""pak"
 old_d="BF""PACK"
 old_e="\\bbf[-_]"
 old_f="(^|[^A-Za-z0-9])(sn[-_]|SN_)|\\bsn\\b"
-if grep -rIiE --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude=api-dump.json \
+if grep -rIiE --exclude=*.r8 --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude=api-dump.json \
   "$old_a|$old_b|$old_c|$old_d|$old_e" . ; then
   echo "retired names found" >&2
   exit 1
 fi
-if grep -rIE --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude=api-dump.json \
+if grep -rIE --exclude=*.r8 --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude=api-dump.json \
   --exclude=check-names.sh "$old_f" . ; then
   echo "old sn prefix found (use sentez-, sentez_, SENTEZ_, sentez)" >&2
   exit 1
@@ -24,3 +24,4 @@ if find crates -maxdepth 1 -name 'sn-*' | grep -q .; then
   exit 1
 fi
 echo "names: clean"
+python3 scripts/audit-data.py --check

@@ -34,7 +34,7 @@ pub fn cframe(args: &MultiValue, i: usize, func: &str) -> mlua::Result<CFrame> {
     let v = args.get(i);
     v.and_then(|v| v.as_userdata())
         .and_then(|u| u.borrow::<LCFrame>().ok().map(|x| x.0))
-        .ok_or_else(|| bad(i, func, "CFrame", v))
+        .ok_or_else(|| bad(i, func, sentez_types::names::CFrame, v))
 }
 
 pub fn number(args: &MultiValue, i: usize, func: &str) -> mlua::Result<f32> {
@@ -69,7 +69,7 @@ pub fn instance(args: &MultiValue, i: usize, func: &str) -> mlua::Result<Instanc
     let v = args.get(i);
     v.and_then(|v| v.as_userdata())
         .and_then(|u| u.borrow::<InstanceRef>().ok().map(|x| x.id))
-        .ok_or_else(|| bad(i, func, "Instance", v))
+        .ok_or_else(|| bad(i, func, sentez_types::names::Instance, v))
 }
 
 pub fn instance_list(args: &MultiValue, i: usize, func: &str) -> mlua::Result<Vec<InstanceId>> {

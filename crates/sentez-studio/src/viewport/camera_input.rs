@@ -37,12 +37,12 @@ pub fn update(ui: &Ui, resp: &Response, camera: &mut Camera, s: &mut EditorSessi
         let dm = s.dm.borrow();
         if let Some(p) = s
             .primary()
-            .and_then(|id| dm.property(id, "Position"))
+            .and_then(|id| dm.property(id, sentez_types::names::Position))
             .and_then(|v| v.as_vector3())
         {
             let radius = s
                 .primary()
-                .and_then(|id| dm.property(id, "Size"))
+                .and_then(|id| dm.property(id, sentez_types::names::Size))
                 .and_then(|v| v.as_vector3())
                 .map(|v| v.magnitude() * 0.5)
                 .unwrap_or(2.0);

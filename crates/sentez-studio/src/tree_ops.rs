@@ -38,8 +38,12 @@ impl EditorSession {
                     Some(p) => p,
                     None => {
                         let default = entry.as_ref().map(|e| e.parent.as_str()).unwrap_or("");
-                        let container =
-                            selected.filter(|s| matches!(dm.class(*s), Some("Model" | "Folder")));
+                        let container = selected.filter(|s| {
+                            matches!(
+                                dm.class(*s),
+                                Some(sentez_types::names::Model | sentez_types::names::Folder)
+                            )
+                        });
                         match container {
                             Some(c) => c,
                             None => find_container(dm, default)
@@ -58,13 +62,13 @@ impl EditorSession {
                         dm.set_property(id, k, v).map_err(|e| e.to_string())?;
                     }
                 }
-                if dm.is_a(id, "BasePart") {
+                if dm.is_a(id, sentez_types::names::BasePart) {
                     let p = Vector3::new(
                         (point.x / snap).round() * snap,
                         (point.y / snap).round() * snap,
                         (point.z / snap).round() * snap,
                     );
-                    dm.set_property(id, "Position", Variant::Vector3(p))
+                    dm.set_property(id, sentez_types::names::Position, Variant::Vector3(p))
                         .map_err(|e| e.to_string())?;
                 }
                 dm.set_parent(id, Some(parent)).map_err(|e| e.to_string())?;
@@ -140,7 +144,7 @@ impl EditorSession {
                 } else {
                     origin
                         .filter(|o| dm.exists(*o) && dm.is_in_game(*o))
-                        .or_else(|| dm.get_service("Workspace").ok())
+                        .or_else(|| dm.get_service(sentez_types::names::Workspace).ok())
                 };
                 let Some(parent) = parent else { continue };
                 let class = dm.class(clip).unwrap_or("").to_owned();
@@ -188,7 +192,10 @@ impl EditorSession {
             let dm = self.dm.borrow();
             self.movable_selection()
                 .into_iter()
-                .filter(|i| dm.is_a(*i, "Model") || dm.is_a(*i, "Folder"))
+                .filter(|i| {
+                    dm.is_a(*i, sentez_types::names::Model)
+                        || dm.is_a(*i, sentez_types::names::Folder)
+                })
                 .collect()
         };
         if groups.is_empty() {
@@ -230,7 +237,11 @@ impl EditorSession {
 
     pub fn rename(&mut self, id: InstanceId, name: &str) {
         if self.dm.borrow().name(id) != name {
-            self.set_property(id, "Name", Variant::String(name.to_owned()));
+            self.set_property(
+                id,
+                sentez_types::names::Name,
+                Variant::String(name.to_owned()),
+            );
         }
     }
 

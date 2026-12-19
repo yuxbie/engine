@@ -60,7 +60,7 @@ impl Preferences {
         ui.add(egui::TextEdit::singleline(&mut self.query).hint_text("Search settings"));
         let q = self.query.to_lowercase();
         if "studio command bar".contains(&q) {
-            ui.heading("Studio");
+            ui.heading(sentez_types::names::Studio);
             ui.checkbox(&mut self.commands, "Show Command Bar at startup");
         }
         if "diagnostics statistics".contains(&q) {
@@ -68,13 +68,13 @@ impl Preferences {
             ui.checkbox(&mut self.stats, "Show viewport statistics");
         }
         if "selection snap move scale rotate".contains(&q) {
-            ui.heading("Selection");
+            ui.heading(sentez_types::names::Selection);
             ui.checkbox(&mut self.move_on, "Move and scale snap");
             ui.checkbox(&mut self.rotate_on, "Rotate snap");
             for (label, v) in [
                 ("Move", &mut self.step),
-                ("Scale", &mut self.scale),
-                ("Rotate", &mut self.angle),
+                (sentez_types::names::Scale, &mut self.scale),
+                (sentez_types::names::Rotate, &mut self.angle),
             ] {
                 ui.horizontal(|ui| {
                     ui.label(label);

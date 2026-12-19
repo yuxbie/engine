@@ -15,12 +15,13 @@ pub fn selected_starts(s: &EditorSession) -> Vec<Start> {
         let mut ids = vec![root];
         ids.extend(dm.descendants(root));
         for id in ids {
-            if !dm.is_a(id, "BasePart") || !seen.insert(id) {
+            if !dm.is_a(id, sentez_types::names::BasePart) || !seen.insert(id) {
                 continue;
             }
-            let (Some(Variant::CFrame(cf)), Some(Variant::Vector3(size))) =
-                (dm.property(id, "CFrame"), dm.property(id, "Size"))
-            else {
+            let (Some(Variant::CFrame(cf)), Some(Variant::Vector3(size))) = (
+                dm.property(id, sentez_types::names::CFrame),
+                dm.property(id, sentez_types::names::Size),
+            ) else {
                 continue;
             };
             out.push(Start {
@@ -46,11 +47,11 @@ pub fn write_updates(s: &mut EditorSession, tool: Tool, drag_key: u64, updates: 
                 position: Vector3::from_glam(u.position),
                 rotation: u.rotation,
             };
-            let _ = dm.set_property(u.id, "CFrame", Variant::CFrame(cf));
+            let _ = dm.set_property(u.id, sentez_types::names::CFrame, Variant::CFrame(cf));
             if resize {
                 let _ = dm.set_property(
                     u.id,
-                    "Size",
+                    sentez_types::names::Size,
                     Variant::Vector3(Vector3::from_glam(u.size.max(Vec3::splat(0.0)))),
                 );
             }

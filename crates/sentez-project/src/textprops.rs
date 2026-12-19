@@ -46,7 +46,9 @@ pub fn parse(db: &ClassDb, class: &str, prop: &str, raw: &toml::Value) -> Result
                 .ok_or_else(bad)?,
         ),
         "string" | "ProtectedString" => Variant::String(raw.as_str().ok_or_else(bad)?.to_owned()),
-        "Content" | "ContentId" => Variant::Content(raw.as_str().ok_or_else(bad)?.to_owned()),
+        "Content" | sentez_types::names::ContentId => {
+            Variant::Content(raw.as_str().ok_or_else(bad)?.to_owned())
+        }
         "Vector3" => {
             let n = nums(raw).filter(|n| n.len() == 3).ok_or_else(bad)?;
             Variant::Vector3(Vector3::new(n[0], n[1], n[2]))
@@ -55,7 +57,7 @@ pub fn parse(db: &ClassDb, class: &str, prop: &str, raw: &toml::Value) -> Result
             let n = nums(raw).filter(|n| n.len() == 2).ok_or_else(bad)?;
             Variant::Vector2(Vector2::new(n[0], n[1]))
         }
-        "Color3" => {
+        sentez_types::names::Color3 => {
             let n = nums(raw).filter(|n| n.len() == 3).ok_or_else(bad)?;
             Variant::Color3(Color3::from_rgb(n[0] as u8, n[1] as u8, n[2] as u8))
         }
@@ -63,7 +65,7 @@ pub fn parse(db: &ClassDb, class: &str, prop: &str, raw: &toml::Value) -> Result
             let n = nums(raw).filter(|n| n.len() == 4).ok_or_else(bad)?;
             Variant::UDim2(UDim2::new(n[0], n[1] as i32, n[2], n[3] as i32))
         }
-        "CFrame" => {
+        sentez_types::names::CFrame => {
             let n = nums(raw)
                 .filter(|n| n.len() == 3 || n.len() == 12)
                 .ok_or_else(bad)?;

@@ -4,7 +4,14 @@ use serde::{Deserialize, Serialize};
 pub struct Faces(pub u8);
 
 impl Faces {
-    pub const NAMES: [&'static str; 6] = ["Right", "Top", "Back", "Left", "Bottom", "Front"];
+    pub const NAMES: [&'static str; 6] = [
+        crate::names::Right,
+        "Top",
+        "Back",
+        crate::names::Left,
+        "Bottom",
+        "Front",
+    ];
 
     pub fn from_names<'a>(names: impl IntoIterator<Item = &'a str>) -> Self {
         let mut bits = 0;
@@ -36,7 +43,7 @@ impl Faces {
 pub struct Axes(pub u8);
 
 impl Axes {
-    pub const NAMES: [&'static str; 3] = ["X", "Y", "Z"];
+    pub const NAMES: [&'static str; 3] = [crate::names::X, crate::names::Y, "Z"];
 
     pub fn from_names<'a>(names: impl IntoIterator<Item = &'a str>) -> Self {
         let mut bits = 0;

@@ -122,7 +122,7 @@ fn new_index(lua: &Lua, this: &InstanceRef, key: &str, value: Value) -> mlua::Re
         .map(str::to_owned)
         .ok_or_else(|| mlua::Error::runtime("The Instance has been destroyed"))?;
     let ty = shared.db.property_type(&class, key).cloned();
-    if ty.is_none() && key != "Parent" {
+    if ty.is_none() && key != sentez_types::names::Parent {
         return Err(mlua::Error::runtime(format!(
             "{key} is not a valid member of {class}"
         )));
@@ -138,7 +138,7 @@ fn new_index(lua: &Lua, this: &InstanceRef, key: &str, value: Value) -> mlua::Re
 
 impl UserData for InstanceRef {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
-        fields.add_meta_field(MetaMethod::Type, "Instance");
+        fields.add_meta_field(MetaMethod::Type, sentez_types::names::Instance);
     }
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
         methods.add_meta_method(MetaMethod::Index, |lua, this, key: String| {

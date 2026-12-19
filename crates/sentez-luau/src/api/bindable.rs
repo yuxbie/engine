@@ -11,5 +11,9 @@ fn fire(lua: &Lua, this: &InstanceRef, args: MultiValue) -> mlua::Result<MultiVa
 }
 
 pub fn register(r: &mut Registry) {
-    r.method("BindableEvent", "Fire", fire);
+    r.method(
+        sentez_types::names::BindableEvent,
+        sentez_types::names::Fire,
+        fire,
+    );
 }

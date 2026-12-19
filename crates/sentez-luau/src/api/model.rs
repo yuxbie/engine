@@ -12,8 +12,10 @@ use sentez_types::{CFrame, InstanceId, Variant, Vector3};
 type R = mlua::Result<MultiValue>;
 
 fn primary_cframe(dm: &DataModel, model: InstanceId) -> Option<CFrame> {
-    match dm.property(model, "PrimaryPart") {
-        Some(Variant::Ref(Some(p))) if dm.exists(p) => dm.property(p, "CFrame")?.as_cframe(),
+    match dm.property(model, sentez_types::names::PrimaryPart) {
+        Some(Variant::Ref(Some(p))) if dm.exists(p) => {
+            dm.property(p, sentez_types::names::CFrame)?.as_cframe()
+        }
         _ => None,
     }
 }
@@ -21,7 +23,7 @@ fn primary_cframe(dm: &DataModel, model: InstanceId) -> Option<CFrame> {
 fn parts(dm: &DataModel, model: InstanceId) -> Vec<InstanceId> {
     dm.descendants(model)
         .into_iter()
-        .filter(|i| dm.is_a(*i, "BasePart"))
+        .filter(|i| dm.is_a(*i, sentez_types::names::BasePart))
         .collect()
 }
 
@@ -37,8 +39,8 @@ fn bounds(dm: &DataModel, model: InstanceId) -> Option<(CFrame, Vector3)> {
     let inverse = basis.inverse();
     let (mut lo, mut hi): (Option<Vector3>, Option<Vector3>) = (None, None);
     for id in parts(dm, model) {
-        let cf = dm.property(id, "CFrame")?.as_cframe()?;
-        let size = dm.property(id, "Size")?.as_vector3()?;
+        let cf = dm.property(id, sentez_types::names::CFrame)?.as_cframe()?;
+        let size = dm.property(id, sentez_types::names::Size)?.as_vector3()?;
         for sx in [-0.5f32, 0.5] {
             for sy in [-0.5f32, 0.5] {
                 for sz in [-0.5f32, 0.5] {
@@ -63,12 +65,15 @@ fn bounds(dm: &DataModel, model: InstanceId) -> Option<(CFrame, Vector3)> {
 
 fn translate(dm: &mut DataModel, model: InstanceId, delta: Vector3) -> mlua::Result<()> {
     for id in parts(dm, model) {
-        if let Some(cf) = dm.property(id, "CFrame").and_then(|v| v.as_cframe()) {
+        if let Some(cf) = dm
+            .property(id, sentez_types::names::CFrame)
+            .and_then(|v| v.as_cframe())
+        {
             let moved = CFrame {
                 position: cf.position + delta,
                 ..cf
             };
-            dm.set_property(id, "CFrame", Variant::CFrame(moved))
+            dm.set_property(id, sentez_types::names::CFrame, Variant::CFrame(moved))
                 .map_err(|e| mlua::Error::runtime(e.to_string()))?;
         }
     }
@@ -109,8 +114,16 @@ fn move_to(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
 }
 
 pub fn register(r: &mut Registry) {
-    r.method("Model", "GetBoundingBox", get_bounding_box);
-    r.method("Model", "GetExtentsSize", get_extents_size);
-    r.method("Model", "TranslateBy", translate_by);
-    r.method("Model", "MoveTo", move_to);
+    r.method(
+        sentez_types::names::Model,
+        "GetBoundingBox",
+        get_bounding_box,
+    );
+    r.method(
+        sentez_types::names::Model,
+        "GetExtentsSize",
+        get_extents_size,
+    );
+    r.method(sentez_types::names::Model, "TranslateBy", translate_by);
+    r.method(sentez_types::names::Model, "MoveTo", move_to);
 }

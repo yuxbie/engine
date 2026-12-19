@@ -145,7 +145,7 @@ pub fn uses(s: &EditorSession, id: &str) -> Vec<(InstanceId, String)> {
         };
         for m in dm.db().properties(class) {
             if let sentez_reflection::MemberKind::Property { ty, .. } = &m.kind {
-                if matches!(ty.name.as_str(), "ContentId" | "Content")
+                if matches!(ty.name.as_str(), sentez_types::names::ContentId | "Content")
                     && matches!(dm.property(obj,&m.name),Some(Variant::Content(x)|Variant::String(x)) if x==id)
                 {
                     found.push((obj, m.name.clone()));

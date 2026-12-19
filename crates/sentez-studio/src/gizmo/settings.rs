@@ -18,7 +18,7 @@ impl Pivot {
         match self {
             Pivot::Local => "Local",
             Pivot::World => "World",
-            Pivot::Selection => "Selection",
+            Pivot::Selection => sentez_types::names::Selection,
         }
     }
 
@@ -124,7 +124,7 @@ impl Tool {
         match self {
             Tool::Move => "Move",
             Tool::Scale => "Resize",
-            Tool::Rotate => "Rotate",
+            Tool::Rotate => sentez_types::names::Rotate,
             Tool::Select | Tool::Transform => "Edit",
         }
     }

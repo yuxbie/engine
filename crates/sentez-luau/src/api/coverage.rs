@@ -28,7 +28,7 @@ pub fn coverage_report() -> CoverageReport {
             let MemberKind::Function { .. } = m.kind else {
                 continue;
             };
-            if !m.is_scriptable() || m.has_tag("Deprecated") {
+            if !m.is_scriptable() || m.has_tag(sentez_types::names::Deprecated) {
                 continue;
             }
             total += 1;

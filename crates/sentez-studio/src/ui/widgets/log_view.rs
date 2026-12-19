@@ -53,7 +53,7 @@ pub fn log_lines(
         let context = match line.context {
             LogContext::Server => "Server",
             LogContext::Client => "Client",
-            LogContext::Studio => "Studio",
+            LogContext::Studio => sentez_types::names::Studio,
         };
         painter.text(
             rect.left_center() + egui::vec2(16.0 + stamp_w, 0.0),

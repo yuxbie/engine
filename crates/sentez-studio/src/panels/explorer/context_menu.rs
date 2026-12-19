@@ -11,7 +11,7 @@ pub fn show(ui: &mut Ui, s: &EditorSession, id: InstanceId, out: &mut Vec<TreeAc
         let class = dm.class(id).unwrap_or("");
         (
             dm.db().is_service(class),
-            dm.is_a(id, "Model") || dm.is_a(id, "Folder"),
+            dm.is_a(id, sentez_types::names::Model) || dm.is_a(id, sentez_types::names::Folder),
         )
     };
     let entry = context_menu_entry;
@@ -37,10 +37,10 @@ pub fn show(ui: &mut Ui, s: &EditorSession, id: InstanceId, out: &mut Vec<TreeAc
     }
     ui.separator();
     if entry(ui, "Group", "Ctrl+G", !is_service) {
-        out.push(TreeAction::Group("Model"));
+        out.push(TreeAction::Group(sentez_types::names::Model));
     }
     if entry(ui, "Group as Folder", "Ctrl+Alt+G", !is_service) {
-        out.push(TreeAction::Group("Folder"));
+        out.push(TreeAction::Group(sentez_types::names::Folder));
     }
     if entry(ui, "Ungroup", "Ctrl+U", groupable) {
         out.push(TreeAction::Ungroup);
@@ -50,7 +50,7 @@ pub fn show(ui: &mut Ui, s: &EditorSession, id: InstanceId, out: &mut Vec<TreeAc
     if entry(ui, "Insert Object", "", true) {
         out.push(TreeAction::InsertPopup(id, pos));
     }
-    if entry(ui, "Rename", "F2", !is_service) {
+    if entry(ui, "Rename", sentez_types::names::F2, !is_service) {
         out.push(TreeAction::StartRename(id));
     }
     if entry(ui, "Save as...", "", !is_service) {

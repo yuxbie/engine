@@ -22,9 +22,9 @@ fn yes(lua: &Lua, _: &InstanceRef, _: MultiValue) -> R {
 }
 
 pub fn register(r: &mut Registry) {
-    r.method("RunService", "IsRunning", is_running);
-    r.method("RunService", "IsEdit", is_edit);
-    r.method("RunService", "IsStudio", is_studio);
-    r.method("RunService", "IsServer", yes);
-    r.method("RunService", "IsClient", yes);
+    r.method(sentez_types::names::RunService, "IsRunning", is_running);
+    r.method(sentez_types::names::RunService, "IsEdit", is_edit);
+    r.method(sentez_types::names::RunService, "IsStudio", is_studio);
+    r.method(sentez_types::names::RunService, "IsServer", yes);
+    r.method(sentez_types::names::RunService, "IsClient", yes);
 }

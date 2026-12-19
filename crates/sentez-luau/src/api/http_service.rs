@@ -129,7 +129,7 @@ fn enabled(this: &InstanceRef) -> bool {
     this.shared
         .dm
         .borrow()
-        .property(this.id, "HttpEnabled")
+        .property(this.id, sentez_types::names::HttpEnabled)
         .and_then(|v| v.as_bool())
         .unwrap_or(false)
 }
@@ -160,6 +160,6 @@ pub fn register(r: &mut Registry) {
         ("PostAsync", request),
         ("RequestAsync", request),
     ] {
-        r.method("HttpService", name, f);
+        r.method(sentez_types::names::HttpService, name, f);
     }
 }

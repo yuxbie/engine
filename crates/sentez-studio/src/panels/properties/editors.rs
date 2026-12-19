@@ -120,13 +120,13 @@ pub fn value(
     let id = ui.id().with(("prop", &row.name));
     let mixed = row.mixed();
     let enabled = !row.read_only;
-    if row.ty.name == "BrickColor" {
+    if row.ty.name == sentez_types::names::BrickColor {
         if let Variant::Int(color) = row.first() {
             return brick_color_editor(ui, id, rect, *color, mixed, enabled)
                 .map(|value| Edit::Whole(Variant::Int(value)));
         }
     }
-    if row.ty.name == "Font" {
+    if row.ty.name == sentez_types::names::Font {
         if let Variant::String(current) = row.first() {
             let fonts = &config::property_editors().font;
             let items: Vec<String> = fonts.iter().map(|font| font.name.clone()).collect();
@@ -209,7 +209,12 @@ pub fn value(
         }
         (Variant::String(cur) | Variant::Content(cur), _) => {
             let mut rect = rect;
-            if enabled && matches!(row.ty.name.as_str(), "Content" | "ContentId") {
+            if enabled
+                && matches!(
+                    row.ty.name.as_str(),
+                    "Content" | sentez_types::names::ContentId
+                )
+            {
                 let mut button = rect;
                 button.min.x = button.max.x - 27.;
                 rect.max.x = button.min.x;
@@ -276,7 +281,11 @@ pub fn value(
                 Some(id) => {
                     let dm = session.dm.borrow();
                     if dm.exists(*id) {
-                        format!("{} ({})", dm.name(*id), dm.class(*id).unwrap_or("Instance"))
+                        format!(
+                            "{} ({})",
+                            dm.name(*id),
+                            dm.class(*id).unwrap_or(sentez_types::names::Instance)
+                        )
                     } else {
                         format!("{id} (destroyed)")
                     }

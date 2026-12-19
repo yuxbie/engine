@@ -74,7 +74,7 @@ impl Neighbours {
                         size: p.size.to_glam(),
                     },
                     solid: !matches!(
-                        dm.property(p.id, "CanCollide"),
+                        dm.property(p.id, sentez_types::names::CanCollide),
                         Some(sentez_types::Variant::Bool(false))
                     ),
                 })

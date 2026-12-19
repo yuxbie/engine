@@ -66,10 +66,10 @@ fn flag(dm: &DataModel, id: InstanceId, name: &str) -> bool {
 fn attachment(dm: &DataModel, id: InstanceId, prop: &str) -> Option<(InstanceId, CFrame)> {
     let att = ref_prop(dm, id, prop)?;
     let part = dm.parent(att)?;
-    if !dm.is_a(part, "BasePart") {
+    if !dm.is_a(part, sentez_types::names::BasePart) {
         return None;
     }
-    let cf = dm.property(att, "CFrame")?.as_cframe()?;
+    let cf = dm.property(att, sentez_types::names::CFrame)?.as_cframe()?;
     Some((part, cf))
 }
 
@@ -80,8 +80,8 @@ fn frame_prop(dm: &DataModel, id: InstanceId, prop: &str) -> CFrame {
 }
 
 fn actuator(dm: &DataModel, id: InstanceId) -> f32 {
-    match enum_name(dm, id, "ActuatorType").as_deref() {
-        Some("Motor") => 1.0,
+    match enum_name(dm, id, sentez_types::names::ActuatorType).as_deref() {
+        Some(sentez_types::names::Motor) => 1.0,
         Some("Servo") => 2.0,
         _ => 0.0,
     }
@@ -94,61 +94,68 @@ pub fn is_joint_class(dm: &DataModel, id: InstanceId, cfg: &Config) -> Option<Jo
 
 /// Returns `None` when the joint is disabled or incomplete.
 pub fn read_spec(dm: &DataModel, id: InstanceId, kind: JointKind) -> Option<JointSpec> {
-    if dm.property(id, "Enabled").and_then(|v| v.as_bool()) == Some(false) {
+    if dm
+        .property(id, sentez_types::names::Enabled)
+        .and_then(|v| v.as_bool())
+        == Some(false)
+    {
         return None;
     }
     let f = |name: &str, d: f32| float_prop(dm, id, name, d);
     let rad = |name: &str, d: f32| float_prop(dm, id, name, d).to_radians();
     let (part0, part1, frame0, frame1, params) = match kind {
         JointKind::Weld | JointKind::WeldConstraint => {
-            let p0 = ref_prop(dm, id, "Part0")?;
-            let p1 = ref_prop(dm, id, "Part1")?;
+            let p0 = ref_prop(dm, id, sentez_types::names::Part0)?;
+            let p1 = ref_prop(dm, id, sentez_types::names::Part1)?;
             let (c0, c1) = if kind == JointKind::Weld {
-                (frame_prop(dm, id, "C0"), frame_prop(dm, id, "C1"))
+                (
+                    frame_prop(dm, id, sentez_types::names::C0),
+                    frame_prop(dm, id, sentez_types::names::C1),
+                )
             } else {
                 (CFrame::IDENTITY, CFrame::IDENTITY)
             };
             (p0, p1, c0, c1, vec![])
         }
         _ => {
-            let (p0, c0) = attachment(dm, id, "Attachment0")?;
-            let (p1, c1) = attachment(dm, id, "Attachment1")?;
+            let (p0, c0) = attachment(dm, id, sentez_types::names::Attachment0)?;
+            let (p1, c1) = attachment(dm, id, sentez_types::names::Attachment1)?;
             let params = match kind {
                 JointKind::Hinge => vec![
-                    flag(dm, id, "LimitsEnabled") as u8 as f32,
-                    rad("LowerAngle", -45.0),
-                    rad("UpperAngle", 45.0),
+                    flag(dm, id, sentez_types::names::LimitsEnabled) as u8 as f32,
+                    rad(sentez_types::names::LowerAngle, -45.0),
+                    rad(sentez_types::names::UpperAngle, 45.0),
                     actuator(dm, id),
-                    f("AngularVelocity", 0.0),
-                    f("MotorMaxTorque", 0.0),
-                    rad("TargetAngle", 0.0),
-                    f("ServoMaxTorque", 0.0),
-                    f("AngularResponsiveness", 45.0),
+                    f(sentez_types::names::AngularVelocity, 0.0),
+                    f(sentez_types::names::MotorMaxTorque, 0.0),
+                    rad(sentez_types::names::TargetAngle, 0.0),
+                    f(sentez_types::names::ServoMaxTorque, 0.0),
+                    f(sentez_types::names::AngularResponsiveness, 45.0),
                 ],
                 JointKind::Ball => vec![
-                    flag(dm, id, "TwistLimitsEnabled") as u8 as f32,
-                    rad("TwistLowerAngle", -45.0),
-                    rad("TwistUpperAngle", 45.0),
+                    flag(dm, id, sentez_types::names::TwistLimitsEnabled) as u8 as f32,
+                    rad(sentez_types::names::TwistLowerAngle, -45.0),
+                    rad(sentez_types::names::TwistUpperAngle, 45.0),
                 ],
                 JointKind::Prismatic | JointKind::Cylindrical => vec![
-                    flag(dm, id, "LimitsEnabled") as u8 as f32,
-                    f("LowerLimit", 0.0),
-                    f("UpperLimit", 5.0),
+                    flag(dm, id, sentez_types::names::LimitsEnabled) as u8 as f32,
+                    f(sentez_types::names::LowerLimit, 0.0),
+                    f(sentez_types::names::UpperLimit, 5.0),
                     actuator(dm, id),
-                    f("Velocity", 0.0),
-                    f("MotorMaxForce", 0.0),
-                    f("TargetPosition", 0.0),
-                    f("ServoMaxForce", 0.0),
+                    f(sentez_types::names::Velocity, 0.0),
+                    f(sentez_types::names::MotorMaxForce, 0.0),
+                    f(sentez_types::names::TargetPosition, 0.0),
+                    f(sentez_types::names::ServoMaxForce, 0.0),
                 ],
                 JointKind::Spring => vec![
-                    f("FreeLength", 1.0),
-                    f("Stiffness", 0.0),
-                    f("Damping", 0.0),
-                    flag(dm, id, "LimitsEnabled") as u8 as f32,
-                    f("MinLength", 0.0),
-                    f("MaxLength", 5.0),
+                    f(sentez_types::names::FreeLength, 1.0),
+                    f(sentez_types::names::Stiffness, 0.0),
+                    f(sentez_types::names::Damping, 0.0),
+                    flag(dm, id, sentez_types::names::LimitsEnabled) as u8 as f32,
+                    f(sentez_types::names::MinLength, 0.0),
+                    f(sentez_types::names::MaxLength, 5.0),
                 ],
-                JointKind::Rope | JointKind::Rod => vec![f("Length", 5.0)],
+                JointKind::Rope | JointKind::Rod => vec![f(sentez_types::names::Length, 5.0)],
                 JointKind::Weld | JointKind::WeldConstraint => unreachable!(),
             };
             (p0, p1, c0, c1, params)

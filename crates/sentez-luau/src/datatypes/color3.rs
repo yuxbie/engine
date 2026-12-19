@@ -23,10 +23,10 @@ fn to_hsv(c: Color3) -> (f32, f32, f32) {
 
 impl UserData for LColor3 {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
-        fields.add_meta_field(MetaMethod::Type, "Color3");
+        fields.add_meta_field(MetaMethod::Type, sentez_types::names::Color3);
         fields.add_field_method_get("R", |_, t| Ok(t.0.r));
         fields.add_field_method_get("G", |_, t| Ok(t.0.g));
-        fields.add_field_method_get("B", |_, t| Ok(t.0.b));
+        fields.add_field_method_get(sentez_types::names::B, |_, t| Ok(t.0.b));
     }
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
         methods.add_method("Lerp", |_, t, (o, a): (UserDataRef<LColor3>, f32)| {
@@ -84,6 +84,6 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
             )))
         })?,
     )?;
-    lua.globals().set("Color3", t)?;
+    lua.globals().set(sentez_types::names::Color3, t)?;
     Ok(())
 }

@@ -20,7 +20,7 @@ fn glyph(kind: ItemKind) -> (&'static str, [u8; 3]) {
         ItemKind::Property => ("p", [156, 220, 254]),
         ItemKind::Event => ("e", [255, 180, 80]),
         ItemKind::Enum | ItemKind::EnumItem => ("E", [180, 140, 255]),
-        ItemKind::Service | ItemKind::Class => ("C", [90, 200, 160]),
+        ItemKind::Service | ItemKind::Class => (sentez_types::names::C, [90, 200, 160]),
         ItemKind::Global => ("g", [86, 182, 255]),
         ItemKind::Keyword => ("k", [197, 134, 220]),
     }

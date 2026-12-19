@@ -42,7 +42,7 @@ pub fn install(lua: &Lua, shared: &Rc<Shared>, prelude: &Table) -> mlua::Result<
     let ws = shared
         .dm
         .borrow_mut()
-        .get_service("Workspace")
+        .get_service(sentez_types::names::Workspace)
         .map_err(mlua::Error::external)?;
     g.set("workspace", instance_to_lua(lua, shared, ws)?)?;
 
@@ -66,7 +66,7 @@ pub fn install(lua: &Lua, shared: &Rc<Shared>, prelude: &Table) -> mlua::Result<
             },
         )?,
     )?;
-    g.set("Instance", instance)?;
+    g.set(sentez_types::names::Instance, instance)?;
 
     // require(ModuleScript)
     let s = shared.clone();

@@ -62,17 +62,19 @@ fn get_joints(lua: &Lua, this: &InstanceRef, _: MultiValue) -> R {
 
 fn no_collision_constraints(lua: &Lua, this: &InstanceRef, _: MultiValue) -> R {
     let dm = this.shared.dm.borrow();
-    let ws = dm.find_service("Workspace");
+    let ws = dm.find_service(sentez_types::names::Workspace);
     let mut ids = Vec::new();
     for id in ws.map(|w| dm.descendants(w)).unwrap_or_default() {
-        if dm.class(id) != Some("NoCollisionConstraint") {
+        if dm.class(id) != Some(sentez_types::names::NoCollisionConstraint) {
             continue;
         }
         let part = |n: &str| match dm.property(id, n) {
             Some(Variant::Ref(r)) => r,
             _ => None,
         };
-        if part("Part0") == Some(this.id) || part("Part1") == Some(this.id) {
+        if part(sentez_types::names::Part0) == Some(this.id)
+            || part(sentez_types::names::Part1) == Some(this.id)
+        {
             ids.push(id);
         }
     }
@@ -172,8 +174,8 @@ fn resize(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
     };
     let delta = number(&args, 1, "Resize")?;
     let (axis, sign) = match face.as_str() {
-        "Right" => (0, 1.0),
-        "Left" => (0, -1.0),
+        sentez_types::names::Right => (0, 1.0),
+        sentez_types::names::Left => (0, -1.0),
         "Top" => (1, 1.0),
         "Bottom" => (1, -1.0),
         "Back" => (2, 1.0),
@@ -185,9 +187,10 @@ fn resize(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
         }
     };
     let mut dm = this.shared.dm.borrow_mut();
-    let (Some(Variant::Vector3(size)), Some(Variant::CFrame(cf))) =
-        (dm.property(this.id, "Size"), dm.property(this.id, "CFrame"))
-    else {
+    let (Some(Variant::Vector3(size)), Some(Variant::CFrame(cf))) = (
+        dm.property(this.id, sentez_types::names::Size),
+        dm.property(this.id, sentez_types::names::CFrame),
+    ) else {
         return ret(lua, false);
     };
     let mut s = [size.x, size.y, size.z];
@@ -205,10 +208,16 @@ fn resize(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
     let ok = dm
         .set_property(
             this.id,
-            "Size",
+            sentez_types::names::Size,
             Variant::Vector3(Vector3::new(s[0], s[1], s[2])),
         )
-        .and_then(|_| dm.set_property(this.id, "CFrame", Variant::CFrame(new_cf)))
+        .and_then(|_| {
+            dm.set_property(
+                this.id,
+                sentez_types::names::CFrame,
+                Variant::CFrame(new_cf),
+            )
+        })
         .is_ok();
     ret(lua, ok)
 }
@@ -216,9 +225,10 @@ fn resize(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
 fn closest_point(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
     let p = vec3(&args, 0, "GetClosestPointOnSurface")?;
     let dm = this.shared.dm.borrow();
-    let (Some(Variant::Vector3(size)), Some(Variant::CFrame(cf))) =
-        (dm.property(this.id, "Size"), dm.property(this.id, "CFrame"))
-    else {
+    let (Some(Variant::Vector3(size)), Some(Variant::CFrame(cf))) = (
+        dm.property(this.id, sentez_types::names::Size),
+        dm.property(this.id, sentez_types::names::CFrame),
+    ) else {
         return ret(lua, Value::Nil);
     };
     let h = size * 0.5;
@@ -264,6 +274,6 @@ pub fn register(r: &mut Registry) {
         ("Resize", resize),
         ("GetClosestPointOnSurface", closest_point),
     ] {
-        r.method("BasePart", name, f);
+        r.method(sentez_types::names::BasePart, name, f);
     }
 }

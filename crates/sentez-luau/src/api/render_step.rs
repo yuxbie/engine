@@ -62,10 +62,18 @@ pub fn run(lua: &Lua, shared: &Rc<Shared>, dt: f64) {
 }
 
 pub fn register(r: &mut Registry) {
-    r.method("RunService", "BindToRenderStep", bind);
-    r.method("RunService", "UnbindFromRenderStep", unbind);
-    r.method("RunService", "GetPhysicsStepId", step_id);
-    r.method("RunService", "IsResimulating", always_false);
-    r.method("RunService", "IsRunMode", always_false);
-    r.method("RunService", "IsTeamTest", always_false);
+    r.method(sentez_types::names::RunService, "BindToRenderStep", bind);
+    r.method(
+        sentez_types::names::RunService,
+        "UnbindFromRenderStep",
+        unbind,
+    );
+    r.method(sentez_types::names::RunService, "GetPhysicsStepId", step_id);
+    r.method(
+        sentez_types::names::RunService,
+        "IsResimulating",
+        always_false,
+    );
+    r.method(sentez_types::names::RunService, "IsRunMode", always_false);
+    r.method(sentez_types::names::RunService, "IsTeamTest", always_false);
 }

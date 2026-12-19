@@ -63,7 +63,10 @@ fn member(raw: RawMember) -> Option<MemberInfo> {
                 .as_ref()
                 .map(|s| s.can_save)
                 .unwrap_or(false),
-            category: raw.category.clone().unwrap_or_else(|| "Data".into()),
+            category: raw
+                .category
+                .clone()
+                .unwrap_or_else(|| sentez_types::names::Data.into()),
         },
         "Function" => MemberKind::Function {
             params: params(&raw.parameters),
@@ -169,7 +172,9 @@ impl ClassDb {
                     _ => continue,
                 };
                 let variant = match value {
-                    serde_json::Value::String(s) if matches!(ty, "Content" | "ContentId") => {
+                    serde_json::Value::String(s)
+                        if matches!(ty, "Content" | sentez_types::names::ContentId) =>
+                    {
                         Variant::Content(s.clone())
                     }
                     serde_json::Value::Number(n) if ty == "int" => {

@@ -37,9 +37,11 @@ impl DataModel {
     pub fn empty(db: Arc<ClassDb>) -> Self {
         let root = InstanceId(1);
         let mut instances = HashMap::new();
-        let mut r = Instance::new(root, "DataModel");
-        r.props
-            .insert("Name".into(), Variant::String("Place".into()));
+        let mut r = Instance::new(root, sentez_types::names::DataModel);
+        r.props.insert(
+            sentez_types::names::Name.into(),
+            Variant::String("Place".into()),
+        );
         instances.insert(root, r);
         Self {
             db,
@@ -278,7 +280,7 @@ impl DataModel {
         });
         self.push_event(DomEvent::PropertyChanged {
             id,
-            name: "Parent".into(),
+            name: sentez_types::names::Parent.into(),
         });
         Ok(())
     }
@@ -398,8 +400,10 @@ impl DataModel {
     pub fn property(&self, id: InstanceId, name: &str) -> Option<Variant> {
         let inst = self.instances.get(&id)?;
         match name {
-            "ClassName" | "className" => return Some(Variant::String(inst.class.clone())),
-            "Parent" => return Some(Variant::Ref(inst.parent)),
+            sentez_types::names::ClassName | "className" => {
+                return Some(Variant::String(inst.class.clone()))
+            }
+            sentez_types::names::Parent => return Some(Variant::Ref(inst.parent)),
             _ => {}
         }
         if let Some(v) = crate::virtual_props::get(self, id, name) {
@@ -413,13 +417,13 @@ impl DataModel {
 
     /// Assigns a property after validating it against the reflection database.
     pub fn set_property(&mut self, id: InstanceId, name: &str, value: Variant) -> Result<()> {
-        if name == "Parent" {
+        if name == sentez_types::names::Parent {
             return match value {
                 Variant::Ref(p) => self.set_parent(id, p),
                 Variant::Nil => self.set_parent(id, None),
                 other => Err(DomError::TypeMismatch {
-                    prop: "Parent".into(),
-                    expected: "Instance".into(),
+                    prop: sentez_types::names::Parent.into(),
+                    expected: sentez_types::names::Instance.into(),
                     got: other.type_name().into(),
                 }),
             };
@@ -454,7 +458,7 @@ impl DataModel {
         name: &str,
         value: Variant,
     ) -> Result<()> {
-        if name == "Parent" {
+        if name == sentez_types::names::Parent {
             return match value {
                 Variant::Ref(p) => self.set_parent_raw(id, p),
                 _ => Ok(()),
@@ -576,7 +580,7 @@ impl DataModel {
     }
 
     fn is_archivable(&self, id: InstanceId) -> bool {
-        self.property(id, "Archivable")
+        self.property(id, sentez_types::names::Archivable)
             .and_then(|v| v.as_bool())
             .unwrap_or(true)
     }

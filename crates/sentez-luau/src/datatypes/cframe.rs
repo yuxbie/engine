@@ -61,15 +61,17 @@ fn construct(args: MultiValue) -> mlua::Result<LCFrame> {
 
 impl UserData for LCFrame {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
-        fields.add_meta_field(MetaMethod::Type, "CFrame");
-        fields.add_field_method_get("Position", |_, t| Ok(LVector3(t.0.position)));
-        fields.add_field_method_get("X", |_, t| Ok(t.0.position.x));
-        fields.add_field_method_get("Y", |_, t| Ok(t.0.position.y));
+        fields.add_meta_field(MetaMethod::Type, sentez_types::names::CFrame);
+        fields.add_field_method_get(sentez_types::names::Position, |_, t| {
+            Ok(LVector3(t.0.position))
+        });
+        fields.add_field_method_get(sentez_types::names::X, |_, t| Ok(t.0.position.x));
+        fields.add_field_method_get(sentez_types::names::Y, |_, t| Ok(t.0.position.y));
         fields.add_field_method_get("Z", |_, t| Ok(t.0.position.z));
         fields.add_field_method_get("LookVector", |_, t| Ok(LVector3(t.0.look_vector())));
         fields.add_field_method_get("RightVector", |_, t| Ok(LVector3(t.0.right_vector())));
         fields.add_field_method_get("UpVector", |_, t| Ok(LVector3(t.0.up_vector())));
-        fields.add_field_method_get("Rotation", |_, t| {
+        fields.add_field_method_get(sentez_types::names::Rotation, |_, t| {
             Ok(LCFrame(CFrame {
                 position: Vector3::ZERO,
                 ..t.0
@@ -193,6 +195,6 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
             Ok(LCFrame(CFrame::from_axis_angle(axis.0, angle)))
         })?,
     )?;
-    lua.globals().set("CFrame", t)?;
+    lua.globals().set(sentez_types::names::CFrame, t)?;
     Ok(())
 }

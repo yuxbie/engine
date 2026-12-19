@@ -107,7 +107,7 @@ macro_rules! filter_userdata {
                     t.0.filter = instance_ids(&v)?;
                     Ok(())
                 });
-                fields.add_field_method_get("FilterType", |_, t| {
+                fields.add_field_method_get(sentez_types::names::FilterType, |_, t| {
                     Ok(LEnumItem::lookup(
                         &t.0.shared.db,
                         FILTER_ENUM,
@@ -115,17 +115,22 @@ macro_rules! filter_userdata {
                     ))
                 });
                 fields.add_field_method_set(
-                    "FilterType",
+                    sentez_types::names::FilterType,
                     |_, t, v: mlua::UserDataRef<LEnumItem>| {
                         t.0.filter_type = v.value;
                         Ok(())
                     },
                 );
-                fields.add_field_method_get("CollisionGroup", |_, t| Ok(t.0.group.clone()));
-                fields.add_field_method_set("CollisionGroup", |_, t, v: String| {
-                    t.0.group = v;
-                    Ok(())
+                fields.add_field_method_get(sentez_types::names::CollisionGroup, |_, t| {
+                    Ok(t.0.group.clone())
                 });
+                fields.add_field_method_set(
+                    sentez_types::names::CollisionGroup,
+                    |_, t, v: String| {
+                        t.0.group = v;
+                        Ok(())
+                    },
+                );
                 fields
                     .add_field_method_get("RespectCanCollide", |_, t| Ok(t.0.respect_can_collide));
                 fields.add_field_method_set("RespectCanCollide", |_, t, v: bool| {
@@ -177,14 +182,20 @@ pub struct LRaycastResult {
 impl UserData for LRaycastResult {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
         fields.add_meta_field(MetaMethod::Type, "RaycastResult");
-        fields.add_field_method_get("Instance", |lua, t| {
+        fields.add_field_method_get(sentez_types::names::Instance, |lua, t| {
             instance_to_lua(lua, &t.shared, t.hit.part)
         });
-        fields.add_field_method_get("Position", |_, t| Ok(LVector3(t.hit.position)));
+        fields.add_field_method_get(sentez_types::names::Position, |_, t| {
+            Ok(LVector3(t.hit.position))
+        });
         fields.add_field_method_get("Normal", |_, t| Ok(LVector3(t.hit.normal)));
         fields.add_field_method_get("Distance", |_, t| Ok(t.hit.distance));
-        fields.add_field_method_get("Material", |lua, t| {
-            let v = t.shared.dm.borrow().property(t.hit.part, "Material");
+        fields.add_field_method_get(sentez_types::names::Material, |lua, t| {
+            let v = t
+                .shared
+                .dm
+                .borrow()
+                .property(t.hit.part, sentez_types::names::Material);
             match v {
                 Some(v) => crate::convert::variant_to_lua(lua, &t.shared, &v),
                 None => Ok(Value::Nil),
@@ -199,10 +210,12 @@ pub struct LPhysicalProperties(pub PhysicalProps);
 impl UserData for LPhysicalProperties {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
         fields.add_meta_field(MetaMethod::Type, "PhysicalProperties");
-        fields.add_field_method_get("Density", |_, t| Ok(t.0.density));
-        fields.add_field_method_get("Friction", |_, t| Ok(t.0.friction));
-        fields.add_field_method_get("Elasticity", |_, t| Ok(t.0.elasticity));
-        fields.add_field_method_get("FrictionWeight", |_, t| Ok(t.0.friction_weight));
+        fields.add_field_method_get(sentez_types::names::Density, |_, t| Ok(t.0.density));
+        fields.add_field_method_get(sentez_types::names::Friction, |_, t| Ok(t.0.friction));
+        fields.add_field_method_get(sentez_types::names::Elasticity, |_, t| Ok(t.0.elasticity));
+        fields.add_field_method_get(sentez_types::names::FrictionWeight, |_, t| {
+            Ok(t.0.friction_weight)
+        });
         fields.add_field_method_get("ElasticityWeight", |_, t| Ok(t.0.elasticity_weight));
     }
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {

@@ -17,15 +17,19 @@ fn cf_prop(dm: &DataModel, id: InstanceId, name: &str) -> CFrame {
 }
 
 fn pivot_of(dm: &DataModel, id: InstanceId) -> CFrame {
-    if dm.is_a(id, "BasePart") {
-        return cf_prop(dm, id, "CFrame").mul_cframe(cf_prop(dm, id, "PivotOffset"));
+    if dm.is_a(id, sentez_types::names::BasePart) {
+        return cf_prop(dm, id, sentez_types::names::CFrame).mul_cframe(cf_prop(
+            dm,
+            id,
+            sentez_types::names::PivotOffset,
+        ));
     }
-    if let Some(Variant::Ref(Some(primary))) = dm.property(id, "PrimaryPart") {
+    if let Some(Variant::Ref(Some(primary))) = dm.property(id, sentez_types::names::PrimaryPart) {
         if dm.exists(primary) {
             return pivot_of(dm, primary);
         }
     }
-    cf_prop(dm, id, "WorldPivot")
+    cf_prop(dm, id, sentez_types::names::WorldPivot)
 }
 
 fn get_pivot(lua: &Lua, this: &InstanceRef, _: MultiValue) -> R {
@@ -38,26 +42,30 @@ fn pivot_to(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
     let mut dm = this.shared.dm.borrow_mut();
     let delta = target.mul_cframe(pivot_of(&dm, this.id).inverse());
     let mut parts = Vec::new();
-    if dm.is_a(this.id, "BasePart") {
+    if dm.is_a(this.id, sentez_types::names::BasePart) {
         parts.push(this.id);
     }
     parts.extend(
         dm.descendants(this.id)
             .into_iter()
-            .filter(|i| dm.is_a(*i, "BasePart")),
+            .filter(|i| dm.is_a(*i, sentez_types::names::BasePart)),
     );
     for part in parts {
-        let moved = delta.mul_cframe(cf_prop(&dm, part, "CFrame"));
-        dm.set_property(part, "CFrame", Variant::CFrame(moved))
+        let moved = delta.mul_cframe(cf_prop(&dm, part, sentez_types::names::CFrame));
+        dm.set_property(part, sentez_types::names::CFrame, Variant::CFrame(moved))
             .map_err(|e| mlua::Error::runtime(e.to_string()))?;
     }
-    if dm.is_a(this.id, "Model") {
-        let _ = dm.set_property(this.id, "WorldPivot", Variant::CFrame(target));
+    if dm.is_a(this.id, sentez_types::names::Model) {
+        let _ = dm.set_property(
+            this.id,
+            sentez_types::names::WorldPivot,
+            Variant::CFrame(target),
+        );
     }
     ret(lua, ())
 }
 
 pub fn register(r: &mut Registry) {
-    r.method("PVInstance", "GetPivot", get_pivot);
-    r.method("PVInstance", "PivotTo", pivot_to);
+    r.method(sentez_types::names::PVInstance, "GetPivot", get_pivot);
+    r.method(sentez_types::names::PVInstance, "PivotTo", pivot_to);
 }

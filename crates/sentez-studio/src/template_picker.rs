@@ -190,7 +190,11 @@ fn home_has_no_place() {
     assert!(
         a.picker.home
             && a.session.path.is_none()
-            && a.session.dm.borrow().find_service("Workspace").is_none()
+            && a.session
+                .dm
+                .borrow()
+                .find_service(sentez_types::names::Workspace)
+                .is_none()
     );
 }
 #[test]
@@ -211,5 +215,10 @@ fn close_returns_to_empty_home() {
         app.picker.show(ctx, &mut app.session)
     });
     assert!(app.picker.home);
-    assert!(app.session.dm.borrow().find_service("Workspace").is_none());
+    assert!(app
+        .session
+        .dm
+        .borrow()
+        .find_service(sentez_types::names::Workspace)
+        .is_none());
 }
