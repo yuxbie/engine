@@ -181,6 +181,7 @@ mod tests {
             parts,
             light_dir: -Vec3::Y,
             daylight: 1.0,
+            sky: None,
         }
     }
 

@@ -63,6 +63,7 @@ impl Builder {
             parts: self.0.clone(),
             light_dir: -Vec3::new(0.45, 0.8, 0.35).normalize(),
             daylight: 1.0,
+            sky: None,
         }
     }
 }
@@ -447,6 +448,7 @@ fn brick_normal_relief_faces_top_light() {
         parts: b.0,
         light_dir: -Vec3::new(0.0, 0.95, 0.31).normalize(),
         daylight: 1.0,
+        sky: None,
     };
     let cam = Camera {
         eye: Vec3::new(0.0, 0.0, 5.5),
@@ -512,6 +514,7 @@ fn all_materials_color_grid_renders_clean_tints() {
         parts: b.0,
         light_dir: -Vec3::new(0.25, 0.75, 0.60).normalize(),
         daylight: 1.0,
+        sky: None,
     };
     let cam = Camera {
         eye: Vec3::new(0.0, 0.0, 38.0),
@@ -577,4 +580,26 @@ fn all_materials_color_grid_renders_clean_tints() {
             }
         }
     }
+}
+#[test]
+fn panorama_times() {
+    let Some(mut gpu) = headless("High") else {
+        return;
+    };
+    let mut scene = Builder(vec![]).scene();
+    let mut cam = camera();
+    cam.pitch = 0.22;
+    let plain = gpu.render_image(&scene, &cam, W, H);
+    scene.sky = Some(Vector3::ZERO);
+    assert_ne!(plain.rgba, gpu.render_image(&scene, &cam, W, H).rgba);
+    let mut values = vec![];
+    for (name, alt) in [("noon", 1.0_f32), ("sunset", 0.03), ("night", -1.0)] {
+        scene.light_dir = -Vec3::new(0.2, alt, 0.1).normalize();
+        scene.daylight = alt.max(0.0);
+        let img = gpu.render_image(&scene, &cam, W, H);
+        save(name, &img, None);
+        values.push(luma(px(&img, 240, 80)));
+    }
+    assert!(values[0] > values[2]);
+    assert_ne!(values[1], values[2]);
 }

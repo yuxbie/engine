@@ -29,6 +29,7 @@ pub struct Scene {
     pub light_dir: Vec3,
     /// 0 at night, 1 at midday.
     pub daylight: f32,
+    pub sky: Option<Vector3>,
 }
 
 fn shape_of(dm: &DataModel, id: InstanceId) -> Shape {
@@ -108,6 +109,19 @@ pub fn extract(dm: &DataModel) -> Scene {
     let to_sun = Vec3::new(angle.cos() * 0.8, angle.sin(), 0.35).normalize();
     Scene {
         parts,
+        sky: dm
+            .find_service("Lighting")
+            .and_then(|l| {
+                dm.children(l)
+                    .iter()
+                    .copied()
+                    .find(|&id| dm.is_a(id, include_str!("../../../data/skies/class.txt").trim()))
+            })
+            .map(|id| {
+                dm.property(id, "SkyboxOrientation")
+                    .and_then(|v| v.as_vector3())
+                    .unwrap_or(Vector3::ZERO)
+            }),
         light_dir: -to_sun,
         daylight: angle.sin().clamp(0.0, 1.0),
     }
