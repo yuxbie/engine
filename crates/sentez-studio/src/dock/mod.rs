@@ -3,6 +3,7 @@
 
 mod build;
 mod commands;
+pub mod documents;
 pub mod persist;
 mod saver;
 mod sync;

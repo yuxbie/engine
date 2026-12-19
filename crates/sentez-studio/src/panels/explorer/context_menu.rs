@@ -15,6 +15,10 @@ pub fn show(ui: &mut Ui, s: &EditorSession, id: InstanceId, out: &mut Vec<TreeAc
         )
     };
     let entry = context_menu_entry;
+    let m = &crate::config::theme().metrics;
+    if s.dm.borrow().is_a(id, &m.document_class) && entry(ui, &m.open_document, "", true) {
+        out.push(TreeAction::OpenScript(id));
+    }
     ui.set_min_width(190.0);
     if entry(ui, "Cut", "Ctrl+X", !is_service) {
         out.push(TreeAction::Cut);

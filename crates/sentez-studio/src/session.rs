@@ -35,6 +35,7 @@ pub struct EditorSession {
     pub play: Option<PlayState>,
     pub tool: Tool,
     pub tab: Tab,
+    pub documents: crate::dock::documents::Documents,
     pub open_scripts: Vec<InstanceId>,
     /// Where new parts appear; the viewport keeps this in front of the camera.
     pub insert_point: Vec3,
@@ -72,6 +73,7 @@ impl EditorSession {
             play: None,
             tool: Tool::Select,
             tab: Tab::Viewport,
+            documents: Default::default(),
             open_scripts: Vec::new(),
             insert_point: Vec3::new(0.0, 4.0, 0.0),
             snap: Snap::default(),
@@ -127,6 +129,7 @@ impl EditorSession {
                 self.info(format!("Saved {}", path.display()));
                 self.path = Some(path);
                 self.dirty = false;
+                self.documents.baseline.clear();
             }
             Err(e) => self.error(format!("Save failed: {e}")),
         }
@@ -228,9 +231,10 @@ impl EditorSession {
         let dm = self.dm.borrow();
         self.selection
             .retain(|i| dm.exists(*i) && dm.is_in_game(*i));
-        self.open_scripts.retain(|i| dm.exists(*i));
+        self.open_scripts
+            .retain(|i| dm.exists(*i) && dm.is_in_game(*i));
         if let Tab::Script(s) = self.tab {
-            if !dm.exists(s) {
+            if !self.open_scripts.contains(&s) {
                 self.tab = Tab::Viewport;
             }
         }
@@ -266,12 +270,17 @@ impl EditorSession {
     // ---- scripts -----------------------------------------------------------------------
 
     pub fn open_script(&mut self, id: InstanceId) {
-        if !self.dm.borrow().is_a(id, "LuaSourceContainer") {
+        if !self
+            .dm
+            .borrow()
+            .is_a(id, &config::theme().metrics.document_class)
+        {
             return;
         }
         if !self.open_scripts.contains(&id) {
             self.open_scripts.push(id);
         }
+        self.documents.focus = Some(Tab::Script(id));
         self.tab = Tab::Script(id);
     }
 

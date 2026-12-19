@@ -64,15 +64,16 @@ pub fn dock_style(style: &egui::Style) -> egui_dock::Style {
     s.tab_bar.bg_fill = rgb(c.panel_dark);
     s.tab_bar.hline_color = rgb(c.divider);
     s.tab_bar.height = m.dock_tab_bar_height;
-    s.tab_bar.fill_tab_bar = true;
+    s.tab_bar.fill_tab_bar = false;
     s.tab_bar.rounding = Rounding::ZERO;
     for tab in [&mut s.tab.active, &mut s.tab.focused] {
-        tab.bg_fill = rgb(c.panel_dark);
+        tab.bg_fill = rgb(c.active_tab);
         tab.text_color = rgb(c.text);
         tab.rounding = Rounding::ZERO;
-        tab.outline_color = Color32::TRANSPARENT;
+        tab.outline_color = rgb(c.divider);
     }
-    s.tab.inactive.bg_fill = rgb(c.panel_dark);
+    s.tab.inactive.bg_fill = Color32::TRANSPARENT;
+    s.tab.hovered.text_color = rgb(c.text);
     s.tab.inactive.text_color = rgb(c.text_dim);
     s.tab.inactive.outline_color = Color32::TRANSPARENT;
     s.tab.inactive.rounding = Rounding::ZERO;

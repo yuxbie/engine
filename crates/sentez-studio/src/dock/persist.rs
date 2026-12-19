@@ -78,7 +78,7 @@ pub fn config_dir() -> Option<PathBuf> {
     base.map(|b| b.join("sentez-engine"))
 }
 
-fn path() -> Option<PathBuf> {
+pub(super) fn path() -> Option<PathBuf> {
     config_dir().map(|d| d.join(FILE_NAME))
 }
 
@@ -93,9 +93,7 @@ pub(super) fn save_at(path: &std::path::Path, text: &str) -> std::io::Result<()>
     std::fs::write(path, text)
 }
 
-pub fn load() -> Option<DockState<DockTab>> {
-    load_at(&path()?)
-}
+#[cfg(test)]
 pub(super) fn load_at(file: &std::path::Path) -> Option<DockState<DockTab>> {
     deserialize(&std::fs::read_to_string(file).ok()?)
 }

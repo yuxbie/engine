@@ -86,10 +86,10 @@ impl StudioApp {
 
     /// Restores the saved layout and keeps writing changes back; used by the real window only.
     pub fn with_persistent_layout(mut self) -> Self {
-        if let Some(state) = dock::persist::load() {
+        if let Some(state) = dock::documents::load(&mut self.session) {
             self.dock = state;
         }
-        self.layout_saver.remember(&self.dock);
+        self.layout_saver.remember(&self.dock, &self.session);
         self.persist_layout = true;
         self
     }
@@ -113,17 +113,26 @@ impl StudioApp {
             }
         }
         self.session.prune();
+        dock::sync_scripts(&mut self.dock, &self.session.open_scripts);
+        dock::documents::navigate(
+            ctx,
+            &mut self.dock,
+            &mut self.session,
+            self.dialog.is_none() && self.settings.is_none(),
+        );
         // Idle costs nothing: Play, the Stats overlay and live pointers ask for repaints; a still
         // frame renders once and then waits for input.
         if self.session.is_playing() {
             ctx.request_repaint();
-            if let Some(gpu) = self.viewport.gpu_mut() {
-                gpu.invalidate();
+            if self.session.tab == crate::session::Tab::Viewport {
+                if let Some(gpu) = self.viewport.gpu_mut() {
+                    gpu.invalidate();
+                }
             }
         } else if let Some(limit) = self.fps_limit {
             ctx.request_repaint_after(limit);
         }
-        dock::sync_scripts(&mut self.dock, &self.session.open_scripts);
+
         let mut triggered: Vec<String> = Vec::new();
         let mut dock_commands: Vec<DockCommand> = Vec::new();
         let actions = self.action_context();
@@ -212,6 +221,9 @@ impl StudioApp {
                 DockArea::new(&mut self.dock)
                     .style(style)
                     .show_close_buttons(true)
+                    .show_tab_name_on_hover(true)
+                    .show_add_buttons(!viewer.session.open_scripts.is_empty())
+                    .show_add_popup(true)
                     .show_window_close_buttons(true)
                     .show_window_collapse_buttons(false)
                     .window_bounds(ui.ctx().screen_rect())
@@ -222,7 +234,7 @@ impl StudioApp {
             dock::apply_command(&mut self.dock, command, screen);
         }
         if self.persist_layout {
-            self.layout_saver.tick(ctx, &self.dock);
+            self.layout_saver.tick(ctx, &self.dock, &self.session);
         }
 
         if std::mem::take(&mut self.session.request_save_model) {

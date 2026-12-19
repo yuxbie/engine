@@ -53,7 +53,7 @@ fn external_changes_replace_the_buffer() {
     s.set_property(id, "Source", Variant::String("b = 2".into()));
     frame(&ctx, &mut s, id, vec![]);
     let st: EditorState = ctx
-        .data_mut(|d| d.get_temp(Id::new(("script_editor", id))))
+        .data_mut(|d| d.get_temp(Id::new(("script_editor", id, s.documents.epoch))))
         .unwrap();
     assert_eq!(st.buf.text(), "b = 2");
 }

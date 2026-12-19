@@ -76,7 +76,7 @@ impl EditorState {
     }
 }
 
-fn source_of(s: &EditorSession, id: InstanceId) -> String {
+pub(crate) fn source_of(s: &EditorSession, id: InstanceId) -> String {
     match s.dm.borrow().property(id, "Source") {
         Some(Variant::String(t)) => t,
         _ => String::new(),
@@ -84,13 +84,27 @@ fn source_of(s: &EditorSession, id: InstanceId) -> String {
 }
 
 pub fn show(ui: &mut Ui, s: &mut EditorSession, id: InstanceId) {
-    let key = Id::new(("script_editor", id));
+    let key = Id::new(("script_editor", id, s.documents.epoch));
+    if s.documents.keyboard == Some(id) {
+        ui.memory_mut(|m| m.request_focus(key));
+        s.documents.keyboard = None;
+    }
     let mut st: EditorState = ui.data_mut(|d| d.remove_temp(key)).unwrap_or_default();
     let source = source_of(s, id);
+    s.documents
+        .baseline
+        .entry(id)
+        .or_insert_with(|| source.clone());
+    let fresh = !st.analyzed;
     if source != st.text || !st.analyzed {
         st.buf.set_text(&source);
         st.text = source;
         st.reanalyze();
+    }
+    if fresh {
+        if let Some(view) = s.documents.views.get(&id) {
+            st.buf.cursors = vec![Cursor::at(view.caret.min(st.text.chars().count()))];
+        }
     }
     if let Some((target, line)) = s.goto_line {
         if target == id {
@@ -104,6 +118,9 @@ pub fn show(ui: &mut Ui, s: &mut EditorSession, id: InstanceId) {
     }
     find_bar(ui, &mut st);
     code_area(ui, s, id, &mut st, key);
+    if let Some(c) = st.buf.cursors.first() {
+        s.documents.views.entry(id).or_default().caret = c.head;
+    }
     ui.data_mut(|d| d.insert_temp(key, st));
 }
 
@@ -339,7 +356,10 @@ fn code_area(ui: &mut Ui, s: &mut EditorSession, id: InstanceId, st: &mut Editor
     let mut reveal = std::mem::take(&mut st.reveal);
     let mut acts: Vec<Act> = Vec::new();
 
-    egui::ScrollArea::both()
+    let offset = s.documents.views.entry(id).or_default().scroll;
+    let scroll = egui::ScrollArea::both()
+        .id_salt(key.with("scroll"))
+        .scroll_offset(offset.into())
         .auto_shrink([false, false])
         .show_viewport(ui, |ui, viewport| {
             let (rect, _) = ui.allocate_exact_size(
@@ -441,6 +461,7 @@ fn code_area(ui: &mut Ui, s: &mut EditorSession, id: InstanceId, st: &mut Editor
             }
         });
 
+    s.documents.views.entry(id).or_default().scroll = scroll.state.offset.into();
     apply_mouse(st, acts);
     scroll_markers(ui, st, avail, total, &found, syn);
     if focused {
