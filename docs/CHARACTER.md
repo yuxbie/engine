@@ -23,3 +23,7 @@ Reference input probes enumerate held keys as input objects. Sentez tracks press
 ## Controls
 
 The reference starts its player modules at join. Sentez supplies its own low-priority context action from `controls.luau`: camera-relative WASD, Space to jump and Shift for precise half-speed movement. Supply a `ControlScript`, `PlayerScriptsLoader` or `PlayerModule` in StarterPlayerScripts to replace the built-in mapping.
+
+## Evidence
+
+Like the reference player lifecycle tests, the headless tests advance simulated time rather than sleeping. `cargo test -p sentez-runtime --test character` checks Baseplate launch, W, Space, camera focus, wall collision, lava death and a new character at checkpoint Z=-17. In `examples/obby/game.snplace` walk forward to the gold platform and jump over red to green. `shots/m4-obby.png` is the CPU Studio capture at one second. Separately all nine required GPU render tests passed with Mesa lavapipe (one test thread).
