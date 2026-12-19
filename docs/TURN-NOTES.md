@@ -26,7 +26,7 @@ Reference a57bc23 (v0.10.4), read only. `src/start_page.rs` returns to templates
 
 | Finding | Root cause / inspection | Remediation status |
 |---|---|---|
-| Launch silently opens a place | EditorSession::new always instantiates the first template | Pending Home and folder workflow |
+| Launch silently opens a place | EditorSession::new always instantiates the first template | Home, folder validation, native picker and recent history implemented; native desktop interaction not tested |
 | Stop restores the tree but not edit history | PlayState stores only model and runtime | Pending edit-state isolation |
 | Default controls have no editable source instance | gameplay.rs evaluates seven sources directly | Pending source browser and overrides |
 | Sky IDs have no effect on scene | API exposes six ContentId faces; scene.rs only reads orientation | Pending renderer binding |

@@ -4,7 +4,7 @@
 name = "File"
 
 [[menu.item]]
-label = "New from template…"
+label = "New Project…"
 shortcut = "Ctrl+N"
 action = "file.new"
 
@@ -14,21 +14,20 @@ shortcut = "Ctrl+O"
 action = "file.open"
 
 [[menu.item]]
-label = "Open Folder…"
+label = "Open Project…"
 action = "file.open_folder"
-disabled = true
 
 [[menu.item]]
-label = "Recent"
+label = "Open Recent…"
+action = "file.recent"
 
 [[menu.item]]
 separator = true
 
 [[menu.item]]
-label = "Close Place"
+label = "Close Project"
 shortcut = "Ctrl+F4"
 action = "file.close"
-disabled = true
 
 [[menu.item]]
 separator = true
@@ -61,6 +60,10 @@ action = "file.save"
 label = "Save to File As"
 shortcut = "Ctrl+Shift+S"
 action = "file.save_as"
+
+[[menu.item]]
+label = "Save as Project Folder…"
+action = "file.as_project"
 
 [[menu.item]]
 separator = true

@@ -28,7 +28,18 @@ impl StudioApp {
     pub fn run_action(&mut self, id: &str) {
         let s = &mut self.session;
         match id {
-            "file.new" => self.picker.open = true,
+            "file.as_project" => self.picker.begin("file.save_as", s),
+            "file.new" | "file.open_folder" | "file.recent" | "file.close" => {
+                self.picker.begin(id, s)
+            }
+            "file.save_as"
+                if s.path
+                    .as_ref()
+                    .and_then(|p| p.parent())
+                    .is_some_and(|p| p.join("project.sentez").is_file()) =>
+            {
+                self.picker.begin(id, s)
+            }
             "file.shortcuts" => self.bindings.open(),
             "window.command_bar" => self.commands.open = !self.commands.open,
             "file.open" => self.dialog = Some(Dialog::open()),
