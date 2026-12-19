@@ -9,3 +9,5 @@ The reference keeps custom StarterCharacter motors and copies starter scripts at
 ## Humanoid
 
 `mech.rs` records WalkSpeed 16, JumpHeight 7.2, JumpPower take-off factor 1.06 and estimated step height 1.1. The embedded state machine emits old/new states, honours disabled states and makes Dead terminal per spawn. Direct health changes bypass shields; TakeDamage respects them.
+
+Movement uses kinematic model pivots with anchored rig parts, a filtered Rapier floor ray and swept torso box, not full dynamic joint response. Tests exercise falling, walking, a one-stud step, slope limits, disabling jumps, seating, JumpHeight and MoveTo. Swimming and climbing are explicit states, not automatic terrain or ladder detection.

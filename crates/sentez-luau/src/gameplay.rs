@@ -63,6 +63,10 @@ pub fn install(lua: &Lua, shared: &Rc<Shared>, prelude: &Table) -> mlua::Result<
             "humanoid",
             include_str!("../../../data/gameplay/humanoid.luau"),
         ),
+        (
+            "movement",
+            include_str!("../../../data/gameplay/movement.luau"),
+        ),
     ] {
         lua.load(src)
             .set_name(format!("={name}"))
