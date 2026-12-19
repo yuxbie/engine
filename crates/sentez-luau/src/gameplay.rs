@@ -53,12 +53,21 @@ pub fn install(lua: &Lua, shared: &Rc<Shared>, prelude: &Table) -> mlua::Result<
         })?,
     )?;
     let methods = prelude.get::<Table>("methods")?;
-    lua.load(include_str!("../../../data/gameplay/players.luau"))
-        .set_name("=players")
-        .call::<()>((engine.clone(), methods))?;
-    lua.load(include_str!("../../../data/gameplay/avatar.luau"))
-        .set_name("=avatar")
-        .call::<()>((engine.clone(), prelude.get::<Table>("methods")?))?;
+    for (name, src) in [
+        (
+            "players",
+            include_str!("../../../data/gameplay/players.luau"),
+        ),
+        ("avatar", include_str!("../../../data/gameplay/avatar.luau")),
+        (
+            "humanoid",
+            include_str!("../../../data/gameplay/humanoid.luau"),
+        ),
+    ] {
+        lua.load(src)
+            .set_name(format!("={name}"))
+            .call::<()>((engine.clone(), methods.clone()))?;
+    }
     lua.set_named_registry_value("gameplay", engine)
 }
 pub fn invoke(lua: &Lua, shared: &Shared, name: &str) {

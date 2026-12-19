@@ -42,6 +42,7 @@ function methods.Player.LoadCharacter(p)
             end)
         end
     end)
+    engine.watch(h,c,p)
     engine.fire(p,'CharacterAdded',c)
     engine.scripts(c)
     engine.fire(p,'CharacterAppearanceLoaded',c)
