@@ -12,16 +12,16 @@ end
 function api.GetState(h) return record(h).state end
 function api.SetStateEnabled(h,state,on)
     local d=record(h).disabled
-    if (not d[state]) ~= on then
-        d[state]=not on
+    if (not d[state.Name]) ~= on then
+        d[state.Name]=not on
         engine.fire(h,'StateEnabledChanged',state,on)
     end
 end
-function api.GetStateEnabled(h,state) return not record(h).disabled[state] end
+function api.GetStateEnabled(h,state) return not record(h).disabled[state.Name] end
 function api.ChangeState(h,state)
     local data=record(h)
     local old=data.state
-    if old==state or data.disabled[state] or old==states.Dead then return end
+    if old==state or data.disabled[state.Name] or old==states.Dead then return end
     data.state=state
     engine.fire(h,'StateChanged',old,state)
     for name,kind in {Jumping=states.Jumping,FreeFalling=states.Freefall,GettingUp=states.GettingUp,PlatformStanding=states.PlatformStanding} do

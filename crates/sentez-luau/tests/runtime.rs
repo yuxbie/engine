@@ -494,3 +494,82 @@ h:TakeDamage(40)
         ["hp 60", "hp 0", "Dead", "alive 100"]
     );
 }
+#[test]
+fn walking_jump_step_and_move_to() {
+    let (rt, log) = rt();
+    rt.run_source(
+        r#"
+local function block(size,pos)
+local b=Instance.new('Part',workspace);b.Anchored=true;b.Size=size;b.Position=pos
+end
+block(Vector3.new(100,2,100),Vector3.new(0,-1,0))
+block(Vector3.new(20,1,10),Vector3.new(15,.5,0))
+"#,
+        "test",
+        None,
+    )
+    .unwrap();
+    rt.run_scripts();
+    rt.run_source(r#"
+local c=game.Players.LocalPlayer.Character
+local h=c.Humanoid
+local root=c.PrimaryPart
+local peak=0
+local function frames(n) for _=1,n do task.wait();peak=math.max(peak,root.Position.Y) end end
+frames(45);print('land',math.abs(root.Position.Y-3)<.1)
+h:Move(Vector3.new(1,0,0));frames(30);print('walk',math.abs(root.Position.X-8)<.35,'step',math.abs(root.Position.Y-4)<.1)
+h:Move(Vector3.new());peak=0;h.UseJumpPower=false;h.Jump=true;frames(55);print('jump',math.abs(peak-11.2)<.15,h:GetState().Name)
+h.MoveToFinished:Connect(function(ok) print('goal',ok) end);h:MoveTo(Vector3.new(12,4,0))
+"#,"test",None).unwrap();
+    for _ in 0..165 {
+        rt.step(1. / 60.);
+    }
+    assert_eq!(
+        log.lines()
+            .into_iter()
+            .take(6)
+            .map(|l| l.text)
+            .collect::<Vec<_>>(),
+        [
+            "land true",
+            "walk true step true",
+            "jump true Running",
+            "goal true"
+        ]
+    );
+}
+#[test]
+fn slope_and_disabled_jump() {
+    let (rt, log) = rt();
+    rt.run_source(
+        r#"
+local function block(cf)
+local b=Instance.new('Part',workspace);b.Anchored=true;b.Size=Vector3.new(20,1,20);b.CFrame=cf
+end
+block(CFrame.new(-8,-.5,0));block(CFrame.new(11.5,2.8,0)*CFrame.Angles(0,0,math.rad(20)))
+"#,
+        "test",
+        None,
+    )
+    .unwrap();
+    rt.run_scripts();
+    rt.run_source(r#"
+local h=game.Players.LocalPlayer.Character.Humanoid
+local function frames(n) for _=1,n do task.wait() end end
+frames(40); h:SetStateEnabled(Enum.HumanoidStateType.Jumping,false);h.Jump=true;frames(5);print(h:GetState().Name)
+h.Sit=true;frames(2);print(h:GetState().Name);h.Sit=false
+h.MaxSlopeAngle=10;h:Move(Vector3.new(1,0,0));frames(20);print('blocked',h.RootPart.Position.X<3)
+h.MaxSlopeAngle=30;frames(20);print('climb',h.RootPart.Position.Y>4)
+"#,"test",None).unwrap();
+    for _ in 0..92 {
+        rt.step(1. / 60.);
+    }
+    assert_eq!(
+        log.lines()
+            .into_iter()
+            .take(6)
+            .map(|l| l.text)
+            .collect::<Vec<_>>(),
+        ["Running", "Seated", "blocked true", "climb true"]
+    );
+}
