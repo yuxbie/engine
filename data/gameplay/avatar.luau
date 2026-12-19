@@ -31,6 +31,7 @@ function engine.playerScripts(p)
     dest.Parent=p
     copy('StarterPlayerScripts',dest)
     engine.scripts(dest)
+    engine.controls(p,dest)
 end
 function engine.avatar(cf)
     local template=starter():FindFirstChild('StarterCharacter')

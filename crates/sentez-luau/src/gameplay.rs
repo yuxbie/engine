@@ -79,6 +79,10 @@ pub fn install(lua: &Lua, shared: &Rc<Shared>, prelude: &Table) -> mlua::Result<
         ),
         ("camera", include_str!("../../../data/gameplay/camera.luau")),
         ("input", include_str!("../../../data/gameplay/input.luau")),
+        (
+            "controls",
+            include_str!("../../../data/gameplay/controls.luau"),
+        ),
     ] {
         lua.load(src)
             .set_name(format!("={name}"))
