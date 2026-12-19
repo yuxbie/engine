@@ -84,6 +84,9 @@ fn path() -> Option<PathBuf> {
 
 pub fn save(text: &str) -> std::io::Result<()> {
     let path = path().ok_or_else(|| std::io::Error::other("no configuration directory"))?;
+    save_at(&path, text)
+}
+pub(super) fn save_at(path: &std::path::Path, text: &str) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
@@ -91,5 +94,8 @@ pub fn save(text: &str) -> std::io::Result<()> {
 }
 
 pub fn load() -> Option<DockState<DockTab>> {
-    deserialize(&std::fs::read_to_string(path()?).ok()?)
+    load_at(&path()?)
+}
+pub(super) fn load_at(file: &std::path::Path) -> Option<DockState<DockTab>> {
+    deserialize(&std::fs::read_to_string(file).ok()?)
 }

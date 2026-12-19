@@ -89,12 +89,12 @@ fn unknown_panels_are_dropped_on_load() {
 #[test]
 fn saved_file_survives_a_disk_round_trip() {
     let dir = std::env::temp_dir().join(format!("sentez-layout-test-{}", std::process::id()));
-    std::env::set_var("SENTEZ_STUDIO_CONFIG_DIR", &dir);
+    let file = dir.join("layout.json");
+    assert!(persist::load_at(&file).is_none());
     let mut state = default_state();
     toggle_panel(&mut state, "output");
-    persist::save(&persist::serialize(&state).unwrap()).unwrap();
-    let loaded = persist::load().unwrap();
+    persist::save_at(&file, &persist::serialize(&state).unwrap()).unwrap();
+    let loaded = persist::load_at(&file).unwrap();
     assert!(!panel_open(&loaded, "output"));
-    std::env::remove_var("SENTEZ_STUDIO_CONFIG_DIR");
     let _ = std::fs::remove_dir_all(dir);
 }
