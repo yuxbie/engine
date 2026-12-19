@@ -1,0 +1,20 @@
+name: debug
+on:
+  push:
+    branches: [debug/ci-log]
+permissions:
+  contents: write
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-x11-dev libx11-xcb-dev libgl1-mesa-dev
+      - run: cargo test --workspace --no-fail-fast > /tmp/test.log 2>&1 || true
+      - run: |
+          mkdir /tmp/out && grep -n -E "^test .*FAILED|panicked|failures:|^---- |test result|error" /tmp/test.log | head -120 > /tmp/out/summary.txt
+          tail -n 250 /tmp/test.log > /tmp/out/tail.txt
+          cd /tmp/out && git init -q && git checkout -q -b ci-output && git add . && git -c user.name=ci -c user.email=ci@example.com commit -q -m out && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-output
