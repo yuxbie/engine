@@ -115,3 +115,17 @@ Up to about 500 simultaneously awake dynamic parts the step fits a 60 fps frame 
 ## Phase 1 (UI), Phase 2 (M4 player/character/camera) and Phase 3
 
 UI 4.1–4.4 implemented; live input feel and the reference screenshot sweep remain unverified. See `UI-PARITY.md` for the tested scope and `GAPS.md` C–E for future work. M4 status: see GAPS §C.
+
+## Local editor quality pass after build-12
+
+| Area | Verified implementation | Verification boundary |
+|---|---|---|
+| Projects | Home, native dialogs, templates, local folders, recent files, validation and legacy conversion | Folder round trips and unsaved guard tested; native desktop dialogs need interactive verification |
+| Character | Forkable default sources, placement, Play isolation and camera tracking | Headless Play, obby, tilted pad, override and Stop tests; physical input feel unverified |
+| Sky | Data-defined IDs and GPU layers | Reflected rows and Mesa pixel comparison; CPU path differs |
+| Assets | Local catalog, preview, usage, copy/import and picker | Round trip tested for images; mesh/audio inventory is not playback |
+| Data audit | Generated identifiers and CI check | Limited to documented scanner scope |
+| Editor | Server Run, Pause, cloned GUI and pack, command pruning | Single VM, not complete Studio parity |
+| Performance | Cached rows and merged properties | See PERF.md; no hardware GPU measurement |
+
+Next milestones remain original animation, GUI, service coverage and code editor parity. Do not infer a published release from this document; verify the workflow's actual artifacts.
