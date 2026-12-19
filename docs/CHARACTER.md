@@ -5,3 +5,7 @@ rustudio v0.10.4 (`play.rs`, `mech.rs`) allows manual LoadCharacter with automat
 ## Rig
 
 The reference keeps custom StarterCharacter motors and copies starter scripts at two distinct lifetimes. We clone player scripts once per join and character scripts per load. `avatar.luau` defines an original segmented teal and amber block rig with 15 visible parts, invisible root and no remote appearance requests. No animation tracks are loaded.
+
+## Humanoid
+
+`mech.rs` records WalkSpeed 16, JumpHeight 7.2, JumpPower take-off factor 1.06 and estimated step height 1.1. The embedded state machine emits old/new states, honours disabled states and makes Dead terminal per spawn. Direct health changes bypass shields; TakeDamage respects them.

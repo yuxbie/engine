@@ -461,3 +461,36 @@ p:LoadCharacter()
         ]
     );
 }
+#[test]
+fn death_and_respawn() {
+    let (rt, log) = rt();
+    rt.run_scripts();
+    rt.run_source(
+        r#"
+local ps=game.Players
+ps.RespawnTime=0.05
+local p=ps.LocalPlayer
+local h=p.Character.Humanoid
+h.HealthChanged:Connect(function(n) print('hp',n) end)
+h.Died:Connect(function() print(h:GetState().Name) end)
+p.CharacterAdded:Connect(function(c) print('alive',c.Humanoid.Health) end)
+h:TakeDamage(40)
+"#,
+        "test",
+        None,
+    )
+    .unwrap();
+    rt.run_source(
+        "game.Players.LocalPlayer.Character.Humanoid:TakeDamage(120)",
+        "test",
+        None,
+    )
+    .unwrap();
+    for _ in 0..10 {
+        rt.step(0.01);
+    }
+    assert_eq!(
+        log.lines().into_iter().map(|l| l.text).collect::<Vec<_>>(),
+        ["hp 60", "hp 0", "Dead", "alive 100"]
+    );
+}
