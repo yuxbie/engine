@@ -1,0 +1,22 @@
+fov_degrees = 70.0
+near = 0.1
+far = 4000.0
+move_speed = 32.0          # studs per second, Shift multiplies
+fast_multiplier = 3.0
+look_sensitivity = 0.0035
+scroll_zoom = 0.02
+
+pitch_limit = 1.55
+zoom_scale = 8.0
+pan_speed = 0.04
+acceleration = 15.0
+damping = 18.0
+transition = 14.0
+max_dt = 0.05
+settle = 0.0001
+margin = 1.15
+insert_distance = 16.0
+input_service = "UserInputService"
+behavior = "MouseBehavior"
+lock_center = 1
+lock_current = 2

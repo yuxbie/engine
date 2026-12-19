@@ -1,13 +1,13 @@
 use egui::{Event, PointerButton, Response, Ui};
 use sentez_luau::LuauRuntime;
 
-pub fn update(ui: &Ui, resp: &Response, rt: &LuauRuntime) {
+pub fn update(ui: &Ui, resp: &Response, rt: &LuauRuntime, look: egui::Vec2) {
     let rect = resp.rect;
     let blocked = ui.memory(|m| m.focused().is_some_and(|id| id != resp.id));
     let (events, delta, wheel, shift, focus, pt) = ui.input(|i| {
         (
             i.events.clone(),
-            i.pointer.delta(),
+            i.pointer.motion().unwrap_or_else(|| i.pointer.delta()),
             i.raw_scroll_delta.y,
             i.modifiers.shift,
             i.focused,
@@ -23,11 +23,6 @@ pub fn update(ui: &Ui, resp: &Response, rt: &LuauRuntime) {
         send("Blur", "", "End", 0.);
         return;
     }
-    let look = if resp.dragged_by(PointerButton::Secondary) {
-        delta
-    } else {
-        egui::Vec2::ZERO
-    };
     let _ = rt.viewport(
         rect.width(),
         rect.height(),

@@ -321,6 +321,10 @@ impl StudioApp {
 
 impl eframe::App for StudioApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.viewport.controls.seen = false;
         self.ui(ctx);
+        if !self.viewport.controls.seen {
+            self.viewport.controls.release(ctx);
+        }
     }
 }

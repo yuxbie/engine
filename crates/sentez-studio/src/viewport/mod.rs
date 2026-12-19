@@ -30,6 +30,7 @@ pub struct Viewport {
     tool: TransformTool,
     camera_sync: CameraSync,
     game_view: Camera,
+    pub(super) controls: camera_input::Controls,
     pub perf: Perf,
 }
 
@@ -58,25 +59,6 @@ impl Viewport {
             .play
             .as_ref()
             .filter(|play| play.runtime.mode() == sentez_luau::RunMode::Play);
-        if let Some(play) = client.filter(|p| !p.paused) {
-            play_input::update(ui, &resp, &play.runtime);
-        }
-        let game_view = client.is_some();
-        if game_view {
-            if let Some(cam) = camera_sync::game_camera(&s.dm.borrow()) {
-                self.game_view = cam;
-            }
-        } else {
-            camera_input::update(ui, &resp, &mut self.camera, s);
-            self.camera_sync
-                .sync(&mut s.dm.borrow_mut(), &mut self.camera);
-        }
-        let camera = if game_view {
-            self.game_view.clone()
-        } else {
-            self.camera.clone()
-        };
-
         let extract_started = std::time::Instant::now();
         self.scene_cache
             .project(s.documents.epoch, s.path.as_deref());
@@ -86,6 +68,27 @@ impl Viewport {
                 .push(extract_started.elapsed().as_secs_f32() * 1000.0);
         }
         let scene = self.scene_cache.scene();
+        let motion = self.controls.pointer(ui, &resp, s, client.is_some());
+        if let Some(play) = client.filter(|p| !p.paused) {
+            play_input::update(ui, &resp, &play.runtime, motion.0);
+        }
+        let game_view = client.is_some();
+        if game_view {
+            if let Some(cam) = camera_sync::game_camera(&s.dm.borrow()) {
+                self.game_view = cam;
+            }
+        } else {
+            self.controls
+                .update(ui, &resp, &mut self.camera, s, scene, motion);
+            self.camera_sync
+                .sync(&mut s.dm.borrow_mut(), &mut self.camera);
+        }
+        let camera = if game_view {
+            self.game_view.clone()
+        } else {
+            self.camera.clone()
+        };
+
         self.perf.parts = scene.parts.len();
         self.perf.playing = playing;
         self.perf.selected = s.selection.len();

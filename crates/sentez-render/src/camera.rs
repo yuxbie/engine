@@ -39,9 +39,10 @@ impl Camera {
     }
 
     pub fn look(&mut self, dx: f32, dy: f32) {
+        let limit = style().camera.pitch_limit;
         let s = style().camera.look_sensitivity;
         self.yaw -= dx * s;
-        self.pitch = (self.pitch - dy * s).clamp(-1.55, 1.55);
+        self.pitch = (self.pitch - dy * s).clamp(-limit, limit);
     }
 
     pub fn fly(&mut self, local: Vec3, dt: f32, fast: bool) {
@@ -52,7 +53,8 @@ impl Camera {
     }
 
     pub fn dolly(&mut self, scroll: f32) {
-        self.eye += self.forward() * scroll * style().camera.scroll_zoom * 8.0;
+        self.eye +=
+            self.forward() * scroll * style().camera.scroll_zoom * style().camera.zoom_scale;
     }
 
     pub fn focus_on(&mut self, center: Vec3, radius: f32) {

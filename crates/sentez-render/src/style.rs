@@ -26,6 +26,20 @@ pub struct CameraStyle {
     pub fast_multiplier: f32,
     pub look_sensitivity: f32,
     pub scroll_zoom: f32,
+    pub pitch_limit: f32,
+    pub zoom_scale: f32,
+    pub pan_speed: f32,
+    pub acceleration: f32,
+    pub damping: f32,
+    pub transition: f32,
+    pub max_dt: f32,
+    pub settle: f32,
+    pub margin: f32,
+    pub insert_distance: f32,
+    pub input_service: String,
+    pub behavior: String,
+    pub lock_center: i32,
+    pub lock_current: i32,
 }
 #[derive(Deserialize, Clone)]
 pub struct MeshStyle {
@@ -56,6 +70,7 @@ pub struct Style {
     pub sky: Sky,
     pub lighting: LightingStyle,
     pub selection: SelectionStyle,
+    #[serde(default = "camera_config")]
     pub camera: CameraStyle,
     pub mesh: MeshStyle,
 }
@@ -66,4 +81,8 @@ pub fn style() -> &'static Style {
         toml::from_str(include_str!("../../../data/theme/viewport.toml"))
             .expect("viewport.toml is valid")
     })
+}
+
+fn camera_config() -> CameraStyle {
+    toml::from_str(include_str!("../../../data/config/camera.toml")).expect("camera settings")
 }

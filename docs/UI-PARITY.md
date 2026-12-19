@@ -141,3 +141,9 @@ Rustudio v0.10.4 start_page.rs separates template cards, previews and history. L
 
 ## Modeling commands
 Compared with rustudio studio_ui.rs and studio_ribbon.rs: Edit owns selection, flag tools and formatting; View controls zoom/fullscreen and grid (2/4/16 studs). Model includes Weld, Rope Constraint, Attachment, align-to-first by axis, material and color. Group/ungroup and flag selection already had handlers. Escape exits a flag tool. OBJ and self-contained glTF export transformed triangles (selection or whole scene), not scripts, textures or rigs. File import uses the validated project asset path. We omit account-dependent package, cloud and online publishing entries because Sentez is offline.
+
+### Camera and capture
+Studio reads accumulated device motion through eframe/egui, not a per-frame drag velocity. RMB looks, Shift+RMB or MMB pans, WASD/QE flies, F fits visible descendants. Tune `data/config/camera.toml`.
+Windows typically supports confinement rather than Locked; X11 also uses confinement and warps back when absolute motion leaks through. This fallback can only correct position on frame boundaries. macOS normally supports relative lock. Wayland requires compositor relative-pointer and pointer-constraints support; global warps/restoring absolute coordinates are not guaranteed. eframe does not report OS grab errors. Focus loss (including Alt-Tab), button release and switching away from the viewport cancel capture. Play uses the same controller for LockCenter and LockCurrentPosition.
+
+Xvfb/XTest: `scripts/window-profile.py` observed (610,500) before, at all 24 settled samples while held, and after release. This does not prove sub-frame immobility or native hardware behavior.
