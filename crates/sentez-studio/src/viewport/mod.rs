@@ -3,6 +3,7 @@
 mod camera_input;
 pub(crate) mod camera_sync;
 mod outline;
+mod play_input;
 mod stats_overlay;
 mod transform_tool;
 
@@ -52,23 +53,7 @@ impl Viewport {
         let rect = resp.rect;
         let playing = s.is_playing();
         if let Some(play) = &s.play {
-            let (delta, wheel) = ui.input(|i| {
-                (
-                    if resp.dragged_by(egui::PointerButton::Secondary) {
-                        i.pointer.delta()
-                    } else {
-                        egui::Vec2::ZERO
-                    },
-                    if resp.hovered() {
-                        i.raw_scroll_delta.y
-                    } else {
-                        0.
-                    },
-                )
-            });
-            let _ = play
-                .runtime
-                .viewport(rect.width(), rect.height(), delta.x, delta.y, wheel);
+            play_input::update(ui, &resp, &play.runtime);
         }
         if playing {
             if let Some(cam) = camera_sync::game_camera(&s.dm.borrow()) {

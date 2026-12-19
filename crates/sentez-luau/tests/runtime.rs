@@ -608,3 +608,34 @@ cam.CFrame=CFrame.new(12,3,4)
         ["true true true", "true", "12, 3, 4"]
     );
 }
+#[test]
+fn input_priority_mouse_and_focus() {
+    let (rt, log) = rt();
+    rt.run_scripts();
+    rt.run_source(r#"
+local cas=game:GetService('ContextActionService')
+local u=game:GetService('UserInputService')
+cas:BindAction('low',function() print('low') end,false,Enum.KeyCode.W)
+cas:BindActionAtPriority('high',function(n,s) print(n,s.Name) return Enum.ContextActionResult.Sink end,false,3000,Enum.KeyCode.W)
+u.InputBegan:Connect(function(i,g) print(i.KeyCode.Name,g,#u:GetKeysPressed()) end)
+game.Players.LocalPlayer:GetMouse().Button1Down:Connect(function() print('click') end)
+"#,"test",None).unwrap();
+    rt.input("Keyboard", "W", "Begin", 20., 20., 0.).unwrap();
+    rt.input("Blur", "", "End", 0., 0., 0.).unwrap();
+    rt.input("MouseButton1", "Unknown", "Begin", 20., 20., 0.)
+        .unwrap();
+    assert_eq!(
+        log.lines()
+            .into_iter()
+            .take(7)
+            .map(|l| l.text)
+            .collect::<Vec<_>>(),
+        [
+            "high Begin",
+            "W true 1",
+            "high End",
+            "click",
+            "None false 0"
+        ]
+    );
+}

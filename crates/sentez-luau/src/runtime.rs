@@ -116,6 +116,26 @@ impl LuauRuntime {
     pub fn set_mode(&self, mode: RunMode) {
         self.shared.mode.set(mode);
     }
+    pub fn input(
+        &self,
+        kind: &str,
+        name: &str,
+        phase: &str,
+        x: f32,
+        y: f32,
+        z: f32,
+    ) -> mlua::Result<()> {
+        self.lua
+            .named_registry_value::<Table>("gameplay")?
+            .get::<Function>("input")?
+            .call((kind, name, phase, x, y, z))
+    }
+    pub fn cursor(&self) -> mlua::Result<(bool, String)> {
+        self.lua
+            .named_registry_value::<Table>("gameplay")?
+            .get::<Function>("cursor")?
+            .call(())
+    }
     pub fn viewport(&self, w: f32, h: f32, dx: f32, dy: f32, wheel: f32) -> mlua::Result<()> {
         self.lua
             .named_registry_value::<Table>("gameplay")?

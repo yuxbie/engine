@@ -59,6 +59,7 @@ function engine.join()
     player.Name = 'Player1'
     player.Parent = players
     engine.set(players,'LocalPlayer',player)
+    engine.inputSetup(player)
     engine.fire(players,'PlayerAdded',player)
     engine.playerScripts(player)
     if players.CharacterAutoLoads and not player.Character then player:LoadCharacter() end
