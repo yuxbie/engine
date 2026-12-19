@@ -39,3 +39,6 @@ Reference `play.rs` creates player scripts once and character scripts per spawn.
 Spawn clearance uses HipHeight plus half the root height; horizontal facing avoids inheriting a tilted pad's roll. Camera smoothing snaps over teleports longer than the boom. Stop restores pre-play tabs, history, selection and clipboard in addition to the scene.
 
 Server Run uses no local player or render callbacks. Pause releases held client actions and blocks both input and simulation updates. StarterGui and StarterPack templates copy into PlayerGui and Backpack on character load. `tilted_pad_respawns_upright` exercises explicit RespawnLocation and vertical clearance. Interactive movement and mouse feel have not been verified on a physical desktop.
+
+## Rotation regression (build 13)
+Rustudio v0.10.4's play_server_character_tests drives a focused, joined player with keyboard transitions at 60 Hz. Here we drive the public input bridge in Baseplate, also varying frame duration. World position and heading must change; local limb offsets, sizes and unit axes must not.

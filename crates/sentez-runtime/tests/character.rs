@@ -86,3 +86,53 @@ print('upright')
         lines(&g)
     );
 }
+
+#[test]
+fn rigid_character_after_ten_thousand_frames() {
+    let dm =
+        templates::instantiate(sentez_reflection::embedded(), &templates::builtin()[0]).unwrap();
+    let g = Game::from_json(&place::to_json(&dm).unwrap()).unwrap();
+    g.start();
+    lua(
+        &g,
+        r#"
+local wall=Instance.new('Part',workspace)
+wall.Anchored=true;wall.Size=Vector3.new(40,30,1);wall.Position=Vector3.new(0,8,-6)
+local c=game.Players.LocalPlayer.Character
+local root=c.PrimaryPart
+local initial={}
+for _,p in c:GetDescendants() do
+ if p:IsA('BasePart') then initial[p]={p.Size,root.CFrame:PointToObjectSpace(p.Position)} end
+end
+_G.checkRigid=function()
+ for p,v in initial do
+  local f=p.CFrame
+  assert(p.Size==v[1],p.Name)
+  for _,axis in {f.RightVector,f.UpVector,f.LookVector} do
+   assert(math.abs(axis.Magnitude-1)<.0001,p.Name..' axis '..axis.Magnitude)
+  end
+  assert((root.CFrame:PointToObjectSpace(p.Position)-v[2]).Magnitude<.005,p.Name..' offset')
+ end
+end
+"#,
+    );
+    let keys = ["W", "D", "A", "S"];
+    for i in 0..10000 {
+        if i % 32 == 0 {
+            key(&g, keys[(i / 32 + 3) % 4], false);
+            key(&g, keys[i / 32 % 4], true);
+        }
+        if i % 100 == 60 || i % 100 == 61 {
+            key(&g, "Space", i % 100 == 60);
+        }
+        g.tick(match i % 400 {
+            0 => 1e-7,
+            100 => 0.3,
+            _ => 1. / 60.,
+        });
+        if i % 20 == 0 || i == 9999 {
+            lua(&g, "_G.checkRigid()");
+            assert!(lines(&g).is_empty(), "frame {i}: {:?}", lines(&g));
+        }
+    }
+}

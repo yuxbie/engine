@@ -105,7 +105,7 @@ impl UserData for LCFrame {
             let qb = Quat::from_mat3(&g.0.rotation);
             Ok(LCFrame(CFrame {
                 position: t.0.position.lerp(g.0.position, a),
-                rotation: Mat3::from_quat(qa.slerp(qb, a)),
+                rotation: Mat3::from_quat(qa.normalize().slerp(qb.normalize(), a).normalize()),
             }))
         });
 

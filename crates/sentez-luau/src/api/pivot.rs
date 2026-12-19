@@ -38,9 +38,11 @@ fn get_pivot(lua: &Lua, this: &InstanceRef, _: MultiValue) -> R {
 }
 
 fn pivot_to(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
-    let target = cframe(&args, 0, "PivotTo")?;
+    let invalid = || mlua::Error::runtime("PivotTo requires a finite rigid transform");
+    let target = cframe(&args, 0, "PivotTo")?.rigid().ok_or_else(invalid)?;
     let mut dm = this.shared.dm.borrow_mut();
-    let delta = target.mul_cframe(pivot_of(&dm, this.id).inverse());
+    let origin = pivot_of(&dm, this.id).rigid().ok_or_else(invalid)?;
+    let delta = target.rotation * origin.rotation.transpose();
     let mut parts = Vec::new();
     if dm.is_a(this.id, sentez_types::names::BasePart) {
         parts.push(this.id);
@@ -50,8 +52,27 @@ fn pivot_to(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
             .into_iter()
             .filter(|i| dm.is_a(*i, sentez_types::names::BasePart)),
     );
-    for part in parts {
-        let moved = delta.mul_cframe(cf_prop(&dm, part, sentez_types::names::CFrame));
+    let moves = parts
+        .into_iter()
+        .map(|part| {
+            let old = cf_prop(&dm, part, sentez_types::names::CFrame);
+            let moved = if old == origin {
+                target
+            } else {
+                CFrame {
+                    position: target.position
+                        + sentez_types::Vector3::from_glam(
+                            delta * (old.position - origin.position).to_glam(),
+                        ),
+                    rotation: delta * old.rotation,
+                }
+                .rigid()
+                .ok_or_else(invalid)?
+            };
+            Ok::<_, mlua::Error>((part, moved))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    for (part, moved) in moves {
         dm.set_property(part, sentez_types::names::CFrame, Variant::CFrame(moved))
             .map_err(|e| mlua::Error::runtime(e.to_string()))?;
     }
