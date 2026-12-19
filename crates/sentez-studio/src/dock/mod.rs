@@ -11,7 +11,7 @@ mod tabs;
 mod viewer;
 
 pub use build::default_state;
-pub use commands::{apply as apply_command, DockCommand};
+pub use commands::{apply as apply_command, constrain, DockCommand};
 pub use saver::LayoutSaver;
 pub use sync::{panel_open, sync_scripts, toggle_panel};
 pub use tabs::DockTab;

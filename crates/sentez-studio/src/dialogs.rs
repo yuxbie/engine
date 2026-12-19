@@ -45,6 +45,7 @@ impl Dialog {
 impl StudioApp {
     pub fn dialogs(&mut self, ctx: &egui::Context) {
         let Some(d) = &mut self.dialog else { return };
+        let mut visible = true;
         let mut close = false;
         let mut submit: Option<(DialogKind, String)> = None;
         let title = match d.kind {
@@ -54,6 +55,8 @@ impl StudioApp {
             DialogKind::About => "About Sentez Engine",
         };
         egui::Window::new(title)
+            .open(&mut visible)
+            .constrain_to(ctx.screen_rect())
             .collapsible(false)
             .resizable(false)
             .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
@@ -100,7 +103,7 @@ impl StudioApp {
             }
             close = true;
         }
-        if close {
+        if close || !visible {
             self.dialog = None;
         }
     }

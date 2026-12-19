@@ -15,6 +15,9 @@ impl Picker {
         let list = sentez_project::templates::builtin();
         egui::Window::new("New from template")
             .open(&mut self.open)
+            .collapsible(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+            .constrain_to(ctx.screen_rect())
             .show(ctx, |ui| {
                 if let Some(i) = self.confirm {
                     ui.label("Discard unsaved changes?");

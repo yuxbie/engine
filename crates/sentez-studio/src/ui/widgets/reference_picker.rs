@@ -17,9 +17,14 @@ pub fn reference_picker(
     query: &mut String,
     candidates: &[Candidate],
 ) -> Option<ReferenceChoice> {
+    if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+        *open = false;
+        return None;
+    }
     let mut choice = None;
     egui::Window::new(format!("Select {expected_class}"))
         .open(open)
+        .constrain_to(ctx.screen_rect())
         .collapsible(false)
         .resizable(true)
         .default_size([360.0, 420.0])

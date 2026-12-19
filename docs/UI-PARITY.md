@@ -103,3 +103,7 @@ v0.10.4 places a resizable 36 px command strip immediately above status with sav
 Viewport stays on the main surface. Scripts join its leaf; explicit pop-out is supported. The strip is 24 px high with 2 px spacing, transparent inactive tabs, active RGB 51/52/58 and hover 44/45/51. Reference capture blocked at alsa-sys (missing pkg-config and ALSA); these are source observations, not pixel validation.
 
 Sentez: Explorer Open Script and double-click request the document even if already open. The dock handles drag ordering, middle close and explicit Float. Use + for the document list, Ctrl+Tab to cycle and Ctrl+W to close a script. A named place restores the last saved layout by path and full instance name (ambiguous duplicate names resolve to the first match). Headless keyboard and layout tests cover switching, deletion, focus, caret and scroll. Native drag feel is not measured.
+
+## G — Frames (reference lib, panels and engine theme)
+
+Native main frame, minimum 900×560. Detached OS windows have a 160×100 minimum. 1 px divider outline, no popup shadow, zero style animation. Tab upper corners 4 px, lower square. Desktop splitters 2 px, divider/accent/selection; target tint 40% accent. Sentez Float uses an egui surface, not the separate native window of reference Pop Out.

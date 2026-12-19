@@ -47,8 +47,11 @@ impl StudioApp {
             return;
         };
         let labels = config::settings_labels();
+        let mut visible = true;
         let mut close = false;
         egui::Window::new("Studio Settings")
+            .open(&mut visible)
+            .constrain_to(ctx.screen_rect())
             .collapsible(false)
             .resizable(true)
             .vscroll(true)
@@ -130,7 +133,9 @@ impl StudioApp {
                     }
                 });
             });
-        if close {
+        if !visible {
+            self.settings = None;
+        } else if close {
             self.close_settings();
         }
     }

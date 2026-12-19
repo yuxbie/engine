@@ -66,8 +66,8 @@ fn main() -> eframe::Result<()> {
     }
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([1360.0, 820.0])
-            .with_min_inner_size([900.0, 560.0])
+            .with_inner_size(config::theme().metrics.main_size)
+            .with_min_inner_size(config::theme().metrics.main_min)
             .with_title(WINDOW_TITLE),
         renderer: eframe::Renderer::Wgpu,
         wgpu_options: gpu_setup::configuration(&settings::RenderSettings::load()),

@@ -25,6 +25,17 @@ pub struct Colors {
 
 #[derive(Deserialize)]
 pub struct Metrics {
+    pub main_size: [f32; 2],
+    pub main_min: [f32; 2],
+    pub float_size: [f32; 2],
+    pub float_min: [f32; 2],
+    pub float_stagger: f32,
+    pub dock_corner: f32,
+    pub overlay_tint: f32,
+    pub overlay_button: f32,
+    pub overlay_fade: f32,
+    pub frame_line: f32,
+    pub animation_time: f32,
     pub rounding: f32,
     pub window_rounding: f32,
     pub item_spacing: [f32; 2],
