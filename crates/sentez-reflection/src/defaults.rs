@@ -33,7 +33,9 @@ pub fn convert(raw: &Value, ty: &ValueType) -> Option<Variant> {
     let (kind, v) = raw.as_object()?.iter().next()?;
     Some(match kind.as_str() {
         "Bool" => Variant::Bool(v.as_bool()?),
-        "Int32" | "Int64" | "BrickColor" | "SecurityCapabilities" => Variant::Int(v.as_i64()?),
+        "Int32" | "Int64" | sentez_types::names::BrickColor | "SecurityCapabilities" => {
+            Variant::Int(v.as_i64()?)
+        }
         "Float32" | "Float64" => Variant::Float(v.as_f64()?),
         "String" => Variant::String(v.as_str()?.to_owned()),
         "Content" => Variant::Content(match v.as_str()? {
@@ -42,7 +44,7 @@ pub fn convert(raw: &Value, ty: &ValueType) -> Option<Variant> {
         }),
         "Vector2" => Variant::Vector2(Vector2::new(f(&v[0]), f(&v[1]))),
         "Vector3" => Variant::Vector3(vec3(v)),
-        "Color3" => Variant::Color3(Color3::new(f(&v[0]), f(&v[1]), f(&v[2]))),
+        sentez_types::names::Color3 => Variant::Color3(Color3::new(f(&v[0]), f(&v[1]), f(&v[2]))),
         "Color3uint8" => Variant::Color3(Color3::from_rgb(
             v[0].as_u64()? as u8,
             v[1].as_u64()? as u8,
@@ -85,9 +87,9 @@ pub fn convert(raw: &Value, ty: &ValueType) -> Option<Variant> {
         }
         "Rect" => Variant::Rect(Rect::new(vec2(&v[0]), vec2(&v[1]))),
         "Ray" => Variant::Ray(Ray::new(vec3(&v["origin"]), vec3(&v["direction"]))),
-        "Faces" => Variant::Faces(Faces::from_names(names(v)?)),
-        "Axes" => Variant::Axes(Axes::from_names(names(v)?)),
-        "CFrame" => {
+        sentez_types::names::Faces => Variant::Faces(Faces::from_names(names(v)?)),
+        sentez_types::names::Axes => Variant::Axes(Axes::from_names(names(v)?)),
+        sentez_types::names::CFrame => {
             let o = &v["orientation"];
             let col =
                 |c: usize| sentez_types::glam::Vec3::new(f(&o[0][c]), f(&o[1][c]), f(&o[2][c]));
@@ -107,16 +109,16 @@ pub fn zero_value(ty: &ValueType) -> Variant {
         ValueCategory::Enum => Variant::Enum(EnumValue::new(ty.name.clone(), 0)),
         _ => match ty.name.as_str() {
             "bool" => Variant::Bool(false),
-            "int" | "int64" | "BrickColor" => Variant::Int(0),
+            "int" | "int64" | sentez_types::names::BrickColor => Variant::Int(0),
             "float" | "double" => Variant::Float(0.0),
-            "string" | "Font" | "ProtectedString" | "SharedString" => {
+            "string" | sentez_types::names::Font | "ProtectedString" | "SharedString" => {
                 Variant::String(String::new())
             }
-            "Content" | "ContentId" => Variant::Content(String::new()),
+            "Content" | sentez_types::names::ContentId => Variant::Content(String::new()),
             "Vector2" => Variant::Vector2(Vector2::ZERO),
             "Vector3" => Variant::Vector3(Vector3::ZERO),
-            "CFrame" => Variant::CFrame(CFrame::IDENTITY),
-            "Color3" => Variant::Color3(Color3::new(0.0, 0.0, 0.0)),
+            sentez_types::names::CFrame => Variant::CFrame(CFrame::IDENTITY),
+            sentez_types::names::Color3 => Variant::Color3(Color3::new(0.0, 0.0, 0.0)),
             "UDim" => Variant::UDim(UDim::default()),
             "UDim2" => Variant::UDim2(UDim2::default()),
             "PhysicalProperties" => Variant::PhysicalProperties(None),
@@ -125,8 +127,8 @@ pub fn zero_value(ty: &ValueType) -> Variant {
             "ColorSequence" => Variant::ColorSequence(ColorSequence::default()),
             "Rect" => Variant::Rect(Rect::default()),
             "Ray" => Variant::Ray(Ray::default()),
-            "Faces" => Variant::Faces(Faces::default()),
-            "Axes" => Variant::Axes(Axes::default()),
+            sentez_types::names::Faces => Variant::Faces(Faces::default()),
+            sentez_types::names::Axes => Variant::Axes(Axes::default()),
             other => Variant::Unsupported(other.to_owned()),
         },
     }

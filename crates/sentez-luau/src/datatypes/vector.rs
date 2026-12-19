@@ -32,10 +32,10 @@ fn operand(v: &Value, op: &str) -> mlua::Result<Operand> {
 impl UserData for LVector3 {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
         fields.add_meta_field(MetaMethod::Type, "Vector3");
-        fields.add_field_method_get("X", |_, t| Ok(t.0.x));
-        fields.add_field_method_get("Y", |_, t| Ok(t.0.y));
+        fields.add_field_method_get(sentez_types::names::X, |_, t| Ok(t.0.x));
+        fields.add_field_method_get(sentez_types::names::Y, |_, t| Ok(t.0.y));
         fields.add_field_method_get("Z", |_, t| Ok(t.0.z));
-        fields.add_field_method_get("Magnitude", |_, t| Ok(t.0.magnitude()));
+        fields.add_field_method_get(sentez_types::names::Magnitude, |_, t| Ok(t.0.magnitude()));
         fields.add_field_method_get("Unit", |_, t| Ok(LVector3(t.0.unit())));
     }
 
@@ -110,9 +110,9 @@ impl UserData for LVector3 {
 impl UserData for LVector2 {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
         fields.add_meta_field(MetaMethod::Type, "Vector2");
-        fields.add_field_method_get("X", |_, t| Ok(t.0.x));
-        fields.add_field_method_get("Y", |_, t| Ok(t.0.y));
-        fields.add_field_method_get("Magnitude", |_, t| Ok(t.0.magnitude()));
+        fields.add_field_method_get(sentez_types::names::X, |_, t| Ok(t.0.x));
+        fields.add_field_method_get(sentez_types::names::Y, |_, t| Ok(t.0.y));
+        fields.add_field_method_get(sentez_types::names::Magnitude, |_, t| Ok(t.0.magnitude()));
     }
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
         methods.add_method("Dot", |_, t, o: UserDataRef<LVector2>| Ok(t.0.dot(o.0)));

@@ -67,9 +67,21 @@ fn reset_property(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
 }
 
 pub fn register(r: &mut Registry) {
-    r.method("Instance", "FindFirstDescendant", find_first_descendant);
-    r.method("Instance", "GetDebugId", get_debug_id);
-    r.method("Instance", "GetActor", get_actor);
-    r.method("Instance", "IsPropertyModified", is_property_modified);
-    r.method("Instance", "ResetPropertyToDefault", reset_property);
+    r.method(
+        sentez_types::names::Instance,
+        "FindFirstDescendant",
+        find_first_descendant,
+    );
+    r.method(sentez_types::names::Instance, "GetDebugId", get_debug_id);
+    r.method(sentez_types::names::Instance, "GetActor", get_actor);
+    r.method(
+        sentez_types::names::Instance,
+        "IsPropertyModified",
+        is_property_modified,
+    );
+    r.method(
+        sentez_types::names::Instance,
+        "ResetPropertyToDefault",
+        reset_property,
+    );
 }

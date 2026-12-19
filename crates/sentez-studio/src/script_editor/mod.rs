@@ -77,7 +77,7 @@ impl EditorState {
 }
 
 pub(crate) fn source_of(s: &EditorSession, id: InstanceId) -> String {
-    match s.dm.borrow().property(id, "Source") {
+    match s.dm.borrow().property(id, sentez_types::names::Source) {
         Some(Variant::String(t)) => t,
         _ => String::new(),
     }
@@ -217,7 +217,7 @@ fn sync_source(s: &mut EditorSession, id: InstanceId, st: &mut EditorState) {
     let text_now = st.buf.text();
     if text_now != st.text {
         st.text = text_now.clone();
-        s.set_property(id, "Source", Variant::String(text_now));
+        s.set_property(id, sentez_types::names::Source, Variant::String(text_now));
         st.reanalyze();
     }
 }
@@ -551,7 +551,11 @@ fn accept(
     st.buf.replace_range(c.completion.start, end, &item.label);
     st.text = st.buf.text();
     if let Err(e) = s.edit("Accept completion", None, |dm| {
-        dm.set_property(id, "Source", Variant::String(st.text.clone()))
+        dm.set_property(
+            id,
+            sentez_types::names::Source,
+            Variant::String(st.text.clone()),
+        )
     }) {
         s.error(e.to_string());
     }

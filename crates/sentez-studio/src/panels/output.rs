@@ -5,7 +5,12 @@ use egui::{FontId, TextEdit, Ui};
 use sentez_luau::{LogContext, LogKind};
 
 const KINDS: [&str; 5] = ["All Messages", "Output", "Info", "Warnings", "Errors"];
-const CONTEXTS: [&str; 4] = ["All Contexts", "Server", "Client", "Studio"];
+const CONTEXTS: [&str; 4] = [
+    "All Contexts",
+    "Server",
+    "Client",
+    sentez_types::names::Studio,
+];
 
 #[derive(Default)]
 pub struct Output {

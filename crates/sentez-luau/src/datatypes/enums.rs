@@ -39,8 +39,8 @@ impl LEnumItem {
 impl UserData for LEnumItem {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
         fields.add_meta_field(MetaMethod::Type, "EnumItem");
-        fields.add_field_method_get("Name", |_, t| Ok(t.name.clone()));
-        fields.add_field_method_get("Value", |_, t| Ok(t.value));
+        fields.add_field_method_get(sentez_types::names::Name, |_, t| Ok(t.name.clone()));
+        fields.add_field_method_get(sentez_types::names::Value, |_, t| Ok(t.value));
         fields.add_field_method_get("EnumType", |_, t| {
             Ok(LEnumTable {
                 name: t.enum_name.clone(),

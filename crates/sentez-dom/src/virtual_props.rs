@@ -23,23 +23,38 @@ fn rotation_from(deg: Vector3) -> Mat3 {
 /// `Workspace.CurrentCamera`: the assigned camera while it is still a Camera in the place,
 /// otherwise the first Camera child of Workspace (what Studio's loader restores).
 fn current_camera(dm: &DataModel, id: InstanceId) -> Option<Variant> {
-    if let Some(Variant::Ref(Some(cam))) = dm.instance(id)?.props.get("CurrentCamera") {
-        if dm.exists(*cam) && dm.is_a(*cam, "Camera") && dm.is_descendant_of(*cam, id) {
+    if let Some(Variant::Ref(Some(cam))) = dm
+        .instance(id)?
+        .props
+        .get(sentez_types::names::CurrentCamera)
+    {
+        if dm.exists(*cam)
+            && dm.is_a(*cam, sentez_types::names::Camera)
+            && dm.is_descendant_of(*cam, id)
+        {
             return Some(Variant::Ref(Some(*cam)));
         }
     }
-    Some(Variant::Ref(dm.find_first_child_of_class(id, "Camera")))
+    Some(Variant::Ref(
+        dm.find_first_child_of_class(id, sentez_types::names::Camera),
+    ))
 }
 
 pub fn get(dm: &DataModel, id: InstanceId, name: &str) -> Option<Variant> {
-    if name == "CurrentCamera" && dm.is_a(id, "Workspace") {
+    if name == sentez_types::names::CurrentCamera && dm.is_a(id, sentez_types::names::Workspace) {
         return current_camera(dm, id);
     }
-    if !matches!(name, "Position" | "Orientation" | "Rotation") || !dm.is_a(id, "BasePart") {
+    if !matches!(
+        name,
+        sentez_types::names::Position
+            | sentez_types::names::Orientation
+            | sentez_types::names::Rotation
+    ) || !dm.is_a(id, sentez_types::names::BasePart)
+    {
         return None;
     }
-    let cf = dm.property(id, "CFrame")?.as_cframe()?;
-    Some(Variant::Vector3(if name == "Position" {
+    let cf = dm.property(id, sentez_types::names::CFrame)?.as_cframe()?;
+    Some(Variant::Vector3(if name == sentez_types::names::Position {
         cf.position
     } else {
         orientation_of(cf)
@@ -53,12 +68,18 @@ pub fn translate_set(
     name: &str,
     value: &Variant,
 ) -> Option<(&'static str, Variant)> {
-    if !matches!(name, "Position" | "Orientation" | "Rotation") || !dm.is_a(id, "BasePart") {
+    if !matches!(
+        name,
+        sentez_types::names::Position
+            | sentez_types::names::Orientation
+            | sentez_types::names::Rotation
+    ) || !dm.is_a(id, sentez_types::names::BasePart)
+    {
         return None;
     }
     let v = value.as_vector3()?;
-    let cf = dm.property(id, "CFrame")?.as_cframe()?;
-    let new = if name == "Position" {
+    let cf = dm.property(id, sentez_types::names::CFrame)?.as_cframe()?;
+    let new = if name == sentez_types::names::Position {
         CFrame { position: v, ..cf }
     } else {
         CFrame {
@@ -66,7 +87,7 @@ pub fn translate_set(
             ..cf
         }
     };
-    Some(("CFrame", Variant::CFrame(new)))
+    Some((sentez_types::names::CFrame, Variant::CFrame(new)))
 }
 
 #[cfg(test)]

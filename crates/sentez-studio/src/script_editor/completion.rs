@@ -105,7 +105,7 @@ fn member_items(ty: &Ty, method_only: bool, db: &ClassDb) -> Vec<Item> {
             for info in db.ancestry(c) {
                 for m in &info.members {
                     if !m.is_scriptable()
-                        || m.has_tag("Deprecated")
+                        || m.has_tag(sentez_types::names::Deprecated)
                         || out.iter().any(|o| o.label == m.name)
                     {
                         continue;

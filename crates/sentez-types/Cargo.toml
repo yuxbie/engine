@@ -8,3 +8,6 @@ license.workspace = true
 [dependencies]
 serde.workspace = true
 glam.workspace = true
+
+[build-dependencies]
+serde_json.workspace = true

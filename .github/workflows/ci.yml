@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: bash scripts/check-names.sh
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy

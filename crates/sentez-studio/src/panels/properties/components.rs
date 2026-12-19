@@ -6,9 +6,9 @@ use sentez_types::{
 
 pub fn labels(v: &Variant) -> Option<&'static [&'static str]> {
     Some(match v {
-        Variant::Vector2(_) => &["X", "Y"],
-        Variant::Vector3(_) => &["X", "Y", "Z"],
-        Variant::Color3(_) => &["R", "G", "B"],
+        Variant::Vector2(_) => &[sentez_types::names::X, sentez_types::names::Y],
+        Variant::Vector3(_) => &[sentez_types::names::X, sentez_types::names::Y, "Z"],
+        Variant::Color3(_) => &["R", "G", sentez_types::names::B],
         Variant::NumberRange(_) => &["Min", "Max"],
         Variant::Rect(_) => &["Min X", "Min Y", "Max X", "Max Y"],
         Variant::Ray(_) => &[
@@ -19,7 +19,7 @@ pub fn labels(v: &Variant) -> Option<&'static [&'static str]> {
             "Direction Y",
             "Direction Z",
         ],
-        Variant::UDim(_) => &["Scale", "Offset"],
+        Variant::UDim(_) => &[sentez_types::names::Scale, sentez_types::names::Offset],
         Variant::UDim2(_) => &["X Scale", "X Offset", "Y Scale", "Y Offset"],
         Variant::CFrame(_) => &[
             "Position X",

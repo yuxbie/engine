@@ -18,7 +18,10 @@ impl Instance {
     pub(crate) fn new(id: InstanceId, class: &str) -> Self {
         let mut props = HashMap::new();
         // Roblox names a fresh instance after its class.
-        props.insert("Name".to_owned(), Variant::String(class.to_owned()));
+        props.insert(
+            sentez_types::names::Name.to_owned(),
+            Variant::String(class.to_owned()),
+        );
         Self {
             id,
             class: class.to_owned(),
@@ -32,7 +35,7 @@ impl Instance {
 
     pub fn name(&self) -> &str {
         self.props
-            .get("Name")
+            .get(sentez_types::names::Name)
             .and_then(Variant::as_str)
             .unwrap_or(&self.class)
     }

@@ -47,7 +47,7 @@ impl TransformTool {
                 if handle_at(&shapes, pos).is_none() {
                     if let Some((id, t)) = sentez_render::pick::pick(scene, ray) {
                         if matches!(
-                            s.dm.borrow().property(id, "Locked"),
+                            s.dm.borrow().property(id, sentez_types::names::Locked),
                             Some(sentez_types::Variant::Bool(true))
                         ) {
                             return false;

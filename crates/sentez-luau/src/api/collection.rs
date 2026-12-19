@@ -35,8 +35,16 @@ fn has_tag(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
 }
 
 pub fn register(r: &mut Registry) {
-    r.method("CollectionService", "GetTagged", get_tagged);
-    r.method("CollectionService", "AddTag", add_tag);
-    r.method("CollectionService", "RemoveTag", remove_tag);
-    r.method("CollectionService", "HasTag", has_tag);
+    r.method(
+        sentez_types::names::CollectionService,
+        "GetTagged",
+        get_tagged,
+    );
+    r.method(sentez_types::names::CollectionService, "AddTag", add_tag);
+    r.method(
+        sentez_types::names::CollectionService,
+        "RemoveTag",
+        remove_tag,
+    );
+    r.method(sentez_types::names::CollectionService, "HasTag", has_tag);
 }

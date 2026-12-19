@@ -33,8 +33,8 @@ pub fn apply_cframe(camera: &mut Camera, cf: CFrame) {
 }
 
 fn camera_of(dm: &DataModel) -> Option<InstanceId> {
-    let ws = dm.find_service("Workspace")?;
-    match dm.property(ws, "CurrentCamera")? {
+    let ws = dm.find_service(sentez_types::names::Workspace)?;
+    match dm.property(ws, sentez_types::names::CurrentCamera)? {
         Variant::Ref(Some(id)) => Some(id),
         _ => None,
     }
@@ -43,10 +43,13 @@ fn camera_of(dm: &DataModel) -> Option<InstanceId> {
 /// The view of the place's current camera, used while playing (scripts drive the instance).
 pub fn game_camera(dm: &DataModel) -> Option<Camera> {
     let id = camera_of(dm)?;
-    let cf = dm.property(id, "CFrame")?.as_cframe()?;
+    let cf = dm.property(id, sentez_types::names::CFrame)?.as_cframe()?;
     let mut camera = Camera::default();
     apply_cframe(&mut camera, cf);
-    if let Some(fov) = dm.property(id, "FieldOfView").and_then(|v| v.as_f64()) {
+    if let Some(fov) = dm
+        .property(id, sentez_types::names::FieldOfView)
+        .and_then(|v| v.as_f64())
+    {
         camera.fov_degrees = fov.clamp(1., 120.) as f32;
     }
     Some(camera)
@@ -54,8 +57,8 @@ pub fn game_camera(dm: &DataModel) -> Option<Camera> {
 
 /// Studio adds a Camera when it opens a place that has none.
 fn create_camera(dm: &mut DataModel) -> Option<InstanceId> {
-    let ws = dm.find_service("Workspace")?;
-    let cam = dm.create("Camera").ok()?;
+    let ws = dm.find_service(sentez_types::names::Workspace)?;
+    let cam = dm.create(sentez_types::names::Camera).ok()?;
     dm.set_parent(cam, Some(ws)).ok()?;
     Some(cam)
 }
@@ -71,7 +74,9 @@ impl CameraSync {
         let Some(id) = camera_of(dm).or_else(|| create_camera(dm)) else {
             return;
         };
-        let stored = dm.property(id, "CFrame").and_then(|v| v.as_cframe());
+        let stored = dm
+            .property(id, sentez_types::names::CFrame)
+            .and_then(|v| v.as_cframe());
         let last = self
             .last
             .filter(|(last_id, _)| *last_id == id)
@@ -86,10 +91,10 @@ impl CameraSync {
             position: Vector3::from_glam(camera.eye + camera.forward() * FOCUS_DISTANCE),
             ..cf
         };
-        let _ = dm.set_property(id, "CFrame", Variant::CFrame(cf));
-        let _ = dm.set_property(id, "Focus", Variant::CFrame(focus));
+        let _ = dm.set_property(id, sentez_types::names::CFrame, Variant::CFrame(cf));
+        let _ = dm.set_property(id, sentez_types::names::Focus, Variant::CFrame(focus));
         self.last = dm
-            .property(id, "CFrame")
+            .property(id, sentez_types::names::CFrame)
             .and_then(|v| v.as_cframe())
             .map(|c| (id, c));
     }

@@ -156,7 +156,7 @@ fn bulk_move_to(lua: &Lua, this: &InstanceRef, args: MultiValue) -> R {
     }
     let mut dm = this.shared.dm.borrow_mut();
     for (id, cf) in parts.into_iter().zip(cframes) {
-        dm.set_property(id, "CFrame", Variant::CFrame(cf))
+        dm.set_property(id, sentez_types::names::CFrame, Variant::CFrame(cf))
             .map_err(|e| mlua::Error::runtime(e.to_string()))?;
     }
     ret(lua, ())
@@ -277,7 +277,7 @@ fn gravity(this: &InstanceRef) -> f32 {
     this.shared
         .dm
         .borrow()
-        .property(this.id, "Gravity")
+        .property(this.id, sentez_types::names::Gravity)
         .and_then(|v| v.as_f64())
         .unwrap_or(196.2) as f32
 }
@@ -303,9 +303,12 @@ pub fn register(r: &mut Registry) {
         ("BulkMoveTo", bulk_move_to),
         ("StepPhysics", step_physics),
     ] {
-        r.method("WorldRoot", name, f);
+        r.method(sentez_types::names::WorldRoot, name, f);
     }
-    for class in ["WorldRoot", "PhysicsService"] {
+    for class in [
+        sentez_types::names::WorldRoot,
+        sentez_types::names::PhysicsService,
+    ] {
         r.method(class, "RegisterCollisionGroup", register_group);
         r.method(class, "UnregisterCollisionGroup", unregister_group);
         r.method(class, "RenameCollisionGroup", rename_group);
@@ -315,9 +318,29 @@ pub fn register(r: &mut Registry) {
         r.method(class, "GetRegisteredCollisionGroups", registered_groups);
         r.method(class, "GetMaxCollisionGroups", max_groups);
     }
-    r.method("Workspace", "CalculateJumpPower", jump_power);
-    r.method("Workspace", "CalculateJumpHeight", jump_height);
-    r.method("Workspace", "CalculateJumpDistance", jump_distance);
-    r.method("Workspace", "GetNumAwakeParts", awake_parts);
-    r.method("Workspace", "GetServerTimeNow", server_time);
+    r.method(
+        sentez_types::names::Workspace,
+        "CalculateJumpPower",
+        jump_power,
+    );
+    r.method(
+        sentez_types::names::Workspace,
+        "CalculateJumpHeight",
+        jump_height,
+    );
+    r.method(
+        sentez_types::names::Workspace,
+        "CalculateJumpDistance",
+        jump_distance,
+    );
+    r.method(
+        sentez_types::names::Workspace,
+        "GetNumAwakeParts",
+        awake_parts,
+    );
+    r.method(
+        sentez_types::names::Workspace,
+        "GetServerTimeNow",
+        server_time,
+    );
 }

@@ -189,7 +189,7 @@ impl LuauRuntime {
                         return None;
                     };
                     if dm
-                        .property(id, "Disabled")
+                        .property(id, sentez_types::names::Disabled)
                         .and_then(|v| v.as_bool())
                         .unwrap_or(false)
                     {
@@ -211,7 +211,7 @@ impl LuauRuntime {
                         return None;
                     }
                     let src = dm
-                        .property(id, "Source")
+                        .property(id, sentez_types::names::Source)
                         .and_then(|v| v.as_str().map(str::to_owned))
                         .unwrap_or_default();
                     Some((id, dm.full_name(id), src))
@@ -231,7 +231,11 @@ impl LuauRuntime {
 
     /// One frame: RunService signals around the physics step, due tasks, then DOM-event signals.
     pub fn step(&self, dt: f64) {
-        let rs = self.shared.dm.borrow().find_service("RunService");
+        let rs = self
+            .shared
+            .dm
+            .borrow()
+            .find_service(sentez_types::names::RunService);
         let t = self.shared.time.get();
         let fire = |name: &str, args: Vec<f64>| {
             let Some(rs) = rs else { return };
@@ -322,11 +326,15 @@ pub fn run_module(lua: &Lua, shared: &Rc<Shared>, id: InstanceId) -> mlua::Resul
     }
     let (is_module, name, src) = {
         let dm = shared.dm.borrow();
-        let src = match dm.property(id, "Source") {
+        let src = match dm.property(id, sentez_types::names::Source) {
             Some(Variant::String(s)) => s,
             _ => String::new(),
         };
-        (dm.is_a(id, "ModuleScript"), dm.full_name(id), src)
+        (
+            dm.is_a(id, sentez_types::names::ModuleScript),
+            dm.full_name(id),
+            src,
+        )
     };
     if !is_module {
         return Err(mlua::Error::runtime(

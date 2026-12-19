@@ -22,7 +22,7 @@ impl Explorer {
                 dm.name(row.id).to_owned(),
                 class.clone(),
                 dm.db().is_service(&class),
-                dm.is_a(row.id, "LuaSourceContainer"),
+                dm.is_a(row.id, sentez_types::names::LuaSourceContainer),
             )
         };
         let selected = s.selection.contains(&row.id);

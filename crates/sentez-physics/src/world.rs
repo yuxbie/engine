@@ -156,8 +156,8 @@ impl PhysicsWorld {
     }
 
     fn add_part(&mut self, dm: &DataModel, id: InstanceId, state: PartState) {
-        let lv = vector_prop(dm, id, "AssemblyLinearVelocity");
-        let av = vector_prop(dm, id, "AssemblyAngularVelocity");
+        let lv = vector_prop(dm, id, sentez_types::names::AssemblyLinearVelocity);
+        let av = vector_prop(dm, id, sentez_types::names::AssemblyAngularVelocity);
         let body = RigidBodyBuilder::new(if state.anchored {
             RigidBodyType::Fixed
         } else {
@@ -227,8 +227,8 @@ impl PhysicsWorld {
             }
             dirty = true;
         }
-        let lv = vector_prop(dm, id, "AssemblyLinearVelocity");
-        let av = vector_prop(dm, id, "AssemblyAngularVelocity");
+        let lv = vector_prop(dm, id, sentez_types::names::AssemblyLinearVelocity);
+        let av = vector_prop(dm, id, sentez_types::names::AssemblyAngularVelocity);
         let t = self.parts.get_mut(&id).expect("tracked");
         if lv != t.written_lv {
             if let Some(b) = self.bodies.get_mut(body_h) {
@@ -290,7 +290,7 @@ impl PhysicsWorld {
             )
         };
         if dm
-            .set_property(id, "CFrame", Variant::CFrame(target))
+            .set_property(id, sentez_types::names::CFrame, Variant::CFrame(target))
             .is_ok()
         {
             if let Some(t) = self.parts.get_mut(&id) {
@@ -356,7 +356,7 @@ impl PhysicsWorld {
 
     /// Brings the physics world in line with the DataModel (new, removed or edited parts/joints).
     pub fn sync(&mut self, dm: &mut DataModel) {
-        let Some(ws) = dm.find_service("Workspace") else {
+        let Some(ws) = dm.find_service(sentez_types::names::Workspace) else {
             return;
         };
         let mut seen = HashSet::new();
@@ -364,7 +364,7 @@ impl PhysicsWorld {
         let mut no_collide = HashSet::new();
         let mut dirty = false;
         for id in dm.descendants(ws) {
-            if dm.is_a(id, "BasePart") {
+            if dm.is_a(id, sentez_types::names::BasePart) {
                 if dm.class(id) == Some(self.cfg.terrain_class.as_str()) {
                     continue;
                 }
@@ -375,11 +375,14 @@ impl PhysicsWorld {
             } else if dm
                 .class(id)
                 .is_some_and(|c| self.cfg.no_collision_classes.iter().any(|n| n == c))
-                && dm.property(id, "Enabled").and_then(|v| v.as_bool()) != Some(false)
+                && dm
+                    .property(id, sentez_types::names::Enabled)
+                    .and_then(|v| v.as_bool())
+                    != Some(false)
             {
                 if let (Some(a), Some(b)) = (
-                    part_state::ref_prop(dm, id, "Part0"),
-                    part_state::ref_prop(dm, id, "Part1"),
+                    part_state::ref_prop(dm, id, sentez_types::names::Part0),
+                    part_state::ref_prop(dm, id, sentez_types::names::Part1),
                 ) {
                     no_collide.insert((a.min(b), a.max(b)));
                 }
@@ -404,12 +407,12 @@ impl PhysicsWorld {
     }
 
     fn gravity(dm: &DataModel) -> Vector<Real> {
-        let Some(ws) = dm.find_service("Workspace") else {
+        let Some(ws) = dm.find_service(sentez_types::names::Workspace) else {
             return Vector::zeros();
         };
-        let g = part_state::float_prop(dm, ws, "Gravity", 196.2);
+        let g = part_state::float_prop(dm, ws, sentez_types::names::Gravity, 196.2);
         let dir = dm
-            .property(ws, "GravityDirection")
+            .property(ws, sentez_types::names::GravityDirection)
             .and_then(|v| v.as_vector3())
             .unwrap_or(Vector3::new(0.0, -1.0, 0.0));
         vec(dir.unit() * g)
@@ -418,8 +421,15 @@ impl PhysicsWorld {
     fn write_back(&mut self, dm: &mut DataModel) {
         let mut fallen = Vec::new();
         let destroy_height = dm
-            .find_service("Workspace")
-            .map(|ws| part_state::float_prop(dm, ws, "FallenPartsDestroyHeight", -500.0))
+            .find_service(sentez_types::names::Workspace)
+            .map(|ws| {
+                part_state::float_prop(
+                    dm,
+                    ws,
+                    sentez_types::names::FallenPartsDestroyHeight,
+                    -500.0,
+                )
+            })
             .unwrap_or(-500.0);
         for (&id, t) in self.parts.iter_mut() {
             let Some(body) = self.bodies.get(t.body) else {
@@ -434,15 +444,23 @@ impl PhysicsWorld {
             if cf != t.written {
                 t.written = cf;
                 t.state.cframe = cf;
-                let _ = dm.set_property(id, "CFrame", Variant::CFrame(cf));
+                let _ = dm.set_property(id, sentez_types::names::CFrame, Variant::CFrame(cf));
             }
             if lv != t.written_lv {
                 t.written_lv = lv;
-                let _ = dm.set_property(id, "AssemblyLinearVelocity", Variant::Vector3(lv));
+                let _ = dm.set_property(
+                    id,
+                    sentez_types::names::AssemblyLinearVelocity,
+                    Variant::Vector3(lv),
+                );
             }
             if av != t.written_av {
                 t.written_av = av;
-                let _ = dm.set_property(id, "AssemblyAngularVelocity", Variant::Vector3(av));
+                let _ = dm.set_property(
+                    id,
+                    sentez_types::names::AssemblyAngularVelocity,
+                    Variant::Vector3(av),
+                );
             }
             if cf.position.y < destroy_height {
                 fallen.push(id);

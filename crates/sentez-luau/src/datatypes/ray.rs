@@ -5,7 +5,7 @@ pub struct LRay(pub Ray);
 impl UserData for LRay {
     fn add_fields<F: UserDataFields<Self>>(f: &mut F) {
         f.add_meta_field(MetaMethod::Type, "Ray");
-        f.add_field_method_get("Origin", |_, r| Ok(LVector3(r.0.origin)));
+        f.add_field_method_get(sentez_types::names::Origin, |_, r| Ok(LVector3(r.0.origin)));
         f.add_field_method_get("Direction", |_, r| Ok(LVector3(r.0.direction)));
         f.add_field_method_get("Unit", |_, r| {
             Ok(LRay(Ray::new(r.0.origin, r.0.direction.unit())))

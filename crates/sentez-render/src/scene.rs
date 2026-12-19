@@ -34,12 +34,12 @@ pub struct Scene {
 }
 
 fn shape_of(dm: &DataModel, id: InstanceId) -> Shape {
-    if dm.is_a(id, "WedgePart") {
+    if dm.is_a(id, sentez_types::names::WedgePart) {
         return Shape::Wedge;
     }
     // Resolved by enum item *name* so it follows the API dump, not hard-coded numbers.
     let name = dm
-        .property(id, "Shape")
+        .property(id, sentez_types::names::Shape)
         .and_then(|v| v.as_enum_value())
         .and_then(|v| {
             dm.db()
@@ -56,37 +56,42 @@ fn shape_of(dm: &DataModel, id: InstanceId) -> Shape {
 
 pub fn extract(dm: &DataModel) -> Scene {
     let mut parts = Vec::new();
-    if let Some(ws) = dm.find_service("Workspace") {
+    if let Some(ws) = dm.find_service(sentez_types::names::Workspace) {
         for id in dm.descendants(ws) {
-            if !dm.is_a(id, "BasePart") || dm.is_a(id, "Terrain") {
+            if !dm.is_a(id, sentez_types::names::BasePart)
+                || dm.is_a(id, sentez_types::names::Terrain)
+            {
                 continue;
             }
             let transparency = dm
-                .property(id, "Transparency")
+                .property(id, sentez_types::names::Transparency)
                 .and_then(|v| v.as_f64())
                 .unwrap_or(0.0) as f32;
             if transparency >= 1.0 {
                 continue;
             }
             let (Some(cf), Some(size), Some(color)) = (
-                dm.property(id, "CFrame").and_then(|v| v.as_cframe()),
-                dm.property(id, "Size").and_then(|v| v.as_vector3()),
-                dm.property(id, "Color").and_then(|v| v.as_color3()),
+                dm.property(id, sentez_types::names::CFrame)
+                    .and_then(|v| v.as_cframe()),
+                dm.property(id, sentez_types::names::Size)
+                    .and_then(|v| v.as_vector3()),
+                dm.property(id, sentez_types::names::Color)
+                    .and_then(|v| v.as_color3()),
             ) else {
                 continue;
             };
             let material = dm
-                .property(id, "Material")
+                .property(id, sentez_types::names::Material)
                 .and_then(|v| v.as_enum_value())
                 .and_then(|v| {
                     dm.db()
-                        .enum_info("Material")
+                        .enum_info(sentez_types::names::Material)
                         .and_then(|e| e.by_value(v))
                         .map(|i| i.name.clone())
                 })
                 .unwrap_or_else(|| "Plastic".to_string());
             let reflectance = dm
-                .property(id, "Reflectance")
+                .property(id, sentez_types::names::Reflectance)
                 .and_then(|v| v.as_f64())
                 .unwrap_or(0.0) as f32;
             parts.push(DrawPart {
@@ -102,8 +107,8 @@ pub fn extract(dm: &DataModel) -> Scene {
         }
     }
     let clock = dm
-        .find_service("Lighting")
-        .and_then(|l| dm.property(l, "ClockTime"))
+        .find_service(sentez_types::names::Lighting)
+        .and_then(|l| dm.property(l, sentez_types::names::ClockTime))
         .and_then(|v| v.as_f64())
         .unwrap_or(14.0) as f32;
     let angle = (clock - 6.0) / 12.0 * std::f32::consts::PI; // sunrise 6h, noon 12h, sunset 18h

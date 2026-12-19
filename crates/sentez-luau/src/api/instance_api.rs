@@ -241,53 +241,81 @@ fn get_tags(lua: &Lua, this: &InstanceRef, _: MultiValue) -> R {
 }
 
 pub fn register(r: &mut Registry) {
-    r.method("Instance", "Destroy", destroy);
-    r.method("Instance", "Remove", destroy);
-    r.method("Instance", "ClearAllChildren", clear_all_children);
-    r.method("Instance", "Clone", clone);
-    r.method("Instance", "FindFirstChild", find_first_child);
+    r.method(sentez_types::names::Instance, "Destroy", destroy);
+    r.method(sentez_types::names::Instance, "Remove", destroy);
     r.method(
-        "Instance",
+        sentez_types::names::Instance,
+        "ClearAllChildren",
+        clear_all_children,
+    );
+    r.method(sentez_types::names::Instance, "Clone", clone);
+    r.method(
+        sentez_types::names::Instance,
+        "FindFirstChild",
+        find_first_child,
+    );
+    r.method(
+        sentez_types::names::Instance,
         "FindFirstChildOfClass",
         find_first_child_of_class,
     );
     r.method(
-        "Instance",
+        sentez_types::names::Instance,
         "FindFirstChildWhichIsA",
         find_first_child_which_is_a,
     );
-    r.method("Instance", "FindFirstAncestor", find_first_ancestor);
     r.method(
-        "Instance",
+        sentez_types::names::Instance,
+        "FindFirstAncestor",
+        find_first_ancestor,
+    );
+    r.method(
+        sentez_types::names::Instance,
         "FindFirstAncestorOfClass",
         find_first_ancestor_of_class,
     );
     r.method(
-        "Instance",
+        sentez_types::names::Instance,
         "FindFirstAncestorWhichIsA",
         find_first_ancestor_which_is_a,
     );
-    r.method("Instance", "GetChildren", get_children);
-    r.method("Instance", "GetDescendants", get_descendants);
-    r.method("Instance", "IsA", is_a);
-    r.method("Instance", "IsDescendantOf", is_descendant_of);
-    r.method("Instance", "IsAncestorOf", is_ancestor_of);
-    r.method("Instance", "GetFullName", get_full_name);
-    r.method("Instance", "SetAttribute", set_attribute);
-    r.method("Instance", "GetAttribute", get_attribute);
-    r.method("Instance", "GetAttributes", get_attributes);
+    r.method(sentez_types::names::Instance, "GetChildren", get_children);
     r.method(
-        "Instance",
+        sentez_types::names::Instance,
+        "GetDescendants",
+        get_descendants,
+    );
+    r.method(sentez_types::names::Instance, "IsA", is_a);
+    r.method(
+        sentez_types::names::Instance,
+        "IsDescendantOf",
+        is_descendant_of,
+    );
+    r.method(
+        sentez_types::names::Instance,
+        "IsAncestorOf",
+        is_ancestor_of,
+    );
+    r.method(sentez_types::names::Instance, "GetFullName", get_full_name);
+    r.method(sentez_types::names::Instance, "SetAttribute", set_attribute);
+    r.method(sentez_types::names::Instance, "GetAttribute", get_attribute);
+    r.method(
+        sentez_types::names::Instance,
+        "GetAttributes",
+        get_attributes,
+    );
+    r.method(
+        sentez_types::names::Instance,
         "GetPropertyChangedSignal",
         get_property_changed_signal,
     );
     r.method(
-        "Instance",
+        sentez_types::names::Instance,
         "GetAttributeChangedSignal",
         get_attribute_changed_signal,
     );
-    r.method("Instance", "AddTag", add_tag);
-    r.method("Instance", "RemoveTag", remove_tag);
-    r.method("Instance", "HasTag", has_tag);
-    r.method("Instance", "GetTags", get_tags);
+    r.method(sentez_types::names::Instance, "AddTag", add_tag);
+    r.method(sentez_types::names::Instance, "RemoveTag", remove_tag);
+    r.method(sentez_types::names::Instance, "HasTag", has_tag);
+    r.method(sentez_types::names::Instance, "GetTags", get_tags);
 }

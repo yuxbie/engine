@@ -35,3 +35,7 @@ Reference a57bc23 (v0.10.4), read only. `src/start_page.rs` returns to templates
 
 These are source findings, not claims of interactive reproduction. No unpushed local commits in the fresh clone.
 Baseline check.sh passed including Clippy -D warnings. CLI hello-world 2 started one script and produced SpinningCube, Player1, Camera and Marker. Both runtime character tests passed. CLI reflection parity: 137/3186 functions.
+
+### API identifier audit
+
+The reference groups measurements in mech.rs. Here build-time names come from the versioned API dump, not the reference. On 8091179 vs this change, exact PascalCase class/property literals: 385 → 0 in the audit scope (Rust src, before the first cfg(test), excluding serde field annotations, raw strings and test files). CI enforces this metric. Other matches are review candidates, not eliminated: colors 8, keyboard 73, texture paths 8, dimensions 35. Luau API string references 53, key references 8, including embedded data. This is not a zero-hardcode claim.

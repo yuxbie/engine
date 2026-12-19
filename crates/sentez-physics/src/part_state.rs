@@ -49,7 +49,7 @@ fn shape_of(dm: &DataModel, id: InstanceId, cfg: &Config) -> ShapeKind {
     {
         return ShapeKind::Wedge;
     }
-    match enum_item_name(dm, id, "Shape", &cfg.shape_enum).as_deref() {
+    match enum_item_name(dm, id, sentez_types::names::Shape, &cfg.shape_enum).as_deref() {
         Some("Ball") => ShapeKind::Ball,
         Some("Cylinder") => ShapeKind::Cylinder,
         _ => ShapeKind::Block,
@@ -57,28 +57,30 @@ fn shape_of(dm: &DataModel, id: InstanceId, cfg: &Config) -> ShapeKind {
 }
 
 pub fn read(dm: &DataModel, id: InstanceId, cfg: &Config) -> Option<PartState> {
-    let cframe = dm.property(id, "CFrame")?.as_cframe()?;
-    let size = dm.property(id, "Size")?.as_vector3()?;
-    let material = enum_item_name(dm, id, "Material", &cfg.material_enum).unwrap_or_default();
+    let cframe = dm.property(id, sentez_types::names::CFrame)?.as_cframe()?;
+    let size = dm.property(id, sentez_types::names::Size)?.as_vector3()?;
+    let material = enum_item_name(dm, id, sentez_types::names::Material, &cfg.material_enum)
+        .unwrap_or_default();
     let base = cfg.material_props(&material);
-    let (density, friction, elasticity) = match dm.property(id, "CustomPhysicalProperties") {
-        Some(Variant::PhysicalProperties(Some(p))) => (p.density, p.friction, p.elasticity),
-        _ => (base.density, base.friction, base.elasticity),
-    };
+    let (density, friction, elasticity) =
+        match dm.property(id, sentez_types::names::CustomPhysicalProperties) {
+            Some(Variant::PhysicalProperties(Some(p))) => (p.density, p.friction, p.elasticity),
+            _ => (base.density, base.friction, base.elasticity),
+        };
     Some(PartState {
         cframe,
         size,
-        anchored: flag(dm, id, "Anchored", false),
-        can_collide: flag(dm, id, "CanCollide", true),
-        can_touch: flag(dm, id, "CanTouch", true),
-        can_query: flag(dm, id, "CanQuery", true),
-        massless: flag(dm, id, "Massless", false),
+        anchored: flag(dm, id, sentez_types::names::Anchored, false),
+        can_collide: flag(dm, id, sentez_types::names::CanCollide, true),
+        can_touch: flag(dm, id, sentez_types::names::CanTouch, true),
+        can_query: flag(dm, id, sentez_types::names::CanQuery, true),
+        massless: flag(dm, id, sentez_types::names::Massless, false),
         shape: shape_of(dm, id, cfg),
         density,
         friction,
         elasticity,
         group: dm
-            .property(id, "CollisionGroup")
+            .property(id, sentez_types::names::CollisionGroup)
             .and_then(|v| v.as_str().map(str::to_owned))
             .unwrap_or_else(|| cfg.default_group.clone()),
     })

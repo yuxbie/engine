@@ -10,8 +10,8 @@ pub struct LUDim2(pub UDim2);
 impl UserData for LUDim {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
         fields.add_meta_field(MetaMethod::Type, "UDim");
-        fields.add_field_method_get("Scale", |_, t| Ok(t.0.scale));
-        fields.add_field_method_get("Offset", |_, t| Ok(t.0.offset));
+        fields.add_field_method_get(sentez_types::names::Scale, |_, t| Ok(t.0.scale));
+        fields.add_field_method_get(sentez_types::names::Offset, |_, t| Ok(t.0.offset));
     }
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
         methods.add_meta_function(
@@ -27,10 +27,10 @@ impl UserData for LUDim {
 impl UserData for LUDim2 {
     fn add_fields<F: UserDataFields<Self>>(fields: &mut F) {
         fields.add_meta_field(MetaMethod::Type, "UDim2");
-        fields.add_field_method_get("X", |_, t| Ok(LUDim(t.0.x)));
-        fields.add_field_method_get("Y", |_, t| Ok(LUDim(t.0.y)));
-        fields.add_field_method_get("Width", |_, t| Ok(LUDim(t.0.x)));
-        fields.add_field_method_get("Height", |_, t| Ok(LUDim(t.0.y)));
+        fields.add_field_method_get(sentez_types::names::X, |_, t| Ok(LUDim(t.0.x)));
+        fields.add_field_method_get(sentez_types::names::Y, |_, t| Ok(LUDim(t.0.y)));
+        fields.add_field_method_get(sentez_types::names::Width, |_, t| Ok(LUDim(t.0.x)));
+        fields.add_field_method_get(sentez_types::names::Height, |_, t| Ok(LUDim(t.0.y)));
     }
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
         methods.add_meta_function(
