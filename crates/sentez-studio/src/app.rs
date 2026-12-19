@@ -15,6 +15,10 @@ use egui_dock::{DockArea, DockState};
 use std::path::PathBuf;
 
 pub struct StudioApp {
+    pub(crate) commands: crate::command_bar::CommandBar,
+    pub(crate) bindings: crate::shortcuts::Editor,
+    pub(crate) picker: crate::template_picker::Picker,
+    pub(crate) prefs: crate::studio_settings::Preferences,
     pub(crate) session: EditorSession,
     pub(crate) panels: Panels,
     pub(crate) viewport: Viewport,
@@ -40,10 +44,20 @@ impl StudioApp {
             session.open(p);
         }
         session.info("Sentez Engine Studio ready");
+        let prefs = crate::studio_settings::Preferences::load();
+        prefs.apply(&mut session);
+        let mut viewport = Viewport::default();
+        viewport.perf.show = prefs.stats;
+        let mut commands = crate::command_bar::CommandBar::default();
+        commands.open = prefs.commands;
         Self {
+            commands,
+            prefs,
+            picker: Default::default(),
+            bindings: crate::shortcuts::Editor::load(),
             session,
             panels: Panels::default(),
-            viewport: Viewport::default(),
+            viewport,
             dock: dock::default_state(),
             layout_saver: LayoutSaver::default(),
             persist_layout: false,
@@ -113,7 +127,10 @@ impl StudioApp {
         let mut triggered: Vec<String> = Vec::new();
         let mut dock_commands: Vec<DockCommand> = Vec::new();
         let actions = self.action_context();
-        triggered.extend(handle_shortcuts(ctx, &actions));
+        ctx.data_mut(|d| {
+            d.insert_temp(egui::Id::new("shortcut_labels"), self.bindings.keys.clone())
+        });
+        triggered.extend(handle_shortcuts(ctx, &actions, &self.bindings.keys));
         let state = |id: &str| actions.state(id);
         let t = config::theme();
         let (c, m) = (&t.colors, &t.metrics);
@@ -181,6 +198,7 @@ impl StudioApp {
                 );
             });
 
+        self.commands.show(ctx, &mut self.session);
         CentralPanel::default()
             .frame(Frame::none().fill(rgb(c.bg)))
             .show(ctx, |ui| {
@@ -212,6 +230,8 @@ impl StudioApp {
         }
         self.dialogs(ctx);
         self.settings_dialog(ctx);
+        self.bindings.show(ctx);
+        self.picker.show(ctx, &mut self.session);
         for id in triggered {
             self.run_action(&id);
         }

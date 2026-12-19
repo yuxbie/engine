@@ -97,3 +97,6 @@ and Play draws through the Camera instance.
 
 ### 4.3 interaction notes
 Reference v0.10.4 part_drag: Move/Scale face stops, orientation-preserving placement, Shift bypass and last-plane extension. Sentez uses a six-pixel approach band and swept oriented boxes against visible collidable neighbours; not triangle-level contact. One drag merges into one undo record.
+
+### 4.4 reference observations
+v0.10.4 places a resizable 36 px command strip immediately above status with saved commands; Keyboard and Mouse searches, rebinds and clears actions. Settings groups searchable properties with reset. Template cards open a new place; Sentez uses only embedded templates, not the online catalogue.

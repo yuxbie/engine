@@ -1,4 +1,5 @@
 use super::ActionContext;
+#[cfg(test)]
 use crate::config;
 use egui::{Key, KeyboardShortcut, Modifiers};
 
@@ -23,7 +24,8 @@ pub fn parse_shortcut(text: &str) -> Option<KeyboardShortcut> {
             "Ctrl" | "Cmd" => mods = mods | Modifiers::COMMAND,
             "Shift" => mods = mods | Modifiers::SHIFT,
             "Alt" => mods = mods | Modifiers::ALT,
-            k => key = key_for(k),
+            k if key.is_none() => key = Some(key_for(k)?),
+            _ => return None,
         }
     }
     key.map(|k| KeyboardShortcut::new(mods, k))
@@ -34,27 +36,21 @@ fn modifier_count(m: &Modifiers) -> u8 {
 }
 
 /// First action whose shortcut was pressed this frame; most specific shortcuts win.
-pub fn handle_shortcuts(ctx: &egui::Context, actions: &ActionContext) -> Option<String> {
+pub fn handle_shortcuts(
+    ctx: &egui::Context,
+    actions: &ActionContext,
+    bindings: &crate::shortcuts::Keys,
+) -> Option<String> {
     if ctx.wants_keyboard_input() {
         return None;
     }
-    let mut candidates: Vec<(KeyboardShortcut, &str)> = config::menus()
-        .leaves()
-        .into_iter()
-        .filter(|i| !i.disabled)
-        .filter_map(|i| {
-            let shortcut = parse_shortcut(i.shortcut.as_deref()?)?;
-            let action = i.action.as_deref()?;
-            actions.state(action).enabled.then_some((shortcut, action))
+    let mut candidates: Vec<_> = bindings
+        .iter()
+        .filter_map(|(id, k)| {
+            let sc = parse_shortcut(k)?;
+            actions.state(id).enabled.then_some((sc, id.as_str()))
         })
         .collect();
-    candidates.extend(config::extra_shortcuts().iter().filter_map(|x| {
-        let shortcut = parse_shortcut(&x.keys)?;
-        actions
-            .state(&x.action)
-            .enabled
-            .then_some((shortcut, x.action.as_str()))
-    }));
     candidates.sort_by_key(|(s, _)| std::cmp::Reverse(modifier_count(&s.modifiers)));
     candidates
         .into_iter()
