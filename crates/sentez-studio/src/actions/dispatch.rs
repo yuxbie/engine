@@ -71,6 +71,14 @@ impl StudioApp {
             "view.focus" => s.focus_request = true,
             "view.stats" => self.viewport.perf.show = !self.viewport.perf.show,
             "test.play" => s.play(),
+            "test.run" => s.start(sentez_luau::RunMode::Server),
+            "test.pause" => {
+                if let Some(play) = &mut s.play {
+                    play.paused = !play.paused;
+                    let paused = play.paused;
+                    s.info(if paused { "Paused" } else { "Resumed" });
+                }
+            }
             "test.stop" => s.stop(),
             "file.settings" => self.open_settings(),
             "help.about" => self.dialog = Some(Dialog::about()),
@@ -155,4 +163,32 @@ mod tests {
             assert!(!unknown, "{id} is enabled in data but has no handler");
         }
     }
+}
+#[test]
+fn server_pause_and_player_containers() {
+    let mut a = StudioApp::new(None);
+    a.run_action("test.run");
+    let rt = &a.session.play.as_ref().unwrap().runtime;
+    rt.run_source("assert(not game:GetService('RunService'):IsClient()); assert(not game:GetService('Players').LocalPlayer)","server",None).unwrap();
+    let start = rt.time();
+    a.run_action("test.pause");
+    a.session.tick(0.02);
+    assert_eq!(a.session.play.as_ref().unwrap().runtime.time(), start);
+    a.run_action("test.pause");
+    a.session.tick(0.02);
+    assert!(a.session.play.as_ref().unwrap().runtime.time() > start);
+    a.run_action("test.stop");
+    a.run_action("test.play");
+    a.session
+        .play
+        .as_ref()
+        .unwrap()
+        .runtime
+        .run_source(
+            "local p=game:GetService('Players').LocalPlayer;assert(p.PlayerGui and p.Backpack)",
+            "client",
+            None,
+        )
+        .unwrap();
+    a.run_action("test.stop");
 }

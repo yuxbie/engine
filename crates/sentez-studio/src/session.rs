@@ -21,6 +21,7 @@ pub enum Tab {
 }
 
 pub struct PlayState {
+    pub paused: bool,
     snapshot: DataModel,
     selection: Vec<InstanceId>,
     clipboard: Vec<(InstanceId, Option<InstanceId>)>,
@@ -299,16 +300,24 @@ impl EditorSession {
     // ---- play --------------------------------------------------------------------------
 
     pub fn play(&mut self) {
+        self.start(RunMode::Play);
+    }
+    pub fn start(&mut self, mode: RunMode) {
         if self.play.is_some() {
             return;
         }
         let snapshot = self.dm.borrow().clone();
-        match LuauRuntime::new(self.dm.clone(), self.log.clone(), RunMode::Play) {
+        match LuauRuntime::new(self.dm.clone(), self.log.clone(), mode) {
             Ok(runtime) => {
-                self.info("Play started");
+                self.info(if mode == RunMode::Server {
+                    "Run started"
+                } else {
+                    "Play started"
+                });
                 let n = runtime.run_scripts();
                 self.info(format!("{n} script(s) started"));
                 self.play = Some(PlayState {
+                    paused: false,
                     snapshot,
                     runtime,
                     selection: self.selection.clone(),
@@ -338,6 +347,7 @@ impl EditorSession {
             documents,
             dirty,
             history,
+            ..
         }) = self.play.take()
         {
             runtime.shutdown();
@@ -359,7 +369,9 @@ impl EditorSession {
 
     pub fn tick(&mut self, dt: f64) {
         if let Some(p) = &self.play {
-            p.runtime.step(dt);
+            if !p.paused {
+                p.runtime.step(dt);
+            }
         }
     }
 

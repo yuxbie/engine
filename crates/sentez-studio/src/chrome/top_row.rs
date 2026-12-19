@@ -34,8 +34,17 @@ pub fn top_row(ui: &mut Ui, ui_state: &mut UiState, state: StateFn) -> Option<St
         if play.enabled && resp.clicked() {
             action = Some(run_types[ui_state.run_type].action.clone());
         }
-        tinted_icon_button(ui, "player-pause-filled", rgb(c.text), false)
-            .on_hover_text("Pause: not in Sentez Engine yet");
+        if tinted_icon_button(
+            ui,
+            "player-pause-filled",
+            rgb(c.text),
+            state("test.pause").enabled,
+        )
+        .on_hover_text("Pause / Resume")
+        .clicked()
+        {
+            action = Some("test.pause".into());
+        }
         let stop = state("test.stop");
         let resp = tinted_icon_button(ui, "player-stop-filled", rgb(c.stop), stop.enabled)
             .on_hover_text("Stop (Shift+F5)");

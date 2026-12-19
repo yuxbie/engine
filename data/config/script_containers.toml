@@ -8,4 +8,4 @@ containers = ["Workspace", "ServerScriptService"]
 
 [client]
 script_class = "LocalScript"
-containers = ["StarterGui", "StarterPack", "ReplicatedFirst"]
+containers = ["ReplicatedFirst"]

@@ -31,7 +31,7 @@ Reference a57bc23 (v0.10.4), read only. `src/start_page.rs` returns to templates
 | Default controls have no editable source instance | gameplay.rs evaluates seven sources directly | Explorer built-in sources and Play-only forks |
 | Sky IDs have no effect on scene | API exposes six ContentId faces; scene.rs only reads orientation | Typed built-in IDs, eight GPU image layers, celestial controls and lavapipe pixel comparison |
 | No project asset index | Studio session only stores place path | Docked offline catalog with image preview, import, usage selection and content picker |
-| Placeholder file commands | menus.toml lists disabled actions | Pending command audit |
+| Placeholder file commands | menus.toml lists disabled actions | Pruned disabled commands and empty groups |
 
 These are source findings, not claims of interactive reproduction. No unpushed local commits in the fresh clone.
 Baseline check.sh passed including Clippy -D warnings. CLI hello-world 2 started one script and produced SpinningCube, Player1, Camera and Marker. Both runtime character tests passed. CLI reflection parity: 137/3186 functions.
@@ -39,3 +39,7 @@ Baseline check.sh passed including Clippy -D warnings. CLI hello-world 2 started
 ### API identifier audit
 
 The reference groups measurements in mech.rs. Here build-time names come from the versioned API dump, not the reference. On 8091179 vs this change, exact PascalCase class/property literals: 385 → 0 in the audit scope (Rust src, before the first cfg(test), excluding serde field annotations, raw strings and test files). CI enforces this metric. Other matches are review candidates, not eliminated: colors 8, keyboard 73, texture paths 8, dimensions 35. Luau API string references 53, key references 8, including embedded data. This is not a zero-hardcode claim.
+
+### Session and editor comparison
+
+Reference play.rs separates F8 server simulation from F5 Play. Run had incorrectly selected Play, and Pause was an inert top-row glyph. Run now omits client jobs, local player and render callbacks; Pause gates ticks; Stop restores edit state. StarterGui / StarterPack scripts previously ran against templates: they now start on PlayerGui / Backpack clones. ReplicatedStorage remains shared in one process, not a network replication boundary. Local executable export replaces remote Publish. Placeholder menu/ribbon actions and empty groups removed. Existing tests cover Explorer arrangement, property editing, undo, selection, drag and docking; they are not evidence of exhaustive manual parity. Output records pause/resume. Per-GUI ResetOnSpawn and true client isolation remain differences.

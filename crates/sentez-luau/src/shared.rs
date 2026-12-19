@@ -19,6 +19,7 @@ pub enum RunMode {
     Edit,
     /// Play / standalone game.
     Play,
+    Server,
 }
 
 pub struct Shared {
@@ -62,7 +63,7 @@ impl Shared {
 
     pub fn log(&self, kind: LogKind, text: impl Into<String>) {
         let context = match self.mode.get() {
-            RunMode::Play => LogContext::Server,
+            RunMode::Play | RunMode::Server => LogContext::Server,
             RunMode::Edit => LogContext::Studio,
         };
         self.log

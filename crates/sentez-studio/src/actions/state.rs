@@ -29,7 +29,9 @@ impl ActionContext {
         match id {
             "edit.undo" => on(self.can_undo && !self.playing),
             "edit.redo" => on(self.can_redo && !self.playing),
-            "test.play" => on(!self.playing),
+            "test.play" | "test.run" | "file.save" | "file.save_as" | "file.export"
+            | "file.as_project" => on(!self.playing),
+            "test.pause" => on(self.playing),
             "test.stop" => on(self.playing),
             "edit.duplicate" | "edit.delete" | "edit.anchor" | "edit.lock" | "edit.cut"
             | "edit.copy" | "edit.group" | "edit.group_folder" | "edit.ungroup" => {
