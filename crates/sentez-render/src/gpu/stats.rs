@@ -27,6 +27,7 @@ impl PassMillis {
 
 #[derive(Clone, Debug, Default)]
 pub struct FrameStats {
+    pub instance_upload: bool,
     pub draw_calls: u32,
     pub instances: u32,
     pub triangles: u64,

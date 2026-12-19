@@ -1,0 +1,13 @@
+samples = 150
+width = 320.0
+height = 94.0
+padding = 10.0
+font = 12.0
+max_ms = 100.0
+target_ms = 16.67
+idle_ms = 500.0
+line = [45, 203, 225]
+threshold = [255, 182, 83]
+background_alpha = 200
+stroke = 1.5
+radius = 4.0

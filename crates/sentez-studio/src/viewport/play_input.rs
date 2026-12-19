@@ -65,14 +65,8 @@ pub fn update(ui: &Ui, resp: &Response, rt: &LuauRuntime, look: egui::Vec2) {
         if wheel != 0. {
             send("MouseWheel", "Unknown", "Change", wheel);
         }
-        if let Ok((visible, mode)) = rt.cursor() {
-            if !visible {
-                ui.ctx().set_cursor_icon(egui::CursorIcon::None);
-            }
-            if mode == "LockCenter" {
-                ui.ctx()
-                    .send_viewport_cmd(egui::ViewportCommand::CursorPosition(rect.center()));
-            }
+        if matches!(rt.cursor(), Ok((false, _))) {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::None);
         }
     }
 }

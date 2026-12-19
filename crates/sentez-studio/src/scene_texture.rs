@@ -1,4 +1,4 @@
-//! Shows the depth-buffered reference render in the viewport. While the camera or scene is
+//! Shows the depth-buffered reference render in the viewport. While the camera is
 //! changing it draws a cheap draft, then refines to full quality on the next idle frame.
 
 use crate::scene_update::SceneView;
@@ -11,8 +11,7 @@ use std::hash::{Hash, Hasher};
 #[derive(Default)]
 pub struct SceneTexture {
     handle: Option<TextureHandle>,
-    view_key: Option<u64>,
-    last_scene_key: Option<u64>,
+    motion: crate::gpu_viewport::Motion,
     drawn_key: Option<(u64, u64, bool)>,
 }
 
@@ -34,6 +33,7 @@ pub(crate) fn scene_key(scene: &Scene) -> u64 {
         (p.shape as u8).hash(&mut h);
         p.material.hash(&mut h);
     }
+    scene.global_shadows.hash(&mut h);
     scene.light_dir.to_array().map(f32::to_bits).hash(&mut h);
     scene.sky_settings.images.hash(&mut h);
     scene.sky_settings.assets.hash(&mut h);
@@ -50,6 +50,7 @@ pub(crate) fn view_key(camera: &Camera, size: [usize; 2]) -> u64 {
     let mut h = DefaultHasher::new();
     size.hash(&mut h);
     for v in [
+        camera.fov_degrees,
         camera.eye.x,
         camera.eye.y,
         camera.eye.z,
@@ -72,12 +73,8 @@ impl SceneTexture {
                 ((rect.height() * ppp * scale).round() as usize).max(1),
             ]
         };
-        let view = view_key(camera, pixels(1.0));
         let scene_now = scene.key;
-        let changing = self.view_key.is_some_and(|k| k != view)
-            || self.last_scene_key.is_some_and(|k| k != scene_now);
-        self.view_key = Some(view);
-        self.last_scene_key = Some(scene_now);
+        let changing = self.motion.update(camera, ctx);
         let (size, quality) = if changing {
             (pixels(draft_scale), Quality::draft())
         } else {
@@ -97,9 +94,7 @@ impl SceneTexture {
             }
             self.drawn_key = Some(key);
         }
-        if changing {
-            ctx.request_repaint();
-        }
+
         if let Some(handle) = &self.handle {
             let uv = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
             painter.image(handle.id(), rect, uv, Color32::WHITE);

@@ -17,6 +17,7 @@ pub fn configuration(settings: &RenderSettings) -> WgpuConfiguration {
             d
         }),
         supported_backends: settings.backends().unwrap_or(wgpu::Backends::all()),
+        desired_maximum_frame_latency: Some(sentez_render::gpu::config().frame_latency),
         present_mode: if settings.vsync {
             wgpu::PresentMode::AutoVsync
         } else {

@@ -18,6 +18,7 @@ fn block(id: u64, pos: [f32; 3], size: [f32; 3], color: [f32; 3]) -> DrawPart {
 fn scene(parts: Vec<DrawPart>, light_dir: Vec3) -> Scene {
     Scene {
         parts,
+        global_shadows: true,
         light_dir: light_dir.normalize(),
         daylight: 1.0,
         sky: None,

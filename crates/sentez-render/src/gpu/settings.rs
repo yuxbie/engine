@@ -36,6 +36,11 @@ pub struct Atmosphere {
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct RenderConfig {
+    pub motion_scale: f32,
+    pub software_motion_scale: f32,
+    pub settle_ms: u64,
+    pub switch_ms: u64,
+    pub frame_latency: u32,
     pub default: String,
     pub mesh: MeshDetail,
     pub level: Vec<QualityLevel>,

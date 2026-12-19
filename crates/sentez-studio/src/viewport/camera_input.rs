@@ -1,10 +1,7 @@
 use crate::session::EditorSession;
 use egui::{Context, CursorGrab, PointerButton as B, Pos2, Response, Ui, ViewportCommand as Cmd};
 use sentez_render::{style, Camera, Scene};
-use sentez_types::{
-    glam::{Vec2, Vec3},
-    Variant,
-};
+use sentez_types::glam::{Vec2, Vec3};
 
 #[derive(Default)]
 pub struct Controls {
@@ -77,18 +74,13 @@ impl Controls {
     ) -> (egui::Vec2, bool) {
         self.seen = true;
         let cfg = &style().camera;
-        let lock = if game && s.play.as_ref().is_some_and(|p| !p.paused) {
-            let dm = s.dm.borrow();
-            match dm
-                .find_service(&cfg.input_service)
-                .and_then(|id| dm.property(id, &cfg.behavior))
-            {
-                Some(Variant::Enum(e)) => Some(e.value),
-                _ => None,
-            }
-        } else {
-            None
-        };
+        let mode = s
+            .play
+            .as_ref()
+            .filter(|p| game && !p.paused)
+            .and_then(|p| p.runtime.cursor().ok())
+            .map(|(_, mode)| mode);
+        let lock = mode.as_deref();
         let (focused, pos, delta, press, held, shift) = ui.input(|i| {
             let p = &i.pointer;
             let press = i.events.iter().find_map(|e| match e {
@@ -119,7 +111,9 @@ impl Controls {
                 i.modifiers.shift,
             )
         });
-        let request = if lock == Some(cfg.lock_center) || lock == Some(cfg.lock_current) {
+        let request = if lock == Some(cfg.lock_center.as_str())
+            || lock == Some(cfg.lock_current.as_str())
+        {
             let start = self
                 .grab
                 .as_ref()
@@ -128,7 +122,7 @@ impl Controls {
                 .unwrap_or(resp.rect.center());
             Some((
                 start,
-                if lock == Some(cfg.lock_center) {
+                if lock == Some(cfg.lock_center.as_str()) {
                     resp.rect.center()
                 } else {
                     start

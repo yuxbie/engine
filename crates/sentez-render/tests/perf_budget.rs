@@ -44,8 +44,17 @@ fn scene_extraction_of_ten_thousand_parts_is_one_digit_milliseconds() {
 
 #[test]
 fn culling_and_instance_building_stay_off_the_frame_budget() {
-    let dm = grid(10_000);
+    let mut dm = grid(10_000);
+    let lighting = dm.get_service(sentez_types::names::Lighting).unwrap();
+    assert!(!sentez_render::extract(&dm).global_shadows);
+    dm.set_property(
+        lighting,
+        sentez_types::names::GlobalShadows,
+        Variant::Bool(true),
+    )
+    .unwrap();
     let scene = sentez_render::extract(&dm);
+    assert!(scene.global_shadows);
     let camera = sentez_render::Camera::default();
     let frustum = sentez_render::cull::Frustum::for_camera(&camera, 16.0 / 9.0);
     let started = std::time::Instant::now();
@@ -67,11 +76,21 @@ fn a_frame_of_ten_thousand_parts_renders_on_whatever_adapter_exists() {
         eprintln!("no GPU adapter: skipping the render budget");
         return;
     };
-    let dm = grid(10_000);
+    let mut dm = grid(10_000);
+    let lighting = dm.get_service(sentez_types::names::Lighting).unwrap();
+    assert!(!sentez_render::extract(&dm).global_shadows);
+    dm.set_property(
+        lighting,
+        sentez_types::names::GlobalShadows,
+        Variant::Bool(true),
+    )
+    .unwrap();
     let scene = sentez_render::extract(&dm);
+    assert!(scene.global_shadows);
     let camera = sentez_render::Camera::default();
     h.render_blocking(&scene, &camera, 1280, 720);
     let first = h.renderer.stats().clone();
+    assert!(first.instance_upload);
     assert!(!first.shadow_cached, "the first frame draws the shadow map");
     let started = std::time::Instant::now();
     for _ in 0..3 {
@@ -79,6 +98,7 @@ fn a_frame_of_ten_thousand_parts_renders_on_whatever_adapter_exists() {
     }
     let ms = started.elapsed().as_secs_f32() * 1000.0 / 3.0;
     let stats = h.renderer.stats().clone();
+    assert!(!stats.instance_upload);
     assert!(stats.cull.culled() > 0, "the grid extends past the view");
     h.render_blocking(&scene, &camera, 1280, 720);
     assert!(

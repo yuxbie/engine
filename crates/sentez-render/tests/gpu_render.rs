@@ -61,6 +61,7 @@ impl Builder {
     fn scene(&self) -> Scene {
         Scene {
             parts: self.0.clone(),
+            global_shadows: true,
             light_dir: -Vec3::new(0.45, 0.8, 0.35).normalize(),
             daylight: 1.0,
             sky: None,
@@ -450,6 +451,7 @@ fn brick_normal_relief_faces_top_light() {
     );
     let scene = Scene {
         parts: b.0,
+        global_shadows: true,
         light_dir: -Vec3::new(0.0, 0.95, 0.31).normalize(),
         daylight: 1.0,
         sky: None,
@@ -518,6 +520,7 @@ fn all_materials_color_grid_renders_clean_tints() {
     }
     let scene = Scene {
         parts: b.0,
+        global_shadows: true,
         light_dir: -Vec3::new(0.25, 0.75, 0.60).normalize(),
         daylight: 1.0,
         sky: None,

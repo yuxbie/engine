@@ -37,6 +37,7 @@ pub struct GpuRenderer {
     stats: FrameStats,
     /// Signature of the last shadow map: scene content, sun direction, quality and framing.
     shadow_signature: u64,
+    uploaded: Vec<u8>,
     /// Bumped whenever `render` submits work, so the UI knows when to repaint.
     frame_serial: u64,
     scale: f32,
@@ -60,6 +61,12 @@ fn shadow_signature(
         for v in [c.x, c.y, c.z, s.x, s.y, s.z, p.transparency, p.reflectance] {
             v.to_bits().hash(&mut h);
         }
+        p.cframe
+            .rotation
+            .to_cols_array()
+            .map(f32::to_bits)
+            .hash(&mut h);
+        (p.shape as u8).hash(&mut h);
         p.material.hash(&mut h);
     }
     for v in to_sun.to_array() {
@@ -111,6 +118,7 @@ impl GpuRenderer {
             targets: None,
             generation: 0,
             shadow_signature: u64::MAX,
+            uploaded: Vec::new(),
             frame_serial: 0,
             scale: 1.0,
         }
@@ -219,16 +227,17 @@ impl GpuRenderer {
         let batches = build_batches_selected(scene, camera.eye, Some(&visible), selection);
         self.res
             .ensure_instances(&self.device, batches.instances.len());
-        if !batches.instances.is_empty() {
-            self.queue.write_buffer(
-                &self.res.instances,
-                0,
-                bytemuck::cast_slice(&batches.instances),
-            );
+        // Includes visibility, material and transparent ordering. Selection is a separate draw list.
+        let bytes: &[u8] = bytemuck::cast_slice(&batches.instances);
+        let instance_upload = !bytes.is_empty() && self.uploaded != bytes;
+        if instance_upload {
+            self.queue.write_buffer(&self.res.instances, 0, bytes);
+            self.uploaded.clear();
+            self.uploaded.extend_from_slice(bytes);
         }
         let to_sun = (-scene.light_dir).normalize();
         let distance = config().atmosphere.shadow_distance;
-        let shadows = to_sun.y > 0.02 && !batches.instances.is_empty();
+        let shadows = scene.global_shadows && to_sun.y > 0.02 && !batches.instances.is_empty();
         let (light_matrix, texel_world) = if shadows {
             let focus: Vec3 = camera.eye + camera.forward() * (distance * 0.4);
             let f = fit(
@@ -292,6 +301,7 @@ impl GpuRenderer {
         }
         self.frame_serial += 1;
         self.stats = FrameStats {
+            instance_upload,
             draw_calls,
             instances: batches.instances.len() as u32,
             triangles,

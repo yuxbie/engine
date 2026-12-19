@@ -24,6 +24,7 @@ pub struct DrawPart {
 
 #[derive(Clone, Debug, Default)]
 pub struct Scene {
+    pub global_shadows: bool,
     pub parts: Vec<DrawPart>,
     /// Direction light travels (from the sun toward the world).
     pub light_dir: Vec3,
@@ -115,6 +116,11 @@ pub fn extract(dm: &DataModel) -> Scene {
     let to_sun = Vec3::new(angle.cos() * 0.8, angle.sin(), 0.35).normalize();
     let (sky, sky_settings) = crate::sky::read(dm);
     Scene {
+        global_shadows: dm
+            .find_service(sentez_types::names::Lighting)
+            .and_then(|id| dm.property(id, sentez_types::names::GlobalShadows))
+            .and_then(|v| v.as_bool())
+            .unwrap_or_default(),
         parts,
         sky,
         sky_settings,

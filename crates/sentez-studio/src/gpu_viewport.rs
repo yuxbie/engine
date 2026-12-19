@@ -22,7 +22,7 @@ pub struct GpuViewport {
     drag_scale: f32,
     dynamic: bool,
     base_scale: f32,
-    last_frame: Option<std::time::Instant>,
+    motion: Motion,
     drawn_scale: f32,
 }
 
@@ -48,7 +48,7 @@ impl GpuViewport {
             drag_scale: settings.render_scale,
             dynamic: settings.dynamic_resolution,
             base_scale: settings.render_scale,
-            last_frame: None,
+            motion: Motion::default(),
             drawn_scale: settings.render_scale,
         }
     }
@@ -93,32 +93,20 @@ impl GpuViewport {
         self.generation = self.renderer.generation();
     }
 
-    /// Dynamic resolution: 0.6x while the camera moves, then back to the base scale.
-    fn update_scale(&mut self, dragging: bool, ctx: &egui::Context) {
-        let now = std::time::Instant::now();
-        let since = self
-            .last_frame
-            .replace(now)
-            .map(|t| now.duration_since(t).as_secs_f32())
-            .unwrap_or(0.016);
-        let target = if dragging && self.dynamic {
-            self.base_scale * 0.6
+    fn update_scale(&mut self, camera: &Camera, ctx: &egui::Context) {
+        let cfg = sentez_render::gpu::config();
+        let factor = if self.report.software {
+            cfg.software_motion_scale
+        } else {
+            cfg.motion_scale
+        };
+        let active = self.motion.update(camera, ctx);
+        self.drag_scale = if active && self.dynamic {
+            self.base_scale * factor
         } else {
             self.base_scale
         };
-        let step = if dragging {
-            1.0
-        } else {
-            (since / 0.15).min(0.5)
-        };
-        let next = self.drag_scale + (target - self.drag_scale) * step;
-        if (next - self.renderer.scale()).abs() > 0.01 || (next - self.drag_scale).abs() > 0.05 {
-            self.renderer.set_scale(next);
-        }
-        self.drag_scale = next;
-        if dragging || (next - self.base_scale).abs() > 0.001 {
-            ctx.request_repaint();
-        }
+        self.renderer.set_scale(self.drag_scale);
     }
 
     /// Resolves so the next paint draws even if nothing changed (Play mode, animation).
@@ -139,9 +127,7 @@ impl GpuViewport {
             ((rect.width() * ppp).round() as u32).max(1),
             ((rect.height() * ppp).round() as u32).max(1),
         ];
-        let dragging =
-            painter.ctx().input(|i| i.pointer.any_down()) && painter.ctx().is_using_pointer();
-        self.update_scale(dragging, painter.ctx());
+        self.update_scale(camera, painter.ctx());
         let key = (
             scene.key,
             view_key(camera, [size[0] as usize, size[1] as usize]),
@@ -178,4 +164,56 @@ fn changed_secondary_selection() {
         selection_key(&[Id(1), Id(2)]),
         selection_key(&[Id(1), Id(3)])
     );
+}
+
+use std::time::{Duration, Instant};
+#[derive(Default)]
+pub(crate) struct Motion {
+    pose: Option<u64>,
+    last: Option<Instant>,
+    switched: Option<Instant>,
+    draft: bool,
+}
+impl Motion {
+    pub fn update(&mut self, cam: &Camera, ctx: &egui::Context) -> bool {
+        let key = view_key(cam, [0, 0]);
+        let moving = self.pose.replace(key).is_some_and(|old| old != key);
+        if let Some(delay) = self.tick(Instant::now(), moving) {
+            ctx.request_repaint_after(delay);
+        }
+        self.draft
+    }
+    fn tick(&mut self, now: Instant, moving: bool) -> Option<Duration> {
+        let c = sentez_render::gpu::config();
+        if moving {
+            self.last = Some(now);
+        }
+        let expires = self.last? + Duration::from_millis(c.settle_ms);
+        let desired = now < expires;
+        if desired != self.draft {
+            if let Some(last) = self.switched {
+                let ready = last + Duration::from_millis(c.switch_ms);
+                if ready > now {
+                    return Some(ready - now);
+                }
+            }
+            self.switched = Some(now);
+            self.draft = desired;
+        }
+        desired.then(|| expires - now)
+    }
+}
+#[test]
+fn motion_hysteresis() {
+    let mut m = Motion::default();
+    let t = Instant::now();
+    assert_eq!(m.tick(t, false), None);
+    let delay = m.tick(t, true).unwrap();
+    assert!(m.draft);
+    m.tick(t + delay / 2, false);
+    assert!(m.draft);
+    assert_eq!(m.tick(t + delay, false), None);
+    assert!(!m.draft);
+    assert!(m.tick(t + delay, true).is_some());
+    assert!(!m.draft);
 }

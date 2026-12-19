@@ -2,6 +2,7 @@
 
 mod camera_input;
 pub(crate) mod camera_sync;
+mod frame_graph;
 mod outline;
 mod play_input;
 mod stats_overlay;
@@ -32,6 +33,7 @@ pub struct Viewport {
     game_view: Camera,
     pub(super) controls: camera_input::Controls,
     pub perf: Perf,
+    pub(super) graph: frame_graph::Graph,
 }
 
 impl Viewport {
@@ -160,6 +162,7 @@ impl Viewport {
             self.perf.render = Some(stats);
         }
         self.perf.outline = outline;
+        self.graph.paint(&painter, rect);
         if self.perf.show {
             stats_overlay::paint(&painter, rect, &self.perf);
         }

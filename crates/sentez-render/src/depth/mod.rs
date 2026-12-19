@@ -193,8 +193,7 @@ pub fn render(
     let (w, h) = (width.max(1) * ssaa, height.max(1) * ssaa);
     let tris = triangles::build(scene);
     let focus = camera.eye + camera.forward() * style().render.shadow_range * 0.5;
-    let shadow = quality
-        .shadows
+    let shadow = (quality.shadows && scene.global_shadows)
         .then(|| ShadowMap::build(&tris, scene.light_dir, focus));
     let mut target = Target {
         w,

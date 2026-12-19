@@ -172,6 +172,7 @@ mod tests {
     fn scene(parts: Vec<DrawPart>) -> Scene {
         Scene {
             parts,
+            global_shadows: true,
             light_dir: -Vec3::Y,
             daylight: 1.0,
             sky: None,

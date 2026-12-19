@@ -48,6 +48,11 @@ def measure():
     root.warp_pointer(610, 500)
     d.sync()
     time.sleep(1)
+    def ticks():
+        return sum(map(int, Path(f'/proc/{app.pid}/stat').read_text().split()[13:15]))
+    idle = ticks()
+    time.sleep(2)
+    print('CPU ticks during 2s idle:', ticks()-idle, flush=True)
     start = pos()
     xtest.fake_input(d, X.ButtonPress, 3)
     d.sync()

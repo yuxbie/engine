@@ -24,6 +24,7 @@ pub struct StudioApp {
     pub(crate) viewport: Viewport,
     pub(crate) dock: DockState<DockTab>,
     pub(crate) layout_saver: LayoutSaver,
+    caption: String,
     persist_layout: bool,
     pub(crate) ui_state: UiState,
     pub(crate) dialog: Option<Dialog>,
@@ -72,6 +73,7 @@ impl StudioApp {
             viewport,
             dock: dock::default_state(),
             layout_saver: LayoutSaver::default(),
+            caption: String::new(),
             persist_layout: false,
             ui_state: UiState::default(),
             dialog: None,
@@ -167,14 +169,16 @@ impl StudioApp {
         // Idle costs nothing: Play, the Stats overlay and live pointers ask for repaints; a still
         // frame renders once and then waits for input.
         if self.session.is_playing() {
-            ctx.request_repaint();
+            if let Some(limit) = self.fps_limit {
+                ctx.request_repaint_after(limit);
+            } else {
+                ctx.request_repaint();
+            }
             if self.session.tab == crate::session::Tab::Viewport {
                 if let Some(gpu) = self.viewport.gpu_mut() {
                     gpu.invalidate();
                 }
             }
-        } else if let Some(limit) = self.fps_limit {
-            ctx.request_repaint_after(limit);
         }
 
         let mut triggered: Vec<String> = Vec::new();
@@ -184,6 +188,9 @@ impl StudioApp {
             d.insert_temp(egui::Id::new("shortcut_labels"), self.bindings.keys.clone())
         });
         if !modal {
+            if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::F9)) {
+                self.viewport.graph.show ^= true;
+            }
             triggered.extend(handle_shortcuts(ctx, &actions, &self.bindings.keys));
         }
         let state = |id: &str| actions.state(id);
@@ -193,7 +200,8 @@ impl StudioApp {
         let title = self.session.title();
         if self.persist_layout {
             let caption = format!("{title} — {}", crate::WINDOW_TITLE);
-            if ctx.input(|i| i.viewport().title.as_deref() != Some(&caption)) {
+            if self.caption != caption {
+                self.caption.clone_from(&caption);
                 ctx.send_viewport_cmd(egui::ViewportCommand::Title(caption));
             }
         }
@@ -307,6 +315,9 @@ impl StudioApp {
         }
         if self.quit {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        if let Some(dt) = since_last {
+            self.viewport.graph.sample(dt * 1000.);
         }
         let perf = &mut self.viewport.perf;
         perf.ui.push(frame_started.elapsed().as_secs_f32() * 1000.0);

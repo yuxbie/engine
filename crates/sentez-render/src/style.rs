@@ -40,10 +40,8 @@ pub struct CameraStyle {
     pub settle: f32,
     pub margin: f32,
     pub insert_distance: f32,
-    pub input_service: String,
-    pub behavior: String,
-    pub lock_center: i32,
-    pub lock_current: i32,
+    pub lock_center: String,
+    pub lock_current: String,
 }
 #[derive(Deserialize, Clone)]
 pub struct MeshStyle {

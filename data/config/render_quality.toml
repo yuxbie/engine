@@ -1,3 +1,8 @@
+motion_scale = 0.60
+software_motion_scale = 0.48
+settle_ms = 260
+switch_ms = 120
+frame_latency = 1
 # GPU renderer quality levels. `msaa` is 1 or 4 (2x is not guaranteed by WebGPU); it is clamped to what the adapter supports.
 default = "High"
 
