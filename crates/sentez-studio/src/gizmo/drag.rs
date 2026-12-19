@@ -32,7 +32,7 @@ pub struct Modifiers {
 pub struct Drag {
     pub handle: Handle,
     pub frame: Frame,
-    parts: Vec<Start>,
+    pub(crate) parts: Vec<Start>,
     start_param: f32,
     center_px: Pos2,
     last_angle: f32,

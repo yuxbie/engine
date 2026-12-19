@@ -94,3 +94,6 @@ Studio Settings; side-by-side screenshot scan). The reference's own UI notes (`d
 pop-out buttons and a status bar kept on purpose; the open items are tracked in `docs/GAPS.md` section D.
 Done this session on the viewport side: the Camera instance follows the editor camera (and the reverse),
 and Play draws through the Camera instance.
+
+### 4.3 interaction notes
+Reference v0.10.4 part_drag: Move/Scale face stops, orientation-preserving placement, Shift bypass and last-plane extension. Sentez uses a six-pixel approach band and swept oriented boxes against visible collidable neighbours; not triangle-level contact. One drag merges into one undo record.

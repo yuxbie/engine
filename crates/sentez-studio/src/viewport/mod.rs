@@ -97,7 +97,7 @@ impl Viewport {
         if outline {
             outline::paint(&painter, &view, self.scene_cache.scene(), &s.selection);
         }
-        let over_gizmo = self.tool.show(ui, &resp, &painter, &view, s);
+        let over_gizmo = self.tool.show(ui, &resp, &painter, &view, s, scene);
 
         if resp.clicked_by(egui::PointerButton::Primary) && !over_gizmo {
             if let Some(p) = resp.interact_pointer_pos() {
