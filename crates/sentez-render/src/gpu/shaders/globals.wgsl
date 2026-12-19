@@ -9,6 +9,7 @@ struct Globals {
     eye: vec4<f32>,
     to_sun: vec4<f32>,
     sun_color: vec4<f32>,
+    sky_rotation: mat4x4<f32>,
     sky_zenith: vec4<f32>,
     sky_horizon: vec4<f32>,
     sky_ground: vec4<f32>,

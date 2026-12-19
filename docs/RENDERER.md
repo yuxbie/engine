@@ -95,3 +95,6 @@ on the sandbox).
 | CPU backend kept for headless; same `Scene` / `Camera` contract | done |
 | Single exe, no extra DLLs | done in code (wgpu loads Vulkan/GL/D3D12/Metal dynamically from the system); Windows build verified only through CI |
 | Real hardware GPU frame time / feel | not verified (no hardware GPU in the sandbox) |
+
+### Offline sky
+Reference v0.10.4 uses six oriented faces, fixed to direction rather than position. Sentez samples one equirectangular CC0 luminance map in the inverse SkyboxOrientation frame for the first Sky under Lighting. The GPU modulates the analytic atmosphere, retaining ClockTime-driven sun, sunset tint and night exposure; no Sky leaves the analytic sky alone. CPU preview remains analytic. Only clouds.r8 (2048 × 1024, 2,097,152 bytes before executable compression) is embedded, not the source HDR. See CREDITS.md.

@@ -18,14 +18,14 @@ Account sign-in and avatar (`account_*`, `rustudio-account`), Open/Save/Publish 
 (`save_to_roblox`, `cloud_ui`, `project_ui` publish parts), Team Create (`collaborate_ui`,
 `rustudio-net`), Toolbox cloud catalogue (`toolbox/*` network parts), Plugin store / Marketplace
 (`plugin_store`), Roblox-hosted AI assistant, `rbxassetid://` resolving, group icons, cloud MCP,
-Roblox asset downloads for the template textures (Baseplate `Texture`, Sky boxes, SpawnLocation decal image).
+Roblox asset downloads for the template textures (Baseplate `Texture`, proprietary sky images, SpawnLocation decal image).
 
 ## B. Engine / data model
 
 | Item | Status | Notes |
 |---|---|---|
 | `Workspace.Camera` instance, `CurrentCamera`, editor camera sync (CFrame, Focus), game camera in Play | **done** | `sentez-dom/virtual_props.rs`, `sentez-studio/viewport/camera_sync.rs`, tested. Edit-mode `FieldOfView` is the Studio default 70 and is not yet driven from the instance |
-| `Workspace.Terrain` in every place; Studio's Baseplate / Classic Baseplate / Flat Terrain / Empty templates (sizes, colours, Lighting Sky/Atmosphere/SunRays/Bloom/DepthOfField) | **done** | `data/templates/*.toml`, tested. Flat Terrain has no voxels yet (terrain editor, M8); Baseplate texture and Sky textures are Roblox assets |
+| `Workspace.Terrain` in every place; Studio's Baseplate / Classic Baseplate / Flat Terrain / Empty templates (sizes, colours, Lighting Sky/Atmosphere/SunRays/Bloom/DepthOfField) | **done** | `data/templates/*.toml`, tested. Flat Terrain has no voxels yet (terrain editor, M8); Baseplate texture omitted; Sky uses the offline CC0 panorama (CREDITS.md) |
 | Remaining default services of a Studio place (Chat, TextChatService, TweenService, AvatarSettings, ProximityPromptService, VoiceChatService, MaterialService, ...) | open | classes exist in the API dump; add to `default_services.toml` as their features land |
 | Path-based Instance references in saved places (`Attachment0`, `Part0`, `CurrentCamera` ...) | **open** | `Ref` properties are skipped by `place.rs`; constraints/welds do not survive Save/Open. M2 |
 | Constraint simulation tests: BallSocket, Prismatic, Cylindrical, Spring, Rope, Rod | **done** | `sentez-physics/tests/constraints.rs`; Cylindrical was mapped to Prismatic and now has its own joint |

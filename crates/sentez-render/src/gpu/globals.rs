@@ -16,6 +16,7 @@ pub struct Globals {
     pub eye: [f32; 4],
     pub to_sun: [f32; 4],
     pub sun_color: [f32; 4],
+    pub sky_rotation: [[f32; 4]; 4],
     pub sky_zenith: [f32; 4],
     pub sky_horizon: [f32; 4],
     pub sky_ground: [f32; 4],
@@ -102,7 +103,20 @@ pub fn build(f: &FrameInputs) -> Globals {
         eye: v4(f.camera.eye, atm.fog_density),
         to_sun: v4(to_sun, day),
         sun_color: v4(sun, if f.shadows { 1.0 } else { 0.0 }),
-        sky_zenith: v4(sky.zenith, 0.0),
+        sky_rotation: f
+            .scene
+            .sky
+            .map_or(Mat4::IDENTITY, |a| {
+                Mat4::from_euler(
+                    sentez_types::glam::EulerRot::YXZ,
+                    a.y.to_radians(),
+                    a.x.to_radians(),
+                    a.z.to_radians(),
+                )
+                .transpose()
+            })
+            .to_cols_array_2d(),
+        sky_zenith: v4(sky.zenith, f32::from(f.scene.sky.is_some())),
         sky_horizon: v4(sky.horizon, atm.sun_disc_cos),
         sky_ground: v4(sky.ground, st.render.sun_glow),
         ambient_sky: v4(Vec3::from(st.render.sky_ambient) * ambient_level, 0.0),

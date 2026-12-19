@@ -14,6 +14,7 @@ pub struct Resources {
     pub layouts: Layouts,
     pub geometry: Geometry,
     pub pack: TexturePack,
+    pub panorama: TextureView,
     pub globals: Buffer,
     pub materials: Buffer,
     pub post_sampler: Sampler,
@@ -32,6 +33,28 @@ fn instance_buffer(device: &Device, count: u64) -> Buffer {
 
 impl Resources {
     pub fn new(device: &Device, queue: &Queue) -> Self {
+        use wgpu::util::DeviceExt;
+        let panorama = device
+            .create_texture_with_data(
+                queue,
+                &TextureDescriptor {
+                    label: Some("panorama"),
+                    size: Extent3d {
+                        width: 2048,
+                        height: 1024,
+                        depth_or_array_layers: 1,
+                    },
+                    mip_level_count: 1,
+                    sample_count: 1,
+                    dimension: TextureDimension::D2,
+                    format: TextureFormat::R8Unorm,
+                    usage: TextureUsages::TEXTURE_BINDING,
+                    view_formats: &[],
+                },
+                wgpu::util::TextureDataOrder::LayerMajor,
+                include_bytes!("../../../../data/skies/clouds.r8"),
+            )
+            .create_view(&Default::default());
         let pack = TexturePack::load(device, queue);
         let materials = device.create_buffer(&BufferDescriptor {
             label: Some("materials"),
@@ -54,6 +77,7 @@ impl Resources {
             layouts: Layouts::new(device),
             geometry: Geometry::new(device),
             pack,
+            panorama,
             globals,
             materials,
             post_sampler: device.create_sampler(&SamplerDescriptor {
@@ -138,6 +162,7 @@ impl QualityBound {
                 entry(3, BindingResource::Sampler(&cmp)),
                 entry(4, BindingResource::TextureView(&res.pack.albedo)),
                 entry(5, BindingResource::TextureView(&res.pack.normal)),
+                entry(7, BindingResource::TextureView(&res.panorama)),
                 entry(6, BindingResource::Sampler(&tex_sampler)),
             ],
         });
